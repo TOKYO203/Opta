@@ -17,14 +17,14 @@ OPTA doit réduire ces frictions par une offre structurée, des vendeurs identif
 ### Diaspora malgache
 - Découvrir les offres de commerçants établis à Madagascar.
 - Commander pour une livraison à un proche ou à une adresse située à Madagascar.
-- Commander également pour une expédition à l'étranger, lorsque le vendeur, le produit et la destination sont éligibles.
+- À terme, commander pour une expédition à l'étranger, lorsque le vendeur, le produit et la destination sont éligibles et que le service est effectivement activé.
 - Comprendre avant paiement les prix, devises, frais, délais, formalités et conditions de livraison.
 
 ### Vendeurs
 - Présenter leur boutique et leur catalogue.
 - Gérer les prix, stocks et commandes.
 - Communiquer clairement les conditions de vente et de livraison.
-- Définir les zones desservies et les produits expédiables à l'international.
+- Définir les zones desservies et, à terme, les produits expédiables à l'international.
 
 ## 4. Périmètre de l'offre et transparence
 OPTA est ouvert aux produits commercialisés par des vendeurs malgaches. L'origine ne doit jamais être déduite de la nationalité du vendeur.
@@ -42,7 +42,8 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Des informations fiables et comparables.
 - Une meilleure visibilité pour les commerçants malgaches.
 - Des parcours adaptés aux acheteurs locaux et à la diaspora.
-- Deux scénarios diaspora : livraison à Madagascar et expédition internationale lorsque celle-ci est réellement possible.
+- Livraison à Madagascar pour les commandes de la diaspora.
+- Préparation progressive de l'expédition internationale, sans promesse de disponibilité prématurée.
 - Des règles de confiance, de modération et de résolution des litiges.
 
 ## 6. Périmètre MVP
@@ -52,7 +53,7 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Fiche produit avec photos, prix, disponibilité, vendeur, origine et conditions.
 - Panier et création de commande.
 - Saisie du pays de destination et de l'adresse de livraison.
-- Distinction entre livraison à Madagascar et expédition internationale.
+- Parcours diaspora permettant une livraison à un destinataire situé à Madagascar.
 - Affichage des frais et délais applicables avant validation de la commande.
 - Consultation de l'état de commande.
 - Contact / assistance et signalement d'un problème.
@@ -62,8 +63,8 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Validation manuelle par l'administration au lancement.
 - Création et modification de produits.
 - Gestion simple du stock et des prix.
-- Définition des zones de livraison et de l'éligibilité à l'expédition internationale.
-- Réception et mise à jour des commandes.
+- Définition des zones de livraison effectivement desservies.
+- Paramètres préparatoires à l'expédition internationale, sans activation automatique.
 
 ### Administration
 - Validation et suspension des vendeurs.
@@ -72,16 +73,35 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Gestion des destinations et règles de livraison autorisées.
 - Consultation des commandes et incidents.
 - Journal des actions sensibles.
+- Contrôle du statut des destinations internationales : non disponible, en préparation ou active.
 
-## 7. Hors périmètre initial
+## 7. Expédition internationale — hors lancement
+La France et La Réunion sont les deux premières destinations internationales prioritaires à étudier. **Elles ne sont pas fonctionnelles au lancement et ne doivent pas être présentées comme disponibles à la commande.**
+
+Leur activation sera conditionnée, destination par destination, à la validation documentée :
+- d'un transporteur et de son périmètre de service ;
+- des tarifs et délais réellement applicables ;
+- des formalités douanières, taxes et responsabilités ;
+- des restrictions selon les catégories de produits ;
+- du suivi, de la preuve de livraison, des retours et de la gestion des incidents.
+
+Le statut d'une destination doit être configurable :
+- **Non disponible** : aucune commande internationale autorisée.
+- **En préparation** : destination prioritaire à l'étude, mais non commandable.
+- **Active** : commande autorisée uniquement pour les vendeurs et produits éligibles, avec frais et délais vérifiés affichés avant validation.
+
+Le scénario « acheteur à l'étranger → livraison à Madagascar » reste distinct de l'expédition internationale et constitue le parcours diaspora prioritaire du MVP.
+
+## 8. Hors périmètre initial
 - Application mobile native.
 - Logistique propriétaire.
-- Expansion internationale sans partenaires et règles validés.
+- Expédition internationale opérationnelle vers la France ou La Réunion au lancement.
+- Toute autre expansion internationale sans partenaires et règles validés.
 - Paiement multi-devises automatisé tant que les prestataires et obligations ne sont pas validés.
 - Gestion avancée des entrepôts et des expéditions.
 - Programme de fidélité élaboré.
 
-## 8. Exigences non fonctionnelles
+## 9. Exigences non fonctionnelles
 - Mobile-first et performance sur connexions limitées.
 - Sécurité des comptes et contrôle d'accès par rôle.
 - Protection des données personnelles.
@@ -89,8 +109,9 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Accessibilité et interface en français au lancement.
 - Architecture testable, documentée et maintenable.
 - Pas de promesse de livraison ou de coût international sans données vérifiées.
+- Une destination internationale inactive ne doit jamais être sélectionnable pour finaliser une commande.
 
-## 9. Indicateurs de réussite du pilote
+## 10. Indicateurs de réussite du pilote
 - Nombre de vendeurs validés et actifs.
 - Nombre de produits publiés et conformes.
 - Taux de conversion visite → commande.
@@ -100,14 +121,13 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Part des destinations réellement desservies et taux de livraison réussie.
 - Satisfaction acheteurs et vendeurs.
 
-## 10. Questions à trancher avant le développement transactionnel
+## 11. Questions à trancher avant le développement transactionnel
 1. Quels produits et catégories sont autorisés au lancement ?
-2. Quels pays seront les premières destinations internationales ?
-3. Qui encaisse le paiement : le vendeur ou OPTA ?
-4. Quels prestataires de paiement et devises seront réellement supportés ?
-5. Quel modèle de livraison est proposé par ville, vendeur et destination internationale ?
-6. Qui assume les frais, taxes, formalités douanières, retours et litiges transfrontaliers ?
-7. Quelle commission et quelles règles de remboursement ?
-8. Quelle entité juridique exploite la plateforme et assume les obligations applicables ?
+2. Qui encaisse le paiement : le vendeur ou OPTA ?
+3. Quels prestataires de paiement et devises seront réellement supportés ?
+4. Quel modèle de livraison est proposé par ville et vendeur à Madagascar ?
+5. Qui assume les frais, taxes, formalités douanières, retours et litiges transfrontaliers lors de l'activation future de l'international ?
+6. Quelle commission et quelles règles de remboursement ?
+7. Quelle entité juridique exploite la plateforme et assume les obligations applicables ?
 
 Ces décisions conditionnent les choix techniques et réglementaires. Elles ne doivent pas être inventées par l'équipe de développement.
