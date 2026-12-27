@@ -4,6 +4,7 @@ export default [
   index("routes/home.tsx"),
   route("catalogue", "routes/catalogue.tsx"),
   route("catalogue/:slug", "routes/product-detail.tsx"),
+  route("wishlist", "routes/wishlist.tsx"),
   route("panier", "routes/cart.tsx"),
   route("checkout", "routes/checkout.tsx"),
   route("suivi", "routes/order-tracking.tsx"),
