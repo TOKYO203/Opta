@@ -15,6 +15,14 @@ Date : 27 décembre 2026
 - Schéma initial `categories` et `products` avec RLS activé.
 - Lecture publique limitée aux catégories actives et produits publiés.
 
+## Application React Router — en construction
+- Squelette React Router v8 SSR, TypeScript et Vite ajouté dans `apps/web/`.
+- Entrée Worker dédiée `apps/web/workers/app.ts`, route `/healthz`, shell français et page d'accueil migrée.
+- Configuration Cloudflare Vite plugin et observabilité déclarées.
+- L'ancien `apps/web/worker.js` est conservé comme référence de la vitrine actuellement déployée.
+- **Non validé à ce stade :** installation des dépendances, lockfile, génération des types, typecheck, build, dry-run Wrangler et tests HTTP locaux.
+- **Non déployé :** l'adresse publique actuelle continue de servir la vitrine statique.
+
 ## Non disponible
 - Authentification applicative et espace client.
 - Administration/catalogue connecté à la base.
