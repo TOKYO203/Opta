@@ -45,12 +45,19 @@ jobs:
           npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/opta-preview.log 2>&1 &
           PREVIEW_PID=$!
           trap 'kill $PREVIEW_PID 2>/dev/null || true' EXIT
+          READY=false
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:4173/ -o /tmp/opta-home.html; then
+              READY=true
               break
             fi
             sleep 1
           done
+          if [ "$READY" != "true" ]; then
+            echo "Preview server did not become ready. Server log:"
+            cat /tmp/opta-preview.log
+            exit 1
+          fi
           grep -q "Le quotidien" /tmp/opta-home.html
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
 
