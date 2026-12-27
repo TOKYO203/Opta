@@ -4,24 +4,25 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 
 ## Phase 0 — Cadrage et fondations
 - [x] Confirmer Madagascar et la diaspora comme marchés cibles.
-- [x] Identifier les kits scolaires et les kits pour étudiants en médecine comme premières gammes envisagées.
+- [x] Identifier les kits scolaires et les kits pour étudiants en médecine et filières paramédicales comme premières gammes envisagées.
 - [x] Décider que le lancement repose sur les produits achetés et revendus par OPTA.
 - [x] Confirmer que la marketplace multi-vendeurs est une évolution ultérieure.
 - [x] Définir la transparence sur l'origine des articles.
 - [x] Identifier la France et La Réunion comme destinations internationales prioritaires à préparer, sans activation au lancement.
+- [x] Retenir Cloudflare pour le déploiement applicatif et Supabase pour la base de données.
 - [ ] Définir précisément le premier assortiment et les exclusions.
 - [ ] Valider budget, fournisseurs, stockage, prix et responsabilités.
 
 ## Phase 1 — Définition de l'offre et conception
 - [ ] Définir les kits scolaires par niveau/besoin et établir leur nomenclature.
-- [ ] Définir les kits pour étudiants en médecine avec validation des besoins pédagogiques et des contraintes réglementaires.
+- [ ] Prioriser les filières paramédicales et définir les kits selon les besoins pédagogiques vérifiés.
 - [ ] Identifier les magasins/fournisseurs et comparer les conditions d'approvisionnement.
 - [ ] Calculer coûts complets, prix de vente et marges cibles.
 - [ ] Définir le stockage, la préparation des kits et le traitement des retours.
 - [ ] Cartographier les parcours acheteur, gestionnaire de stock et administrateur.
 - [ ] Définir les écrans et états vides/erreurs/chargement.
-- [ ] Choisir la stack après comparaison des besoins et contraintes.
-- [ ] Définir le modèle de données, les rôles, les tests, l'observabilité et les sauvegardes.
+- [ ] Concevoir l'architecture Cloudflare + Supabase : choix Workers/Pages, framework, accès PostgreSQL, gestion des secrets, migrations, RLS, sauvegardes et environnements.
+- [ ] Définir le modèle de données, les rôles, les tests et l'observabilité.
 - [ ] Produire un prototype validable avant implémentation.
 
 ## Phase 2 — MVP catalogue et gestion interne
