@@ -13,22 +13,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-type ApplicationEnv = Env & {
-  SUPABASE_URL?: string;
-  SUPABASE_ANON_KEY?: string;
-  OPTA_PRIVACY_CONTACT?: string;
-};
+type ApplicationEnv = Env & { OPTA_PRIVACY_CONTACT?: string };
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const runtimeEnv = env as ApplicationEnv;
   return {
     privacyContact: runtimeEnv.OPTA_PRIVACY_CONTACT ?? "",
-    intakeConfigured: Boolean(
-      runtimeEnv.SUPABASE_URL &&
-        runtimeEnv.SUPABASE_ANON_KEY &&
-        runtimeEnv.OPTA_PRIVACY_CONTACT,
-    ),
+    intakeConfigured: false,
   };
 }
 
@@ -36,117 +28,15 @@ type SubmissionResult =
   | { ok: true; reference: string }
   | { ok: false; error: string };
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const form = await request.formData();
-  const businessName = String(form.get("business_name") ?? "").trim();
-  const contactName = String(form.get("contact_name") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").trim();
-  const email = String(form.get("email") ?? "").trim();
-  const activity = String(form.get("activity") ?? "").trim();
-  const productTypes = String(form.get("product_types") ?? "").trim();
-  const originDescription = String(form.get("origin_description") ?? "").trim();
-  const stockCapacity = String(form.get("stock_capacity") ?? "").trim();
-  const notes = String(form.get("notes") ?? "").trim();
-  const website = String(form.get("website") ?? "").trim();
-  const consent = form.get("consent") === "on";
-
-  if (website) {
-    return {
-      ok: false,
-      error: "Le formulaire n'a pas pu être traité.",
-    } satisfies SubmissionResult;
-  }
-
-  if (
-    !consent ||
-    businessName.length < 2 ||
-    businessName.length > 120 ||
-    contactName.length < 2 ||
-    contactName.length > 120 ||
-    phone.length < 8 ||
-    phone.length > 40 ||
-    email.length > 160 ||
-    activity.length < 2 ||
-    activity.length > 40 ||
-    productTypes.length < 3 ||
-    productTypes.length > 240 ||
-    originDescription.length < 3 ||
-    originDescription.length > 1000 ||
-    stockCapacity.length < 2 ||
-    stockCapacity.length > 500 ||
-    notes.length > 1500
-  ) {
-    return {
-      ok: false,
-      error: "Veuillez compléter tous les champs obligatoires.",
-    } satisfies SubmissionResult;
-  }
-
-  const { env } = context.get(cloudflareContext);
-  const runtimeEnv = env as ApplicationEnv;
-  if (
-    !runtimeEnv.SUPABASE_URL ||
-    !runtimeEnv.SUPABASE_ANON_KEY ||
-    !runtimeEnv.OPTA_PRIVACY_CONTACT
-  ) {
-    return {
-      ok: false,
-      error:
-        "Le formulaire n'est pas encore relié à l'enregistrement sécurisé. Aucun dossier n'a été transmis.",
-    } satisfies SubmissionResult;
-  }
-
-  const reference = `VND-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  let response: Response;
-  try {
-    response = await fetch(
-      `${runtimeEnv.SUPABASE_URL}/rest/v1/seller_applications`,
-      {
-        method: "POST",
-        headers: {
-          apikey: runtimeEnv.SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${runtimeEnv.SUPABASE_ANON_KEY}`,
-          "content-type": "application/json",
-          prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          reference,
-          business_name: businessName,
-          contact_name: contactName,
-          phone,
-          email: email || null,
-          activity,
-          product_types: productTypes,
-          origin_description: originDescription,
-          stock_capacity: stockCapacity,
-          notes: notes || null,
-          pilot_zone: "Antananarivo",
-          consent_given: true,
-          consent_at: new Date().toISOString(),
-        }),
-      },
-    );
-  } catch {
-    console.error("Seller application network submission failed");
-    return {
-      ok: false,
-      error:
-        "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
-  }
-
-  if (!response.ok) {
-    console.error("Seller application submission failed", response.status);
-    return {
-      ok: false,
-      error:
-        response.status === 409
-          ? "Ce dossier semble déjà avoir été enregistré. Vérifiez vos informations avant une nouvelle demande."
-          : "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
-  }
-
-  return { ok: true, reference } satisfies SubmissionResult;
+export async function action({ request }: Route.ActionArgs) {
+  // Deliberate fail-closed behavior: public intake stays disabled until a
+  // reviewed server-side submission service and database policies are ready.
+  await request.formData();
+  return {
+    ok: false,
+    error:
+      "Le recueil de pré-candidatures est temporairement désactivé. Aucune donnée n'a été transmise.",
+  } satisfies SubmissionResult;
 }
 
 export default function SellerApplication() {
