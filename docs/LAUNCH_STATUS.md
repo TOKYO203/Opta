@@ -19,7 +19,8 @@ Date de mise à jour : 27 décembre 2026
 ## Application web
 - React Router SSR, TypeScript et Vite dans `apps/web/`.
 - Entrée Worker dédiée : `apps/web/workers/app.ts`.
-- Pages publiques : accueil, catalogue et information vendeurs.
+- Pages publiques : accueil, catalogue, panier, passage en caisse, confirmation, suivi de commande, vendeurs et livreurs.
+- Infrastructure marketplace : cart (localStorage), commandes (Supabase), suivi par référence.
 - Formulaires vendeur et livreur fusionnés dans `main` (commit `3aa8fe3`) ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
 - Refonte visuelle premium de la vitrine en cours sur une branche de travail : en-tête et pied de page communs, menu mobile, liens React Router et styles optimisés.
 - Le workflow CI de la branche `feat/opta-premium-site` utilise `npm ci`, effectue le typecheck, le build, le dry-run Wrangler et les smoke tests SSR.
@@ -29,16 +30,24 @@ Date de mise à jour : 27 décembre 2026
 - Projet Supabase OPTA indépendant : `qnozqojflnbrbzphcbvb`, région `ap-south-1`.
 - Tables actuelles : `categories` et `products`.
 - Migrations appliquées : schéma catalogue initial, index de catégorie, restriction des droits publics à la lecture et limitation des colonnes publiques.
+- Tables supplémentaires (via migrations) : `orders`, `order_items`, `refunds`, `delivery_missions` - infrastructure commandes.
+- Fonctions côté serveur : création de commandes, lecture de commandes par référence, gestion des missions de livraison.
 - Une migration de travail pour les candidatures, contrôles qualité, commandes COD, remboursements et missions de livraison est versionnée dans la branche vendeurs ; elle n'est pas encore appliquée au projet.
 - Aucune Edge Function n'est actuellement déployée.
 - Les routes de candidature requièrent `SUPABASE_URL` et `SUPABASE_ANON_KEY` côté Worker. Vérifier leur configuration et le RLS par un test d'enregistrement contrôlé avant de les annoncer actives.
 - Les candidatures doivent être traitées via un processus administratif contrôlé ; aucun panneau d'administration n'est livré à ce stade.
 
+## Fonctions disponibles (infrastructure marketplace)
+- Pages publique : panier, passage en caisse, confirmation et suivi de commande.
+- Catalogue connecté à Supabase avec recherche, filtres et ajout au panier.
+- Création de commande dans Supabase (statut brouillon).
+- Suivi de commande par référence.
+- Paiement COD disponible, Mobile Money et virement en étude.
+
 ## Fonctions non disponibles
 - Authentification applicative et espace client.
 - Administration du catalogue et des vendeurs.
 - Catalogue connecté et gestion opérationnelle des stocks.
-- Panier, commandes, paiement, livraison et suivi.
 - Téléversement des images vers Storage.
 
 La vitrine reste une pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.

@@ -1,5 +1,7 @@
 import type { MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
+import { cartCount, getCart } from "../lib/cart";
 
 type SiteHeaderProps = {
   cta?: { to: string; label: string };
@@ -12,6 +14,15 @@ function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
 export function SiteHeader({
   cta = { to: "/catalogue", label: "Voir le catalogue" },
 }: SiteHeaderProps) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const update = () => setCount(cartCount(getCart()));
+    update();
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, []);
+
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -25,6 +36,9 @@ export function SiteHeader({
           <NavLink className="nav-seller" to="/vendeurs">Vendeurs</NavLink>
           <Link className="nav-cta" to={cta.to}>
             {cta.label} <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="nav-cart" to="/panier" aria-label={`Panier, ${count} article${count !== 1 ? "s" : ""}`}>
+            Panier{count > 0 ? ` (${count})` : ""}
           </Link>
         </nav>
 

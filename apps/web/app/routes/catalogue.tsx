@@ -1,8 +1,10 @@
 import { Link, useLoaderData, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { addToCart, cartCount, getCart } from "../lib/cart";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -50,6 +52,35 @@ export default function Catalogue() {
   const query = (searchParams.get("q") ?? "").trim().toLowerCase();
   const activeCategory = searchParams.get("categorie") ?? "tous";
 
+  const [cartCountState, setCartCountState] = useState(0);
+  const [addingId, setAddingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCartCountState(cartCount(getCart()));
+  }, []);
+
+  function handleAddToCart(product: any) {
+    setAddingId(product.id);
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      priceMga: product.price_mga,
+      currency: product.currency,
+      quantity: 1,
+      coverImageUrl: product.cover_image_url,
+      origin: product.origin,
+      productType: product.product_type,
+    });
+    setCartCountState(cartCount(getCart()));
+    setTimeout(() => setAddingId(null), 1500);
+  }
+
+  useEffect(() => {
+    const handleStorage = () => setCartCountState(cartCount(getCart()));
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
       activeCategory === "tous" || product.category_id === activeCategory;
@@ -74,6 +105,7 @@ export default function Catalogue() {
 
       <main className="container catalogue-page" id="main-content" tabIndex={-1}>
         <p className="eyebrow"><span className="status-dot" /> Catalogue OPTA</p>
+    <p className="cart-indicator">{cartCountState} article{cartCountState !== 1 ? "s" : ""}</p>
         <h1>Des choix utiles.<br /><em>Pas de fausses promesses.</em></h1>
         <p className="lead">
           Les produits OPTA sont publiés après vérification. Consultez les
@@ -138,6 +170,14 @@ export default function Catalogue() {
                       <strong>{formatPrice(product.price_mga, product.currency)}</strong>
                       <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
                     </div>
+                    <button
+                      type="button"
+                      className="button button-primary product-card-add"
+                      onClick={() => handleAddToCart(product)}
+                      disabled={addingId === product.id}
+                    >
+                      {addingId === product.id ? "Ajouté ✓" : "Ajouter au panier"}
+                    </button>
                   </div>
                 </article>
               ))}
