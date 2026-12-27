@@ -21,8 +21,12 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 - [ ] Définir le stockage, la préparation des kits et le traitement des retours.
 - [ ] Cartographier les parcours acheteur, gestionnaire de stock et administrateur.
 - [ ] Définir les écrans et états vides/erreurs/chargement.
-- [ ] Concevoir l'architecture Cloudflare + Supabase : choix Workers/Pages, framework, accès PostgreSQL, gestion des secrets, migrations, RLS, sauvegardes et environnements.
-- [ ] Définir le modèle de données, les rôles, les tests et l'observabilité.
+- [x] Arrêter l'architecture de référence : Cloudflare Workers, React Router v8, TypeScript/Vite, Supabase PostgreSQL, Supabase Auth et Storage.
+- [x] Définir l'approche initiale d'accès aux données via `@supabase/supabase-js`/PostgREST, sans connexion SQL directe au MVP.
+- [x] Fixer les exigences de sécurité : RLS, séparation des rôles, secrets côté serveur et migrations SQL versionnées.
+- [x] Définir le principe des sauvegardes PostgreSQL et de la copie indépendante des fichiers Storage.
+- [ ] Réaliser un prototype technique de validation (Workers/SSR, Auth, RLS, Storage, migrations et restauration).
+- [ ] Définir le modèle de données, les rôles détaillés, les tests et l'observabilité.
 - [ ] Produire un prototype validable avant implémentation.
 
 ## Phase 2 — MVP catalogue et gestion interne
