@@ -34,6 +34,10 @@ OPTA démarre comme une boutique en ligne qui sélectionne, achète et revend se
 5. Paiement et livraison adaptés aux réalités malgaches.
 6. Expédition internationale vers la France et La Réunion préparée pour une phase ultérieure, pas disponible au lancement.
 
+## Environnements opérationnels à concevoir
+
+La conception couvrira les espaces client, administration, publication, contrôle qualité, modération, stock/commandes et livraison. Les rôles, permissions, workflows et maquettes seront spécifiés et validés avant leur développement.
+
 ## Documentation
 
 La documentation produit, les décisions et la feuille de route sont maintenues dans le dossier `docs/`.
