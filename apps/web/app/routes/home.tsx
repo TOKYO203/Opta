@@ -66,27 +66,21 @@ export default function Home() {
             <p className="hero-footnote">Une boutique indépendante · Madagascar</p>
           </div>
 
-          <aside className="hero-panel" aria-label="Premières collections">
-            <div className="panel-topline">
-              <p className="panel-label">Les premières collections</p>
-              <span className="panel-mark">O.</span>
+          <div className="hero-visual" role="img" aria-label="Univers visuel OPTA, une sélection d'essentiels pour les études et le quotidien">
+            <div className="hero-visual-grain" />
+            <div className="visual-orbit visual-orbit-one" />
+            <div className="visual-orbit visual-orbit-two" />
+            <div className="visual-brand">OPTA<span>.</span></div>
+            <div className="visual-center">
+              <span className="visual-overline">CHOISI AVEC ATTENTION</span>
+              <strong>Le sens<br />de l'essentiel.</strong>
+              <span className="visual-index">MADAGASCAR · 2026</span>
             </div>
-            <div className="collection-stack">
-              <div className="collection-row">
-                <span><strong>Rentrée scolaire</strong><small>Des essentiels réunis</small></span>
-                <b>01</b>
-              </div>
-              <div className="collection-row">
-                <span><strong>Études de santé</strong><small>Médecine & paramédical</small></span>
-                <b>02</b>
-              </div>
-              <div className="collection-row">
-                <span><strong>Articles utiles</strong><small>Sélection OPTA</small></span>
-                <b>03</b>
-              </div>
-            </div>
-            <span className="panel-caption">Sélection en cours · Pas encore de vente ouverte</span>
-          </aside>
+            <div className="visual-chip visual-chip-top">ÉTUDES <b>01</b></div>
+            <div className="visual-chip visual-chip-bottom">QUOTIDIEN <b>02</b></div>
+            <div className="visual-stamp">O.</div>
+            <p className="visual-caption">Une sélection utile,<br />sans superflu.</p>
+          </div>
         </section>
 
         <section className="collections-section" id="collections">
