@@ -26,7 +26,9 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 - [x] Définir l'approche initiale d'accès aux données via `@supabase/supabase-js`/PostgREST, sans connexion SQL directe au MVP.
 - [x] Fixer les exigences de sécurité : RLS, séparation des rôles, secrets côté serveur et migrations SQL versionnées.
 - [x] Définir le principe des sauvegardes PostgreSQL et de la copie indépendante des fichiers Storage.
-- [ ] Réaliser un prototype technique de validation (Workers/SSR, Auth, RLS, Storage, migrations et restauration).
+- [x] Écrire le premier squelette React Router v8 SSR avec Cloudflare Vite plugin, route de santé et page d'accueil (validation technique encore en attente).
+- [ ] Installer les dépendances, générer et committer le lockfile, puis exécuter typegen, typecheck, build, dry-run et tests HTTP locaux.
+- [ ] Réaliser un prototype technique complet de validation (Workers/SSR, Auth, RLS, Storage, migrations et restauration).
 - [ ] Définir le modèle de données, les rôles détaillés, les tests et l'observabilité.
 - [ ] Produire un prototype validable avant implémentation.
 
