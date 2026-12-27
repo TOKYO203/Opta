@@ -34,12 +34,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN. See apps/web/README.md."
+            echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN in the production environment."
             exit 1
           fi
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Validate types, production build and Wrangler package
         run: npm run check
@@ -70,4 +70,12 @@ jobs:
           grep -q "Le quotidien" /tmp/opta-home.html
           curl -fsS "$BASE_URL/catalogue" -o /tmp/opta-catalogue.html
           grep -q "Aucun produit publié" /tmp/opta-catalogue.html
-          echo "Production routes verified: /, /catalogue, /healthz"
+          curl -fsS "$BASE_URL/vendeurs" -o /tmp/opta-sellers.html
+          grep -q "Pré-candidatures" /tmp/opta-sellers.html
+          curl -fsS "$BASE_URL/vendeurs/candidature" -o /tmp/opta-seller-application.html
+          grep -q "Candidature vendeur" /tmp/opta-seller-application.html
+          curl -fsS "$BASE_URL/livreurs/candidature" -o /tmp/opta-courier-application.html
+          grep -q "Candidature livreur" /tmp/opta-courier-application.html
+          curl -fsS "$BASE_URL/confidentialite" -o /tmp/opta-privacy.html
+          grep -q "Confidentialité" /tmp/opta-privacy.html
+          echo "Production routes verified: /, /catalogue, /vendeurs, application forms, /confidentialite, /healthz"

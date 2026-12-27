@@ -8,17 +8,37 @@ Application web OPTA en cours de construction.
 - Cloudflare Workers via `@cloudflare/vite-plugin`.
 - Supabase sera connecté après validation du prototype SSR et des règles d'accès.
 
+## Pages publiques
+- `/` : présentation OPTA et collections en préparation.
+- `/catalogue` : état du catalogue et transparence sur les commandes.
+- `/vendeurs` : présentation du programme partenaire, principes de contrôle qualité et état du pilote.
+- `/vendeurs/candidature` : formulaire vendeur du pilote, soumis à Supabase avec RLS.
+- `/livreurs/candidature` : formulaire livreur du pilote, soumis à Supabase avec RLS.
+- `/healthz` : vérification de disponibilité.
+
 ## Commandes
 
 Depuis ce dossier :
 
-- `npm install` : installer les dépendances.
+- `npm ci` : installer les dépendances depuis le lockfile versionné.
+- `npm install` : mettre à jour le lockfile après un changement volontaire des dépendances.
 - `npm run dev` : démarrer le développement local.
 - `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
 - `npm run build` : compiler l'application.
 - `npm run preview` : compiler puis lancer l'aperçu local.
 - `npm run check` : typecheck, build et dry-run Wrangler.
 - `npm run deploy` : construire puis déployer le Worker configuré dans `wrangler.toml`.
+
+## Variables Cloudflare requises
+
+Les candidatures vendeur et livreur utilisent l'API HTTP Supabase depuis le Worker.
+Configurer uniquement la clé publishable/anon :
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+
+Ne jamais configurer une clé `service_role` dans les variables d'environnement publiques.
+Sans ces variables, les formulaires restent visibles mais retournent explicitement que l'enregistrement n'est pas activé.
 
 ## Déploiement de production
 
@@ -49,6 +69,4 @@ Au 27 décembre 2026, le commit `9ea903042440ccb6f76597fba82f30fc2da1e214` a pas
 
 Le déploiement du Worker `opta` a également réussi sur ce commit. Les routes publiques `/`, `/catalogue` et `/healthz` ont été vérifiées en production. Cela valide la vitrine de pré-lancement, pas une boutique transactionnelle.
 
-Les dépendances signalent encore quatre vulnérabilités de sévérité élevée lors de l'installation. Leur origine doit être identifiée avec `npm audit` avant toute mise à jour ciblée ; ne pas utiliser `npm audit fix --force` sans analyse de compatibilité.
-
-Le lockfile n'est pas encore versionné : le workflow de validation en produit un artefact temporaire pour examen. Sa stabilisation et son commit font partie de l'audit technique.
+Le lockfile est versionné afin de rendre les installations reproductibles. L'audit npm réalisé le 27 décembre 2026 ne signale aucune vulnérabilité connue ; le refaire périodiquement, car les avis évoluent.

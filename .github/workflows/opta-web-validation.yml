@@ -4,13 +4,16 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
+      - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
   push:
     branches:
       - feat/opta-mvp-launch
+      - feat/opta-premium-site
     paths:
       - "apps/web/**"
+      - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
 
@@ -33,10 +36,7 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Generate lockfile
-        run: npm install --package-lock-only
+        run: npm ci
 
       - name: Report dependency advisories
         shell: bash
@@ -84,19 +84,27 @@ jobs:
           grep -q "Le quotidien" /tmp/opta-home.html
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
           grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html
+          grep -q "Pré-candidatures" /tmp/opta-sellers.html
+          curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html
+          grep -q "Candidature vendeur" /tmp/opta-seller-application.html
+          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-seller-application.html
+          curl -fsS http://127.0.0.1:4173/livreurs/candidature -o /tmp/opta-courier-application.html
+          grep -q "Candidature livreur" /tmp/opta-courier-application.html
+          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
+          curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
+          grep -q "Confidentialité" /tmp/opta-privacy.html
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
           curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt
           grep -qi "^x-frame-options: DENY" /tmp/opta-health-headers.txt
           grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
 
-      - name: Preserve lockfile and audit report for review
+      - name: Preserve npm audit report for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: opta-web-audit
-          path: |
-            apps/web/package-lock.json
-            /tmp/npm-audit.json
+          path: /tmp/npm-audit.json
           if-no-files-found: error
           retention-days: 7

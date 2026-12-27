@@ -52,6 +52,7 @@ export default function Catalogue() {
         <nav className="main-nav" aria-label="Navigation principale">
           <a href="/#collections">Collections</a>
           <a href="/#demarche">Notre démarche</a>
+          <a className="nav-seller" href="/vendeurs">Vendeurs</a>
           <a className="nav-cta" href="/">Accueil</a>
         </nav>
       </header>

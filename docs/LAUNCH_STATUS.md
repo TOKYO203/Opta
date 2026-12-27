@@ -6,49 +6,53 @@ Date de mise à jour : 27 décembre 2026
 - Adresse publique conservée : https://opta.carabin.workers.dev
 - Aucun domaine personnalisé acheté ou configuré.
 - Le sous-domaine global Cloudflare reste inchangé afin de ne pas affecter les autres Workers du compte, notamment Optimus.
-- Objectif actuel : rester sur les offres gratuites disponibles. Les quotas et éventuels dépassements doivent être surveillés ; aucune offre payante ne sera activée sans validation explicite.
+- Objectif : rester sur les offres gratuites disponibles. Aucun service payant ne sera activé sans validation explicite.
 
 ## Production actuellement déployée
-- Worker Cloudflare `opta` actif sur `https://opta.carabin.workers.dev`.
-- Déploiement vérifié le 27 décembre 2026 sur le commit `9ea903042440ccb6f76597fba82f30fc2da1e214`.
-- Routes `/`, `/catalogue` et `/healthz` vérifiées après déploiement.
-- La vitrine actuellement déployée est une application React Router SSR.
-- Validation CI n°82 réussie sur la branche `feat/opta-mvp-launch` : typecheck, build, dry-run Wrangler, smoke tests SSR et audit npm (0 vulnérabilité connue au moment du contrôle).
+- Worker Cloudflare `opta` : https://opta.carabin.workers.dev
+- Dernier déploiement : commit `411d112b0f472b255781aaab2e61ba63daa5c887`, le 27 décembre 2026.
+- Le workflow `OPTA production deploy` a réussi : installation, validation TypeScript, build, dry-run Wrangler, déploiement et smoke tests.
+- Ce déploiement contient la vitrine de lancement (accueil, catalogue, `/healthz`) ; il ne contient pas encore la PR vendeurs ni les nouveaux formulaires.
+- La PR vendeurs a été retargetée sur `main` après la fusion squash de son parent, mais reste en conflit et n'est pas déployée.
+- Le workflow de production reste manuel et requiert une approbation explicite.
 
 ## Application web
-- React Router v8 SSR, TypeScript et Vite dans `apps/web/`.
-- Entrée Worker dédiée `apps/web/workers/app.ts`.
-- Page d'accueil et page catalogue de pré-lancement.
-- En-têtes de sécurité appliqués par le Worker : nosniff, referrer-policy, frame-options et permissions-policy.
-- Le Worker conserve une route `/healthz` non mise en cache.
-- Le workflow de production est désormais prévu pour un déclenchement manuel uniquement ; une approbation explicite est requise avant chaque lancement.
+- React Router SSR, TypeScript et Vite dans `apps/web/`.
+- Entrée Worker dédiée : `apps/web/workers/app.ts`.
+- Pages publiques : accueil, catalogue et information vendeurs.
+- Formulaires vendeur et livreur ajoutés au code de la branche de travail ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
+- Le workflow CI de la branche `feat/opta-premium-site` utilise `npm ci`, effectue le typecheck, le build, le dry-run Wrangler et les smoke tests SSR.
+- Le dernier workflow de production sur `main` a réussi après la fusion de la PR #2.
 
 ## Supabase
-- Projet Supabase `opta` indépendant, région `ap-south-1`.
-- Schéma initial `categories` et `products` avec RLS activé.
-- Lecture publique limitée aux catégories actives et produits publiés.
-- Privilèges SQL publics limités à la lecture du catalogue ; aucun droit public de mutation, TRUNCATE ou TRIGGER.
-- Lecture publique limitée aux colonnes nécessaires ; quantité exacte en stock et métadonnées internes masquées.
-- Historique des migrations versionné dans `supabase/migrations/`.
+- Projet Supabase OPTA indépendant : `qnozqojflnbrbzphcbvb`, région `ap-south-1`.
+- Tables actuelles : `categories` et `products`.
+- Migrations appliquées : schéma catalogue initial, index de catégorie, restriction des droits publics à la lecture et limitation des colonnes publiques.
+- Une migration de travail pour les candidatures, contrôles qualité, commandes COD, remboursements et missions de livraison est versionnée dans la branche vendeurs ; elle n'est pas encore appliquée au projet.
+- Aucune Edge Function n'est actuellement déployée.
+- Les routes de candidature requièrent `SUPABASE_URL` et `SUPABASE_ANON_KEY` côté Worker. Vérifier leur configuration et le RLS par un test d'enregistrement contrôlé avant de les annoncer actives.
+- Les candidatures doivent être traitées via un processus administratif contrôlé ; aucun panneau d'administration n'est livré à ce stade.
 
-## Non disponible
+## Fonctions non disponibles
 - Authentification applicative et espace client.
-- Administration/catalogue connecté à la base.
+- Administration du catalogue et des vendeurs.
+- Catalogue connecté et gestion opérationnelle des stocks.
 - Panier, commandes, paiement, livraison et suivi.
 - Téléversement des images vers Storage.
-- Gestion de stock opérationnelle.
 
-La page publique est une vitrine de pré-lancement, pas une boutique transactionnelle. Aucun prix, produit ou stock réel n'est simulé. Les fonctions commerciales ne doivent être annoncées qu'après implémentation et tests.
+La vitrine reste une pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.
 
-## Audit technique en cours
-- Audit npm du 27 décembre 2026 : 0 vulnérabilité rapportée après mise à jour de Wrangler vers `4.177.0`.
-- Le lockfile a été généré et archivé dans l'artefact CI, mais il n'est pas encore versionné dans Git ; l'installation CI utilise donc encore `npm install` et doit être stabilisée avec `npm ci` après ajout du lockfile.
-- Les contrôles complémentaires d'accessibilité, de responsive design, de performance réelle et d'ergonomie mobile restent à réaliser.
-- La PR #2 reste ouverte et en brouillon ; aucune fusion n'est autorisée sans validation explicite.
+## Blocages et contrôles restants
+- Le secret GitHub Actions `CLOUDFLARE_API_TOKEN` appartient à l'environnement `production`. L'API GitHub disponible dans cette connexion ne permet pas de lire les secrets ni même de vérifier leur présence ; sa configuration reste donc non vérifiée.
+- Le dernier déploiement a validé uniquement les routes présentes sur `main` ; les nouvelles routes candidature doivent être ajoutées aux smoke tests après leur fusion.
+- Le secret doit être contrôlé dans Settings → Environments → production → Environment secrets. Ne jamais copier sa valeur dans le dépôt ou dans une conversation.
+- L'accès Supabase disponible dans la session ne permet pas d'appliquer ni de vérifier la nouvelle migration ; vérifier les migrations appliquées dans le projet OPTA.
+- La PR vendeurs nécessite une synchronisation avec `main` et une nouvelle CI avant de pouvoir être fusionnée.
+- Revue humaine de l'accessibilité, du responsive design, de la performance réelle et de l'ergonomie mobile encore à effectuer.
 
-## Infrastructure et garde-fous
-- Hébergement : Cloudflare Workers.
-- Base : Supabase PostgreSQL.
-- Les clés secrètes ne sont pas intégrées au code source.
+## Garde-fous
+- Aucun merge sans validation explicite.
+- Aucun déploiement de production sans approbation explicite.
 - Aucun domaine ni service payant sans accord explicite.
-- Le Worker `optimus` et le projet Supabase `optimus` sont hors périmètre et ne doivent pas être modifiés.
+- Ne jamais exposer une clé Supabase service role ou un secret Cloudflare côté navigateur.
+- Le Worker Cloudflare `optimus` et le projet Supabase `optimus` sont hors périmètre et ne doivent pas être modifiés.

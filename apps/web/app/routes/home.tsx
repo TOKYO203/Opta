@@ -53,6 +53,7 @@ export default function Home() {
         <nav className="main-nav" aria-label="Navigation principale">
           <a href="#collections">Collections</a>
           <a href="#demarche">Notre démarche</a>
+          <a className="nav-seller" href="/vendeurs">Vendeurs</a>
           <a className="nav-cta" href="/catalogue">Voir le catalogue <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
@@ -139,6 +140,23 @@ export default function Home() {
           paiements et les modalités de livraison seront annoncés lorsqu'ils
           seront effectivement disponibles. Aucune commande n'est ouverte à ce stade.
         </p>
+
+        <section className="seller-invitation" aria-labelledby="seller-invitation-title">
+          <div>
+            <p className="section-kicker">Vous êtes vendeur à Madagascar ?</p>
+            <h2 id="seller-invitation-title">Préparons ensemble la suite.</h2>
+          </div>
+          <div className="seller-invitation-copy">
+            <p>
+              OPTA prépare l'accueil de vendeurs partenaires. Découvrez notre
+              démarche et les informations qui seront utiles avant l'ouverture
+              des candidatures.
+            </p>
+            <a className="text-link" href="/vendeurs">
+              Découvrir l'espace vendeurs <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
       </main>
 
       <footer className="site-footer container">
