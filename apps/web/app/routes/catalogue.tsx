@@ -56,7 +56,7 @@ export default function Catalogue() {
         </nav>
       </header>
 
-      <main className="container catalogue-page">
+      <main className="container catalogue-page" id="main-content" tabIndex={-1}>
         <p className="eyebrow"><span className="status-dot" /> Catalogue en préparation</p>
         <h1>Des choix utiles.<br /><em>Pas de fausses promesses.</em></h1>
         <p className="lead">
