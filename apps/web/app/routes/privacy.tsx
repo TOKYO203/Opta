@@ -1,5 +1,7 @@
 import { useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/privacy";
 
 export function meta({}: Route.MetaArgs) {
@@ -24,15 +26,7 @@ export default function Privacy() {
 
   return (
     <>
-      <header className="site-header container">
-        <a className="brand" href="/" aria-label="OPTA, accueil">
-          OPT<span>A</span>
-        </a>
-        <nav className="main-nav" aria-label="Navigation principale">
-          <a href="/vendeurs">Espace vendeurs</a>
-          <a className="nav-cta" href="/">Accueil</a>
-        </nav>
-      </header>
+      <SiteHeader cta={{ to: "/", label: "Accueil" }} />
 
       <main className="container application-page privacy-page" id="main-content" tabIndex={-1}>
         <a className="text-link application-back" href="/vendeurs">← Retour à l'espace vendeurs</a>
@@ -94,11 +88,7 @@ export default function Privacy() {
         </section>
       </main>
 
-      <footer className="site-footer container">
-        <strong>OPTA</strong>
-        <span>Madagascar · Une sélection utile, sans superflu.</span>
-        <span>© 2026 OPTA</span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

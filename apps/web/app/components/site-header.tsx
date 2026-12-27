@@ -1,0 +1,54 @@
+import type { MouseEvent } from "react";
+import { Link, NavLink } from "react-router";
+
+type SiteHeaderProps = {
+  cta?: { to: string; label: string };
+};
+
+function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
+  event.currentTarget.closest("details")?.removeAttribute("open");
+}
+
+export function SiteHeader({
+  cta = { to: "/catalogue", label: "Voir le catalogue" },
+}: SiteHeaderProps) {
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link className="brand" to="/" aria-label="OPTA, accueil">
+          OPT<span>A</span>
+        </Link>
+
+        <nav className="main-nav" aria-label="Navigation principale">
+          <NavLink to="/catalogue">Collections</NavLink>
+          <a href="/#demarche">Notre démarche</a>
+          <NavLink className="nav-seller" to="/vendeurs">Vendeurs</NavLink>
+          <Link className="nav-cta" to={cta.to}>
+            {cta.label} <span aria-hidden="true">↗</span>
+          </Link>
+        </nav>
+
+        <details className="mobile-menu">
+          <summary aria-label="Ouvrir le menu">
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </summary>
+          <nav className="mobile-nav" aria-label="Navigation mobile">
+            <Link to="/" onClick={closeMobileMenu}>Accueil</Link>
+            <Link to="/catalogue" onClick={closeMobileMenu}>Collections</Link>
+            <a href="/#demarche" onClick={closeMobileMenu}>Notre démarche</a>
+            <Link to="/vendeurs" onClick={closeMobileMenu}>Vendeurs</Link>
+            <Link
+              className="button button-primary"
+              to={cta.to}
+              onClick={closeMobileMenu}
+            >
+              {cta.label} <span aria-hidden="true">↗</span>
+            </Link>
+          </nav>
+        </details>
+      </div>
+    </header>
+  );
+}

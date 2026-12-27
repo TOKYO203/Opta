@@ -1,3 +1,6 @@
+import { Link } from "react-router";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -43,20 +46,31 @@ const collections = [
   },
 ];
 
+const method = [
+  {
+    number: "01",
+    title: "Sélectionner",
+    description:
+      "OPTA choisit les articles auprès de fournisseurs et de magasins identifiés, puis constitue ses kits selon des besoins précis.",
+  },
+  {
+    number: "02",
+    title: "Vérifier",
+    description:
+      "Chaque fiche précise le contenu, l'origine réelle, le prix en ariary et la disponibilité avant toute mise en vente.",
+  },
+  {
+    number: "03",
+    title: "Publier",
+    description:
+      "Les produits ne sont mis en ligne qu'après un contrôle qualité documenté. Une modification sensible déclenche une nouvelle vérification.",
+  },
+];
+
 export default function Home() {
   return (
     <>
-      <header className="site-header container">
-        <a className="brand" href="/" aria-label="OPTA, accueil">
-          OPT<span>A</span>
-        </a>
-        <nav className="main-nav" aria-label="Navigation principale">
-          <a href="#collections">Collections</a>
-          <a href="#demarche">Notre démarche</a>
-          <a className="nav-seller" href="/vendeurs">Vendeurs</a>
-          <a className="nav-cta" href="/catalogue">Voir le catalogue <span aria-hidden="true">↗</span></a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="container" id="main-content" tabIndex={-1}>
         <section className="hero">
@@ -69,7 +83,9 @@ export default function Home() {
               aux équipements pour étudiants.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href="/catalogue">Découvrir les collections <span aria-hidden="true">↗</span></a>
+              <Link className="button button-primary" to="/catalogue">
+                Découvrir les collections <span aria-hidden="true">↗</span>
+              </Link>
               <a className="text-link" href="#demarche">Comprendre notre démarche</a>
             </div>
             <p className="hero-footnote">Une boutique indépendante · Madagascar</p>
@@ -98,7 +114,7 @@ export default function Home() {
               <p className="section-kicker">Nos univers</p>
               <h2>Une offre pensée pour être utile.</h2>
             </div>
-            <a className="text-link" href="/catalogue">Voir les collections <span aria-hidden="true">→</span></a>
+            <Link className="text-link" to="/catalogue">Voir les collections <span aria-hidden="true">→</span></Link>
           </div>
           <div className="collection-grid">
             {collections.map((item) => (
@@ -109,7 +125,25 @@ export default function Home() {
                 </div>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
-                <a href="/catalogue" className="card-link">Explorer bientôt <span aria-hidden="true">↗</span></a>
+                <Link to="/catalogue" className="card-link">Explorer bientôt <span aria-hidden="true">↗</span></Link>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="method-section" aria-labelledby="method-title">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">Notre méthode</p>
+              <h2 id="method-title">Un catalogue préparé avec rigueur.</h2>
+            </div>
+          </div>
+          <div className="method-grid">
+            {method.map((step) => (
+              <article className="method-step" key={step.number}>
+                <span className="method-number">{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
               </article>
             ))}
           </div>
@@ -131,7 +165,7 @@ export default function Home() {
               <li><span>02</span> Prix en ariary et disponibilité réelle</li>
               <li><span>03</span> Composition exacte des kits</li>
             </ul>
-            <a className="button button-light" href="/catalogue">Voir les collections en préparation</a>
+            <Link className="button button-light" to="/catalogue">Voir les collections en préparation</Link>
           </div>
         </section>
 
@@ -152,18 +186,14 @@ export default function Home() {
               démarche et les informations qui seront utiles avant l'ouverture
               des candidatures.
             </p>
-            <a className="text-link" href="/vendeurs">
+            <Link className="text-link" to="/vendeurs">
               Découvrir l'espace vendeurs <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
         </section>
       </main>
 
-      <footer className="site-footer container">
-        <strong>OPTA</strong>
-        <span>Madagascar · Une sélection utile, sans superflu.</span>
-        <span>© 2026 OPTA</span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

@@ -46,9 +46,9 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 
 - Vitrine de pré-lancement publiée sur [opta.carabin.workers.dev](https://opta.carabin.workers.dev).
 - Projet Supabase OPTA distinct créé ; schéma initial catalogue appliqué et accès publics durcis.
-- Vitrine React Router v8 SSR validée en CI (typecheck, build, dry-run Wrangler et smoke tests SSR) ; les dernières corrections ne sont pas encore déployées.
+- Vitrine React Router v8 SSR validée en CI (typecheck, build, dry-run Wrangler et smoke tests SSR) ; une refonte visuelle premium est en cours sur une branche de travail, non déployée.
 - Aucun compte client, dashboard admin, catalogue connecté, panier, commande, paiement, livraison ou gestion opérationnelle du stock n'est encore disponible.
-- Audit npm du 27 décembre 2026 : 0 vulnérabilité rapportée après mise à jour de Wrangler ; le lockfile doit encore être versionné pour permettre une installation reproductible avec `npm ci`.
+- Audit npm du 27 décembre 2026 : 0 vulnérabilité rapportée après mise à jour de Wrangler ; le lockfile `apps/web/package-lock.json` est versionné pour permettre une installation reproductible avec `npm ci`.
 - Hébergement gratuit prioritaire ; aucun domaine payant ni changement du sous-domaine global Cloudflare.
 - Le Worker et le projet Supabase Optimus sont hors périmètre et ne doivent pas être modifiés.
 
