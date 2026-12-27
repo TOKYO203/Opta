@@ -30,7 +30,7 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Statut :** validé le 27 décembre 2026.
 - **Décision :** OPTA vise deux scénarios d'achat diaspora :
   1. Un acheteur situé à l'étranger commande un produit pour une livraison à un destinataire situé à Madagascar.
-  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son pays de résidence ou un autre pays desservi.
+  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son propre pays ou un autre pays desservi.
 - **Conséquence produit :** distinguer le pays de résidence de l'acheteur, le pays de destination, le destinataire et l'adresse de livraison.
 - **Garde-fou :** ne jamais promettre une livraison sans validation des coûts, délais, formalités, restrictions et responsabilités.
 
@@ -45,8 +45,23 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 ## D-007 — Modèle commercial du lancement
 - **Statut :** validé le 27 décembre 2026.
 - **Décision :** OPTA commence par vendre ses propres produits. OPTA sélectionne et achète des articles auprès de magasins ou fournisseurs, contrôle son stock et revend les articles, seuls ou regroupés en kits.
-- **Premières gammes envisagées :** kits scolaires et kits pour étudiants en médecine.
+- **Premières gammes envisagées :** kits scolaires et kits pour étudiants en médecine et filières paramédicales.
 - **Conséquence :** le MVP doit gérer le catalogue propre d'OPTA, les achats d'approvisionnement, les coûts, les stocks, les composants et la composition des kits.
 - **Pas de dépendance au recrutement :** l'ouverture à des vendeurs tiers est une évolution ultérieure ; elle ne conditionne ni le lancement ni la disponibilité du premier catalogue.
 - **Transparence :** OPTA ne doit pas prétendre fabriquer les produits qu'il achète et revend. L'origine de chaque article doit rester exacte ; pour un kit, la composition et l'origine des composants doivent être traçables.
-- **À préciser :** magasins/fournisseurs ciblés, conditions d'achat (détail ou gros), assortiment initial, quantités, budget, politique de prix, stockage, préparation des kits et gestion des invendus.
+- **À préciser :** magasins/fournisseurs ciblés, conditions d'achat, assortiment initial, quantités, budget, politique de prix, stockage, préparation des kits et gestion des invendus.
+
+## D-008 — Public des kits de santé et paramédicaux
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** les kits OPTA ne ciblent pas uniquement les étudiants en médecine ; ils s'adressent également aux étudiants des filières paramédicales.
+- **Conséquence :** concevoir des kits différenciés selon la filière, le niveau et les besoins pédagogiques réels, plutôt qu'un kit médical générique.
+- **Garde-fou :** vérifier les exigences des établissements et la réglementation applicable avant de commercialiser des dispositifs médicaux ou articles soumis à des conditions particulières.
+- **À préciser :** filières paramédicales prioritaires et composition des kits par filière.
+
+## D-009 — Orientation technologique initiale
+- **Statut :** choix d'orientation validé le 27 décembre 2026 ; architecture détaillée à concevoir.
+- **Décision :** déployer l'application sur l'écosystème Cloudflare et utiliser Supabase comme service de base de données.
+- **Périmètre confirmé :** Cloudflare est la plateforme de déploiement ; Supabase héberge la base de données.
+- **Non présumé :** le choix précis entre Cloudflare Workers et Pages, ainsi que l'utilisation de Supabase Auth, Storage, Edge Functions ou d'autres services, reste à étudier et valider.
+- **Exigences avant implémentation :** définir les connexions sécurisées, la gestion des secrets, les migrations SQL, les permissions et politiques RLS, les sauvegardes, la stratégie de tests et la gestion des environnements.
+- **Conséquence :** les prochains travaux d'architecture doivent partir de cette orientation et en vérifier la compatibilité avec les besoins réels d'OPTA.
