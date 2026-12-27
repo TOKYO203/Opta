@@ -78,7 +78,6 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Critère de passage au développement :** réaliser un prototype technique vérifiant le déploiement Workers, SSR, session Supabase Auth, requête utilisateur protégée par RLS, upload contrôlé vers Storage, migrations et procédure de sauvegarde/restauration.
 - **Références techniques officielles consultées le 27 décembre 2026 :** guide Cloudflare React Router ; guide Cloudflare Supabase ; documentation Supabase sur les sauvegardes.
 
-
 ## D-011 — Conception des environnements et workflows opérationnels
 - **Statut :** orientation validée le 27 décembre 2026 ; détails fonctionnels à concevoir et à valider avant développement.
 - **Décision :** OPTA doit prévoir des espaces fonctionnels adaptés aux clients et aux équipes internes, couvrant l'administration, la publication des produits, le contrôle qualité, la modération, les signalements, les opérations de stock/commandes et la livraison.
@@ -89,3 +88,10 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Signalements :** chaque dossier doit disposer d'un identifiant, d'une catégorie, d'une priorité, d'un statut, d'un responsable et d'un historique.
 - **Livreurs — point non tranché :** le recours à des livreurs recrutés par OPTA, à des indépendants partenaires ou aux deux modèles reste à décider. Aucun choix contractuel ou de rémunération n'est présumé.
 - **Conséquence feuille de route :** les cartographies, workflows, matrices de permissions, inventaires d'écrans, maquettes et critères d'acceptation constituent une phase obligatoire avant le développement des interfaces.
+
+## D-012 — Hébergement gratuit et stabilité des adresses
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** conserver les services gratuits tant qu'ils suffisent au stade actuel, surveiller les quotas et coûts éventuels, et ne pas souscrire à une offre payante sans validation explicite.
+- **Adresse publique :** conserver `https://opta.carabin.workers.dev` sans changement.
+- **Isolation des projets :** ne pas modifier le sous-domaine global du compte Cloudflare, car cela pourrait changer les adresses d'autres Workers, notamment Optimus. Aucun changement ne doit être apporté au Worker Optimus ni à ses ressources.
+- **Conséquence :** privilégier les solutions gratuites compatibles avec les limites réelles des offres ; signaler avant toute action susceptible d'entraîner un coût ou un effet transversal.
