@@ -15,11 +15,15 @@ OPTA démarre comme une boutique en ligne qui sélectionne, achète et revend se
 - **Marché :** Madagascar et diaspora malgache.
 - **Origine :** origine réelle des articles et composants indiquée sans ambiguïté ; ne pas présenter un article importé comme fabriqué localement.
 
-## Orientation technique
+## Architecture technique du MVP
 
-- Déploiement applicatif sur **Cloudflare**.
-- Base de données sur **Supabase (PostgreSQL)**.
-- Les produits Cloudflare précis et les services Supabase complémentaires seront définis pendant la conception de l'architecture.
+- **Cloudflare Workers** pour le déploiement applicatif.
+- **React Router v8**, **TypeScript** et **Vite** pour l'application full-stack.
+- **Supabase PostgreSQL** pour les données.
+- **Supabase Auth** pour l'authentification et **Supabase Storage** pour les images/fichiers.
+- **RLS** sur les tables exposées ; clés privilégiées conservées côté serveur.
+- Migrations SQL versionnées dans GitHub ; sauvegardes PostgreSQL et copie indépendante des fichiers.
+- Un prototype technique devra valider l'intégration et la restauration avant le développement fonctionnel.
 
 ## Principes produit
 
