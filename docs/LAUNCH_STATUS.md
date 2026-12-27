@@ -53,6 +53,8 @@ La vitrine reste un produit de pré-lancement, pas une boutique transactionnelle
 - Diagnostiquer pourquoi la version Worker déployée renvoie 404 sur `/healthz`, alors que la route existe dans `apps/web/workers/app.ts`. La cause n'est pas encore établie.
 - Préparer un diagnostic de production sans redéployer.
 - Définir les rôles opérationnels et la matrice de permissions avant de corriger la migration partenaire.
+- Une proposition détaillée des rôles, permissions et machines à états est documentée dans `docs/ADMIN_RBAC_AND_STATE_MACHINES.md` (conception uniquement, non implémentée). Elle couvre candidatures, fiches produit, commandes/COD, missions et remboursements.
+- Les seuils financiers, cumuls de rôles, politique de stock, preuve de livraison et conservation des données restent à valider avant conception SQL.
 - Écrire les tests SQL/RLS et les tests de transitions de statut, puis tester les triggers sous les rôles réels.
 - Définir un processus sécurisé pour consulter et traiter les candidatures.
 - Revue humaine de l'accessibilité, du responsive design, de la performance réelle et de l'ergonomie mobile encore à effectuer.
