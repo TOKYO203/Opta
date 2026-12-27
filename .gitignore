@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output and generated files
+dist/
+build/
+.react-router/
+worker-configuration.d.ts
+.wrangler/
+.cloudflare/
+
+# Local secrets and environment files
+.dev.vars*
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
