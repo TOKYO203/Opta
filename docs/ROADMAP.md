@@ -33,7 +33,8 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 
 Cette phase est obligatoire avant le développement des interfaces opérationnelles. Elle peut avancer en parallèle de la définition de l'assortiment, mais ses livrables doivent être validés avant implémentation.
 
-- [ ] Cartographier les acteurs et les environnements : client, administration, publication, qualité, modération, stock, commandes et livraison.
+- [x] Produire une première architecture fonctionnelle des espaces, une matrice initiale des permissions, un inventaire des écrans et des workflows : `docs/INTERFACES_AND_WORKFLOWS.md` (version de travail à valider).
+- [ ] Cartographier et valider les acteurs et les environnements : client, administration, publication, qualité, modération, stock, commandes et livraison.
 - [ ] Définir les rôles définitifs, responsabilités et cumuls possibles au lancement.
 - [ ] Produire une matrice de permissions par rôle, ressource et action.
 - [ ] Décrire le workflow de création, contrôle, correction, validation, publication et suspension d'une fiche.
