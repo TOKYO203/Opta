@@ -1,133 +1,129 @@
 # OPTA — Product brief
 
 ## 1. Vision
-Faire d'OPTA une marketplace fiable qui facilite l'achat auprès des commerçants établis à Madagascar, pour les clients locaux comme pour la diaspora.
+Construire une boutique en ligne fiable qui propose une sélection utile de produits à Madagascar, avec un premier catalogue maîtrisé par OPTA, puis la possibilité d'évoluer vers une marketplace multi-vendeurs.
 
 ## 2. Problème à résoudre
-Acheter à distance ou auprès de vendeurs peu connus peut exposer les clients à des difficultés : manque d'information, incertitude sur la disponibilité, paiement peu pratique, livraison complexe et faible recours en cas de litige.
-
-OPTA doit réduire ces frictions par une offre structurée, des vendeurs identifiables, des fiches produits normalisées et un parcours de commande traçable.
+Les acheteurs peuvent perdre du temps à chercher séparément des fournitures adaptées, comparer des articles dispersés et vérifier leur disponibilité. OPTA veut simplifier l'achat grâce à une sélection cohérente, des kits préparés selon des besoins précis, des prix transparents et un parcours de commande traçable.
 
 ## 3. Cibles
 ### Acheteurs à Madagascar
-- Trouver des produits auprès de vendeurs accessibles localement.
-- Comparer les offres, prix, disponibilité et conditions de livraison.
-- Commander avec des moyens de paiement adaptés au marché.
+- Élèves, parents et étudiants recherchant des fournitures regroupées.
+- Étudiants en médecine recherchant des kits adaptés à leurs besoins réels.
+- Acheteurs souhaitant connaître le contenu, le prix et la disponibilité avant commande.
 
 ### Diaspora malgache
-- Découvrir les offres de commerçants établis à Madagascar.
-- Commander pour une livraison à un proche ou à une adresse située à Madagascar.
-- À terme, commander pour une expédition à l'étranger, lorsque le vendeur, le produit et la destination sont éligibles et que le service est effectivement activé.
-- Comprendre avant paiement les prix, devises, frais, délais, formalités et conditions de livraison.
+- Personnes à l'étranger qui commandent pour une livraison à un proche ou à une adresse située à Madagascar.
+- À terme, personnes qui souhaitent une expédition internationale, uniquement lorsque le service est réellement activé.
 
-### Vendeurs
-- Présenter leur boutique et leur catalogue.
-- Gérer les prix, stocks et commandes.
-- Communiquer clairement les conditions de vente et de livraison.
-- Définir les zones desservies et, à terme, les produits expédiables à l'international.
+### Vendeurs partenaires — phase ultérieure
+- Commerçants qui pourront proposer leurs produits sur OPTA après ouverture de la marketplace.
+- Leur recrutement n'est pas nécessaire au lancement.
 
-## 4. Périmètre de l'offre et transparence
-OPTA est ouvert aux produits commercialisés par des vendeurs malgaches. L'origine ne doit jamais être déduite de la nationalité du vendeur.
+## 4. Modèle commercial progressif
+### Phase de lancement : vente par OPTA
+- OPTA sélectionne et achète des articles auprès de magasins ou fournisseurs.
+- OPTA devient responsable de son assortiment, de son stock, de la préparation des commandes et de la relation client.
+- Les articles peuvent être vendus individuellement ou regroupés dans des kits conçus par OPTA.
+- OPTA agit comme revendeur ; il ne doit pas laisser croire qu'il fabrique les articles achetés auprès de tiers.
 
-Chaque produit doit porter une qualification d'origine explicite :
-- **Fabriqué à Madagascar** : produit fabriqué localement.
-- **Transformé à Madagascar** : matière première ou produit transformé localement.
-- **Importé** : produit fabriqué hors de Madagascar et revendu localement.
-- **Origine à confirmer** : statut temporaire, non acceptable pour une mise en avant comme produit local.
+### Évolution : marketplace
+- Des vendeurs tiers pourront demander à rejoindre la plateforme.
+- Leurs produits, stocks, responsabilités, paiements et livraisons devront être clairement séparés de ceux d'OPTA.
+- Cette évolution sera cadrée après validation du modèle de vente propre.
 
-Les justificatifs exigés dépendront de la catégorie et du niveau de risque. Les produits réglementés ou soumis à autorisation feront l'objet de règles spécifiques avant leur admission.
+## 5. Premières gammes envisagées
+### Kits scolaires
+Kits définis selon le niveau scolaire ou un besoin précis. La composition exacte devra être affichée, avec quantités, caractéristiques, prix et disponibilité.
 
-## 5. Proposition de valeur
-- Un catalogue multi-vendeurs organisé.
-- Des informations fiables et comparables.
-- Une meilleure visibilité pour les commerçants malgaches.
-- Des parcours adaptés aux acheteurs locaux et à la diaspora.
-- Livraison à Madagascar pour les commandes de la diaspora.
-- Préparation progressive de l'expédition internationale, sans promesse de disponibilité prématurée.
-- Des règles de confiance, de modération et de résolution des litiges.
+### Kits pour étudiants en médecine
+Kits construits selon les besoins réels des étudiants et les exigences pédagogiques locales. Le contenu devra être vérifié avant commercialisation ; les articles réglementés, dispositifs médicaux ou équipements nécessitant des conditions particulières feront l'objet d'une vérification préalable.
 
-## 6. Périmètre MVP
+Ces gammes sont des orientations initiales, pas encore un assortiment final validé.
+
+## 6. Transparence et traçabilité des articles
+Chaque article doit avoir une fiche avec désignation, caractéristiques, fournisseur d'approvisionnement, coût d'achat, prix de vente, stock et origine réelle lorsque cette information est disponible et vérifiable.
+
+Statuts d'origine :
+- **Fabriqué à Madagascar**
+- **Transformé à Madagascar**
+- **Importé**
+- **Origine à confirmer** — statut temporaire, sans mise en avant comme produit local.
+
+Pour chaque kit, conserver :
+- la liste des composants ;
+- la quantité de chaque composant ;
+- la version de la composition ;
+- le coût des composants et le coût total du kit ;
+- le stock disponible, calculé à partir des composants disponibles si le kit est assemblé à la commande.
+
+## 7. Périmètre MVP
 ### Acheteur
-- Navigation par catégories.
-- Recherche et filtres simples.
-- Fiche produit avec photos, prix, disponibilité, vendeur, origine et conditions.
-- Panier et création de commande.
-- Saisie du pays de destination et de l'adresse de livraison.
-- Parcours diaspora permettant une livraison à un destinataire situé à Madagascar.
-- Affichage des frais et délais applicables avant validation de la commande.
-- Consultation de l'état de commande.
-- Contact / assistance et signalement d'un problème.
+- Découvrir les catégories et les kits.
+- Consulter la composition détaillée, les photos, le prix et la disponibilité.
+- Acheter un article seul ou un kit.
+- Ajouter au panier et passer commande.
+- Indiquer une adresse de livraison à Madagascar.
+- Pour la diaspora, commander depuis l'étranger pour une livraison à Madagascar.
+- Suivre l'état de la commande et contacter le service client.
 
-### Vendeur
-- Demande d'inscription et profil de boutique.
-- Validation manuelle par l'administration au lancement.
-- Création et modification de produits.
-- Gestion simple du stock et des prix.
-- Définition des zones de livraison effectivement desservies.
-- Paramètres préparatoires à l'expédition internationale, sans activation automatique.
+### Gestion interne OPTA
+- Créer et mettre à jour les fiches produits.
+- Enregistrer les achats auprès des magasins/fournisseurs.
+- Suivre les coûts d'achat et les prix de vente.
+- Gérer le stock des articles et composants.
+- Créer et versionner les compositions de kits.
+- Préparer les commandes et suivre les sorties de stock.
+- Enregistrer les retours, annulations et pertes de stock.
 
 ### Administration
-- Validation et suspension des vendeurs.
-- Modération des produits et des contenus.
-- Gestion des catégories et attributs.
-- Gestion des destinations et règles de livraison autorisées.
-- Consultation des commandes et incidents.
-- Journal des actions sensibles.
-- Contrôle du statut des destinations internationales : non disponible, en préparation ou active.
+- Gérer les catégories, fiches et contenus.
+- Contrôler les informations d'origine.
+- Gérer les commandes, incidents et remboursements.
+- Consulter l'historique des modifications sensibles.
 
-## 7. Expédition internationale — hors lancement
+## 8. Expédition internationale — hors lancement
 La France et La Réunion sont les deux premières destinations internationales prioritaires à étudier. **Elles ne sont pas fonctionnelles au lancement et ne doivent pas être présentées comme disponibles à la commande.**
 
-Leur activation sera conditionnée, destination par destination, à la validation documentée :
-- d'un transporteur et de son périmètre de service ;
-- des tarifs et délais réellement applicables ;
-- des formalités douanières, taxes et responsabilités ;
-- des restrictions selon les catégories de produits ;
-- du suivi, de la preuve de livraison, des retours et de la gestion des incidents.
+L'activation sera conditionnée, destination par destination, à la validation documentée des transporteurs, tarifs, délais, formalités douanières, taxes, restrictions produits, suivi, retours et responsabilités.
 
-Le statut d'une destination doit être configurable :
-- **Non disponible** : aucune commande internationale autorisée.
-- **En préparation** : destination prioritaire à l'étude, mais non commandable.
-- **Active** : commande autorisée uniquement pour les vendeurs et produits éligibles, avec frais et délais vérifiés affichés avant validation.
+Le scénario « acheteur à l'étranger → livraison à Madagascar » reste distinct de l'expédition internationale et constitue le parcours diaspora prioritaire, sous réserve de valider les moyens de paiement et de livraison.
 
-Le scénario « acheteur à l'étranger → livraison à Madagascar » reste distinct de l'expédition internationale et constitue le parcours diaspora prioritaire du MVP.
-
-## 8. Hors périmètre initial
+## 9. Hors périmètre initial
+- Recrutement obligatoire de vendeurs tiers.
+- Marketplace multi-vendeurs pleinement opérationnelle dès le lancement.
+- Fabrication propre des articles achetés auprès de magasins.
+- Expédition internationale vers la France ou La Réunion au lancement.
+- Paiement multi-devises automatisé avant validation des prestataires et obligations.
+- Logistique propriétaire et gestion avancée d'entrepôts.
 - Application mobile native.
-- Logistique propriétaire.
-- Expédition internationale opérationnelle vers la France ou La Réunion au lancement.
-- Toute autre expansion internationale sans partenaires et règles validés.
-- Paiement multi-devises automatisé tant que les prestataires et obligations ne sont pas validés.
-- Gestion avancée des entrepôts et des expéditions.
-- Programme de fidélité élaboré.
 
-## 9. Exigences non fonctionnelles
-- Mobile-first et performance sur connexions limitées.
-- Sécurité des comptes et contrôle d'accès par rôle.
+## 10. Exigences non fonctionnelles
+- Interface mobile-first et performante sur connexions limitées.
+- Sécurité des comptes et contrôle d'accès.
 - Protection des données personnelles.
-- Traçabilité des changements de statut et des actions administratives.
-- Accessibilité et interface en français au lancement.
-- Architecture testable, documentée et maintenable.
-- Pas de promesse de livraison ou de coût international sans données vérifiées.
-- Une destination internationale inactive ne doit jamais être sélectionnable pour finaliser une commande.
+- Traçabilité des commandes, achats, stocks et mouvements.
+- Prévention des ventes au-delà du stock disponible.
+- Composition des kits claire et à jour.
+- Architecture documentée et testable, permettant une future ouverture multi-vendeurs sans complexifier inutilement le MVP.
 
-## 10. Indicateurs de réussite du pilote
-- Nombre de vendeurs validés et actifs.
-- Nombre de produits publiés et conformes.
-- Taux de conversion visite → commande.
-- Taux de commandes acceptées puis honorées.
-- Délai moyen de traitement.
-- Taux d'annulation, de litige et de remboursement.
-- Part des destinations réellement desservies et taux de livraison réussie.
-- Satisfaction acheteurs et vendeurs.
+## 11. Indicateurs de réussite du pilote
+- Nombre de références et de kits disponibles.
+- Marge brute par produit et par kit.
+- Rotation du stock et taux de rupture.
+- Taux de commandes honorées.
+- Délai de préparation et de livraison.
+- Taux d'annulation, de retour et de réclamation.
+- Satisfaction et taux de réachat.
 
-## 11. Questions à trancher avant le développement transactionnel
-1. Quels produits et catégories sont autorisés au lancement ?
-2. Qui encaisse le paiement : le vendeur ou OPTA ?
-3. Quels prestataires de paiement et devises seront réellement supportés ?
-4. Quel modèle de livraison est proposé par ville et vendeur à Madagascar ?
-5. Qui assume les frais, taxes, formalités douanières, retours et litiges transfrontaliers lors de l'activation future de l'international ?
-6. Quelle commission et quelles règles de remboursement ?
-7. Quelle entité juridique exploite la plateforme et assume les obligations applicables ?
+## 12. Questions à trancher avant le développement transactionnel
+1. Quels kits scolaires lancer en premier (niveaux et contenu) ?
+2. Quels kits pour étudiants en médecine, et selon quelles exigences pédagogiques ?
+3. Quels magasins/fournisseurs approcher et à quelles conditions (achat au détail, demi-gros ou gros) ?
+4. Quel budget initial et quelles quantités acheter ?
+5. Où stocker les articles et qui prépare les kits ?
+6. Quelle politique de prix, marge, livraison et retour ?
+7. Quels moyens de paiement et de livraison sont réellement disponibles à Madagascar ?
+8. Quel cadre juridique et fiscal s'applique à l'activité de revente ?
 
-Ces décisions conditionnent les choix techniques et réglementaires. Elles ne doivent pas être inventées par l'équipe de développement.
+Ces décisions doivent être validées avant de figer l'architecture transactionnelle.
