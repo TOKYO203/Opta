@@ -34,6 +34,7 @@ export function SiteHeader({
           <NavLink to="/catalogue">Collections</NavLink>
           <a href="/#demarche">Notre démarche</a>
           <NavLink className="nav-seller" to="/vendeurs">Vendeurs</NavLink>
+          <NavLink to="/connexion">Connexion</NavLink>
           <Link className="nav-cta" to={cta.to}>
             {cta.label} <span aria-hidden="true">↗</span>
           </Link>

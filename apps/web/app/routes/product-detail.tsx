@@ -1,0 +1,135 @@
+import { useState } from "react";
+import { Link, useLoaderData, useParams } from "react-router";
+import { cloudflareContext } from "../lib/cloudflare-context";
+import { loadCatalogue } from "../lib/supabase";
+import { addToCart, cartCount, getCart } from "../lib/cart";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
+import type { Route } from "./+types/product-detail";
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Produit — OPTA Madagascar" },
+    { name: "description", content: "Détails du produit OPTA." },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "OPTA Madagascar" },
+    { property: "og:title", content: "Produit — OPTA Madagascar" },
+    { name: "twitter:card", content: "summary" },
+  ];
+}
+
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const catalogue = await loadCatalogue(env);
+  return catalogue;
+}
+
+const originLabels: Record<string, string> = {
+  made_in_madagascar: "Fabriqué à Madagascar",
+  transformed_in_madagascar: "Transformé à Madagascar",
+  imported: "Importé",
+  to_confirm: "Origine à confirmer",
+};
+
+function formatPrice(price: number | null, currency: string): string {
+  if (price === null) return "Prix à confirmer";
+  try {
+    return new Intl.NumberFormat("fr-FR").format(price) + " " + currency;
+  } catch {
+    return `${price} ${currency}`;
+  }
+}
+
+export default function ProductDetailPage() {
+  const { products, configured } = useLoaderData<typeof loader>();
+  const params = useParams();
+  const slug = params.slug || "";
+  const product = products.find((p) => p.slug === slug);
+
+  const [adding, setAdding] = useState(false);
+
+  function handleAddToCart() {
+    if (!product) return;
+    setAdding(true);
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      priceMga: product.price_mga,
+      currency: product.currency,
+      quantity: 1,
+      coverImageUrl: product.cover_image_url,
+      origin: product.origin,
+      productType: product.product_type,
+    });
+    setTimeout(() => setAdding(false), 1500);
+  }
+
+  if (!product) {
+    return (
+      <section className="product-empty" aria-label="Produit non trouvé">
+        <p className="eyebrow"><span className="status-dot" /> Produit non trouvé</p>
+        <h1>Ce produit n'existe pas</h1>
+        <p>Le produit demandé n'a pas été trouvé dans le catalogue.</p>
+        <Link className="button button-primary" to="/catalogue">
+          Retour au catalogue
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <section className="product-detail" aria-label="Détail du produit">
+      <div className="product-detail-grid">
+        <div className="product-detail-media">
+          {product.cover_image_url ? (
+            <img src={product.cover_image_url} alt={product.name} />
+          ) : (
+            <span className="product-card-placeholder">OPTA</span>
+          )}
+        </div>
+
+        <div className="product-detail-info">
+          <p className="product-card-origin">{originLabels[product.origin] ?? product.origin}</p>
+          <h1>{product.name}</h1>
+          {product.short_description ? <p className="product-detail-short">{product.short_description}</p> : null}
+
+          <div className="product-detail-price">
+            <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+            <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
+          </div>
+
+          {product.description ? (
+            <div className="product-detail-description">
+              <h2>Description</h2>
+              <p>{product.description}</p>
+            </div>
+          ) : null}
+
+          <div className="product-detail-actions">
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={handleAddToCart}
+              disabled={adding}
+            >
+              {adding ? "Ajouté ✓" : "Ajouter au panier"}
+            </button>
+            <Link className="button button-light" to="/panier">
+              Voir le panier
+            </Link>
+          </div>
+
+          {!configured ? (
+            <p className="application-note">
+              Le catalogue n'est pas encore relié à la base de données.
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      <Link className="button button-light" to="/catalogue">
+        Retour au catalogue
+      </Link>
+    </section>
+  );
+}
