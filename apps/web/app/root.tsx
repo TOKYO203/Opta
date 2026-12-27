@@ -1,0 +1,53 @@
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from "react-router";
+import type { Route } from "./+types/root";
+import "./app.css";
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fr">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#102a27" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  let title = "Une erreur est survenue";
+  let description = "La page n'a pas pu être affichée. Réessayez dans quelques instants.";
+
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    title = "Page introuvable";
+    description = "Cette adresse ne correspond à aucune page OPTA.";
+  }
+
+  return (
+    <main className="error-page">
+      <a className="brand" href="/">OPT<span>A</span></a>
+      <p className="eyebrow">OPTA · Madagascar</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <a className="button button-primary" href="/">Retour à l'accueil</a>
+    </main>
+  );
+}
