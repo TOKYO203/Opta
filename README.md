@@ -2,7 +2,7 @@
 
 **Le marché malgache, à portée de clic.**
 
-OPTA démarre comme une boutique en ligne qui sélectionne, achète et revend ses propres produits à Madagascar. Le premier catalogue envisagé comprend des kits scolaires et des kits destinés aux étudiants en médecine.
+OPTA démarre comme une boutique en ligne qui sélectionne, achète et revend ses propres produits à Madagascar. Le premier catalogue envisagé comprend des kits scolaires et des kits destinés aux étudiants en médecine et aux filières paramédicales.
 
 À terme, OPTA pourra également accueillir des vendeurs partenaires et évoluer vers une marketplace multi-vendeurs. Le recrutement de vendeurs tiers n'est pas une condition du lancement.
 
@@ -10,10 +10,16 @@ OPTA démarre comme une boutique en ligne qui sélectionne, achète et revend se
 
 - **Démarrage :** OPTA agit comme vendeur et gère son propre stock.
 - **Approvisionnement :** sélection et achat de produits auprès de magasins et fournisseurs ; les conditions d'approvisionnement restent à définir.
-- **Premières offres :** kits scolaires et kits pour étudiants en médecine, vendus en kits assemblés/curatés et éventuellement en articles individuels.
+- **Premières offres :** kits scolaires et kits pour étudiants en médecine et filières paramédicales, vendus en kits assemblés/curatés et éventuellement en articles individuels.
 - **Évolution :** ouverture progressive à des vendeurs partenaires, après validation du modèle initial.
 - **Marché :** Madagascar et diaspora malgache.
 - **Origine :** origine réelle des articles et composants indiquée sans ambiguïté ; ne pas présenter un article importé comme fabriqué localement.
+
+## Orientation technique
+
+- Déploiement applicatif sur **Cloudflare**.
+- Base de données sur **Supabase (PostgreSQL)**.
+- Les produits Cloudflare précis et les services Supabase complémentaires seront définis pendant la conception de l'architecture.
 
 ## Principes produit
 
@@ -30,4 +36,4 @@ La documentation produit, les décisions et la feuille de route sont maintenues 
 
 ## État du projet
 
-Phase de cadrage produit. Aucun paiement ni fournisseur logistique n'est présumé intégré à ce stade.
+Phase de cadrage produit et conception technique. Aucun paiement ni fournisseur logistique n'est présumé intégré à ce stade.
