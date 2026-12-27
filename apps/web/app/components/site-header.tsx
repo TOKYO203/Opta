@@ -49,6 +49,7 @@ export function SiteHeader({
           {user ? (
             <>
               <NavLink to="/compte">Mon compte</NavLink>
+              <NavLink to="/wishlist">Wishlist</NavLink>
               <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
             </>
           ) : (
@@ -76,6 +77,7 @@ export function SiteHeader({
             {user ? (
               <>
                 <Link to="/compte" onClick={closeMobileMenu}>Mon compte</Link>
+                <Link to="/wishlist" onClick={closeMobileMenu}>Wishlist</Link>
                 <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
               </>
             ) : (

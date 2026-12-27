@@ -10,6 +10,7 @@ export default [
   route("suivi", "routes/order-tracking.tsx"),
   route("commande/:reference", "routes/order-confirmation.tsx"),
   route("connexion", "routes/login.tsx"),
+  route("mot-de-passe-oublie", "routes/forgot-password.tsx"),
   route("inscription", "routes/register.tsx"),
   route("compte", "routes/account.tsx"),
   route("vendeur/tableau-de-bord", "routes/seller-dashboard.tsx"),

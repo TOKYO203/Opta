@@ -137,6 +137,12 @@ export default function LoginPage() {
       )}
 
       <p className="auth-footer">
+        <Link to="/mot-de-passe-oublie" className="text-link">
+          Mot de passe oublié ?
+        </Link>
+      </p>
+
+      <p className="auth-footer">
         Pas encore de compte ?{" "}
         <Link to="/inscription" className="text-link">
           Créer un compte
