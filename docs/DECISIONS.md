@@ -12,7 +12,6 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Statut :** validé.
 - **Décision :** Madagascar et diaspora malgache.
 - **Conséquence :** concevoir des parcours distincts selon l'adresse de livraison, la devise, les moyens de paiement et les capacités d'expédition.
-- **À préciser :** la diaspora peut-elle commander uniquement pour une livraison à Madagascar, ou également à l'étranger ?
 
 ## D-003 — Politique d'origine des produits
 - **Statut :** validé.
@@ -26,3 +25,13 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Constat :** dépôt public TOKYO203/Opta, branche par défaut main, dépôt vide au moment de l'initialisation.
 - **Action :** ajout d'un README sur main, puis création d'une branche de travail documentaire docs/product-foundation.
 - **Conséquence :** aucune application existante ni stack technique ne doit être présumée.
+
+## D-005 — Livraison pour les acheteurs de la diaspora
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** OPTA doit prendre en charge deux scénarios d'achat :
+  1. Un acheteur situé à l'étranger commande un produit pour une livraison à un destinataire situé à Madagascar.
+  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son propre pays de résidence ou un autre pays desservi.
+- **Conséquence produit :** le parcours de commande doit distinguer le pays de résidence de l'acheteur, le pays de destination, le destinataire et l'adresse de livraison.
+- **Conséquence opérationnelle :** l'expédition internationale ne sera proposée que pour les vendeurs, produits, destinations et transporteurs effectivement compatibles.
+- **Garde-fou :** ne jamais afficher une destination comme disponible sans validation des coûts, délais, formalités douanières, restrictions produit et responsabilités de livraison.
+- **À préciser :** devises et moyens de paiement, qui encaisse, frais de transport et taxes, gestion des retours et litiges transfrontaliers.
