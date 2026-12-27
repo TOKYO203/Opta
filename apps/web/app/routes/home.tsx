@@ -57,7 +57,7 @@ export default function Home() {
         </nav>
       </header>
 
-      <main className="container">
+      <main className="container" id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
             <p className="eyebrow"><span className="status-dot" /> Le lancement se prépare</p>
