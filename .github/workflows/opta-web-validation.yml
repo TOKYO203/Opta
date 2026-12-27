@@ -57,6 +57,7 @@ jobs:
           }
           console.log(`Total vulnerabilities: ${report.metadata?.vulnerabilities?.total ?? 0}`);
           NODE
+          npm audit --audit-level=high
 
       - name: Typecheck, build and dry-run
         run: npm run check
@@ -98,3 +99,4 @@ jobs:
             /tmp/npm-audit.json
           if-no-files-found: error
           retention-days: 7
+          if: always()
