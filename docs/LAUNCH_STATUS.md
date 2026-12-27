@@ -24,6 +24,11 @@ Date : 27 décembre 2026
 - **Non validé à ce stade :** le workflow n'a pas encore fourni de résultat ; le lockfile doit être récupéré/revu puis committé, et les tests HTTP locaux restent à effectuer.
 - **Non déployé :** l'adresse publique actuelle continue de servir la vitrine statique.
 
+- Privilèges SQL durcis : rôles publics limités à la lecture du catalogue ; aucun droit de mutation, de TRUNCATE ou de TRIGGER.
+- Lecture publique limitée aux colonnes nécessaires ; quantité exacte en stock et métadonnées internes masquées.
+- Historique des migrations réaligné sur les versions réellement enregistrées dans Supabase.
+- Advisor sécurité Supabase relancé après durcissement : aucune alerte retournée.
+
 ## Non disponible
 - Authentification applicative et espace client.
 - Administration/catalogue connecté à la base.
