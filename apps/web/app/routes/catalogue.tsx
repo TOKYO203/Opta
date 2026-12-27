@@ -5,14 +5,14 @@ export function meta({}: Route.MetaArgs) {
     { title: "Catalogue — OPTA Madagascar" },
     {
       name: "description",
-      content: "Découvrez les premières collections en préparation chez OPTA.",
+      content: "Consultez les collections en préparation et les informations qui accompagneront chaque produit OPTA.",
     },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "OPTA Madagascar" },
     { property: "og:title", content: "Catalogue — OPTA Madagascar" },
     {
       property: "og:description",
-      content: "Les premières collections OPTA sont en cours de sélection.",
+      content: "Les collections OPTA sont en cours de sélection. Aucun produit n'est encore proposé à la commande.",
     },
     { name: "twitter:card", content: "summary" },
   ];
@@ -24,21 +24,21 @@ const collections = [
     title: "Rentrée scolaire",
     description:
       "Des fournitures utiles, pensées pour faciliter la préparation de la rentrée.",
-    detail: "Collection en préparation",
+    detail: "Sélection en préparation",
   },
   {
     number: "02",
     title: "Études de santé",
     description:
       "Des essentiels pour les étudiants en médecine et les filières paramédicales.",
-    detail: "Collection en préparation",
+    detail: "Sélection en préparation",
   },
   {
     number: "03",
     title: "Vie quotidienne",
     description:
       "Une sélection d'articles pratiques choisis pour leur utilité.",
-    detail: "Collection en préparation",
+    detail: "Sélection en préparation",
   },
 ];
 
@@ -61,31 +61,67 @@ export default function Catalogue() {
         <h1>Des choix utiles.<br /><em>Pas de fausses promesses.</em></h1>
         <p className="lead">
           Les premières collections OPTA sont en cours de sélection. Les fiches
-          produits apparaîtront ici après validation des articles, de leur origine,
-          des prix et des disponibilités.
+          produits seront publiées après vérification des articles, de leur origine,
+          de leur prix et de leur disponibilité.
         </p>
 
-        <section className="catalogue-grid" aria-label="Collections à venir">
-          {collections.map((item) => (
-            <article className="catalogue-card" key={item.number}>
-              <span className="catalogue-number">{item.number}</span>
-              <div>
-                <p className="catalogue-status">{item.detail}</p>
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
-              </div>
-            </article>
-          ))}
+        <section className="catalogue-status-panel" aria-label="État du catalogue">
+          <div>
+            <span className="catalogue-status-label">État actuel</span>
+            <strong>Aucun produit publié</strong>
+            <p>Le catalogue est en cours de constitution.</p>
+          </div>
+          <div className="catalogue-order-state">
+            <span className="status-dot" />
+            <span>Les commandes ne sont pas encore ouvertes.</span>
+          </div>
+        </section>
+
+        <section className="catalogue-section" aria-labelledby="collections-title">
+          <div className="catalogue-section-heading">
+            <p className="section-kicker">Les premières sélections</p>
+            <h2 id="collections-title">Trois univers à explorer bientôt</h2>
+          </div>
+          <div className="catalogue-grid">
+            {collections.map((item) => (
+              <article className="catalogue-card" key={item.number}>
+                <span className="catalogue-number">{item.number}</span>
+                <div>
+                  <p className="catalogue-status">{item.detail}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="catalogue-promise" id="transparence">
-          <h2>Ce qui sera indiqué sur chaque produit</h2>
+          <p className="section-kicker">Informations produit</p>
+          <h2>La transparence avant la mise en vente</h2>
           <ul>
-            <li>Prix affiché en ariary (MGA)</li>
-            <li>Disponibilité réelle et quantité proposée</li>
-            <li>Origine clairement renseignée ou signalée comme à confirmer</li>
-            <li>Description et contenu précis des kits</li>
+            <li>Prix clairement affiché en ariary (MGA)</li>
+            <li>Disponibilité et quantité réellement proposées</li>
+            <li>Origine renseignée, ou explicitement indiquée comme à confirmer</li>
+            <li>Composition détaillée pour chaque kit</li>
           </ul>
+        </section>
+
+        <section className="catalogue-faq" aria-labelledby="catalogue-faq-title">
+          <p className="section-kicker">Questions fréquentes</p>
+          <h2 id="catalogue-faq-title">Avant l'ouverture du catalogue</h2>
+          <details>
+            <summary>Pourquoi aucun produit n'est-il affiché ?</summary>
+            <p>Les références, les prix et les quantités doivent être validés avant publication. Nous préférons un catalogue incomplet mais exact à des annonces non vérifiées.</p>
+          </details>
+          <details>
+            <summary>Comment l'origine des produits sera-t-elle indiquée ?</summary>
+            <p>Chaque fiche précisera l'origine connue : fabriqué à Madagascar, transformé à Madagascar, importé ou origine à confirmer. Elle ne sera pas déduite du lieu de vente.</p>
+          </details>
+          <details>
+            <summary>Puis-je déjà passer une commande ?</summary>
+            <p>Non. Les commandes ne sont pas ouvertes à ce stade. Cette page sera actualisée lorsque des produits et leurs conditions de vente auront été validés.</p>
+          </details>
         </section>
 
         <a className="button button-primary" href="/">Retour à l'accueil</a>
