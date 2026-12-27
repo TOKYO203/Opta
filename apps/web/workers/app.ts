@@ -1,13 +1,5 @@
-import { createRequestHandler } from "react-router";
-
-declare module "react-router" {
-  export interface AppLoadContext {
-    cloudflare: {
-      env: Env;
-      ctx: ExecutionContext;
-    };
-  }
-}
+import { createRequestHandler, RouterContextProvider } from "react-router";
+import { cloudflareContext } from "../app/lib/cloudflare-context";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -27,9 +19,9 @@ export default {
       });
     }
 
-    const response = await requestHandler(request, {
-      cloudflare: { env, ctx },
-    });
+    const routerContext = new RouterContextProvider();
+    routerContext.set(cloudflareContext, { env, ctx });
+    const response = await requestHandler(request, routerContext);
 
     const headers = new Headers(response.headers);
     headers.set("x-content-type-options", "nosniff");
