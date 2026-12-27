@@ -14,7 +14,7 @@ Date de mise à jour : 27 décembre 2026
 - Wrangler a confirmé le déploiement et fourni la version Worker `e632fe94-5874-4b83-b396-fedae389abd9`.
 - Le build, le typecheck, le dry-run et la commande de déploiement ont réussi.
 - Le smoke test de production a échoué immédiatement sur `GET /healthz` avec HTTP 404. Les autres routes n'ont donc pas été testées par ce workflow.
-- La disponibilité actuelle des routes publiques n'a pas été vérifiée indépendamment. Ne pas présenter la production comme validée.
+- La télémétrie Cloudflare a ensuite montré `/healthz`, `/` et `/catalogue` en HTTP 200 sur la version active. Cela ne remplace pas un test synthétique externe de bout en bout.
 - Aucun nouveau déploiement ne doit être déclenché sans approbation explicite.
 
 ## Application web
@@ -52,8 +52,8 @@ La vitrine reste un produit de pré-lancement, pas une boutique transactionnelle
 ## Blocages et contrôles restants
 - L'ancien échec de smoke test `/healthz` n'est pas reproduit dans les logs Cloudflare : la version active `e632fe94-5874-4b83-b396-fedae389abd9` a répondu HTTP 200. Une validation HTTP indépendante reste nécessaire.
 - Le diagnostic en lecture seule est consigné dans `docs/PRODUCTION_DIAGNOSTIC.md`. Le test HTTP direct depuis l'environnement de cette session a été bloqué par une erreur DNS locale ; aucun redéploiement n'est justifié à ce stade.
-- Un ancien événement `/vendeurs` en 404 concerne la version `96d07fb9...` observée au moment du changement de version ; la route reste à revalider sur la version active.
-- Un workflow manuel strictement en lecture seule a été ajouté : `.github/workflows/opta-production-smoke.yml`. Il teste les routes publiques sans déployer ni modifier de données. Il n'a pas encore été exécuté.
+- Un ancien événement `/vendeurs` en 404 concerne la version précédente `96d07fb9...` ; son statut sur la version active reste à confirmer.
+- Un workflow manuel strictement en lecture seule a été ajouté : `.github/workflows/opta-production-smoke.yml`. Il teste les routes publiques sans déployer ni modifier de données. Il n'a pas encore été exécuté ; l'exécution manuelle doit être lancée depuis GitHub Actions.
 - Définir les rôles opérationnels et la matrice de permissions avant de corriger la migration partenaire.
 - Une proposition détaillée des rôles, permissions et machines à états est documentée dans `docs/ADMIN_RBAC_AND_STATE_MACHINES.md` (conception uniquement, non implémentée). Elle couvre candidatures, fiches produit, commandes/COD, missions et remboursements.
 - Les seuils financiers, cumuls de rôles, politique de stock, preuve de livraison et conservation des données restent à valider avant conception SQL.
