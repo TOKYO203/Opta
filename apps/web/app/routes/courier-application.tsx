@@ -13,22 +13,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-type ApplicationEnv = Env & {
-  SUPABASE_URL?: string;
-  SUPABASE_ANON_KEY?: string;
-  OPTA_PRIVACY_CONTACT?: string;
-};
+type ApplicationEnv = Env & { OPTA_PRIVACY_CONTACT?: string };
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const runtimeEnv = env as ApplicationEnv;
   return {
     privacyContact: runtimeEnv.OPTA_PRIVACY_CONTACT ?? "",
-    intakeConfigured: Boolean(
-      runtimeEnv.SUPABASE_URL &&
-        runtimeEnv.SUPABASE_ANON_KEY &&
-        runtimeEnv.OPTA_PRIVACY_CONTACT,
-    ),
+    intakeConfigured: false,
   };
 }
 
@@ -36,109 +28,15 @@ type SubmissionResult =
   | { ok: true; reference: string }
   | { ok: false; error: string };
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const form = await request.formData();
-  const fullName = String(form.get("full_name") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").trim();
-  const email = String(form.get("email") ?? "").trim();
-  const transport = String(form.get("transport") ?? "").trim();
-  const zones = String(form.get("zones") ?? "").trim();
-  const availability = String(form.get("availability") ?? "").trim();
-  const experience = String(form.get("experience") ?? "").trim();
-  const website = String(form.get("website") ?? "").trim();
-  const consent = form.get("consent") === "on";
-
-  if (website) {
-    return {
-      ok: false,
-      error: "Le formulaire n'a pas pu être traité.",
-    } satisfies SubmissionResult;
-  }
-
-  if (
-    !consent ||
-    fullName.length < 2 ||
-    fullName.length > 120 ||
-    phone.length < 8 ||
-    phone.length > 40 ||
-    email.length > 160 ||
-    transport.length < 2 ||
-    !["motorcycle", "bicycle", "car", "van", "walking"].includes(transport) ||
-    zones.length < 3 ||
-    zones.length > 500 ||
-    availability.length < 2 ||
-    availability.length > 500 ||
-    experience.length > 1000
-  ) {
-    return {
-      ok: false,
-      error: "Veuillez compléter tous les champs obligatoires.",
-    } satisfies SubmissionResult;
-  }
-
-  const { env } = context.get(cloudflareContext);
-  const runtimeEnv = env as ApplicationEnv;
-  if (
-    !runtimeEnv.SUPABASE_URL ||
-    !runtimeEnv.SUPABASE_ANON_KEY ||
-    !runtimeEnv.OPTA_PRIVACY_CONTACT
-  ) {
-    return {
-      ok: false,
-      error:
-        "Le formulaire n'est pas encore relié à l'enregistrement sécurisé. Aucun dossier n'a été transmis.",
-    } satisfies SubmissionResult;
-  }
-
-  const reference = `LIV-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  let response: Response;
-  try {
-    response = await fetch(
-      `${runtimeEnv.SUPABASE_URL}/rest/v1/courier_applications`,
-      {
-        method: "POST",
-        headers: {
-          apikey: runtimeEnv.SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${runtimeEnv.SUPABASE_ANON_KEY}`,
-          "content-type": "application/json",
-          prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          reference,
-          full_name: fullName,
-          phone,
-          email: email || null,
-          transport,
-          zones,
-          availability,
-          experience: experience || null,
-          pilot_zone: "Antananarivo",
-          consent_given: true,
-          consent_at: new Date().toISOString(),
-        }),
-      },
-    );
-  } catch {
-    console.error("Courier application network submission failed");
-    return {
-      ok: false,
-      error:
-        "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
-  }
-
-  if (!response.ok) {
-    console.error("Courier application submission failed", response.status);
-    return {
-      ok: false,
-      error:
-        response.status === 409
-          ? "Ce dossier semble déjà avoir été enregistré. Vérifiez vos informations avant une nouvelle demande."
-          : "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
-  }
-
-  return { ok: true, reference } satisfies SubmissionResult;
+export async function action({ request }: Route.ActionArgs) {
+  // Deliberate fail-closed behavior: public intake stays disabled until a
+  // reviewed server-side submission service and database policies are ready.
+  await request.formData();
+  return {
+    ok: false,
+    error:
+      "Le recueil de pré-candidatures est temporairement désactivé. Aucune donnée n'a été transmise.",
+  } satisfies SubmissionResult;
 }
 
 export default function CourierApplication() {
@@ -177,8 +75,8 @@ export default function CourierApplication() {
           </section>
         ) : !intakeConfigured ? (
           <section className="application-error" role="status">
-            Le recueil de pré-candidatures n'est pas encore activé : la base
-            sécurisée et le contact confidentialité doivent être configurés.
+            Le recueil de pré-candidatures est temporairement désactivé pendant la
+            sécurisation du service d'enregistrement.
             Aucune donnée ne sera transmise depuis cette page.
           </section>
         ) : (
