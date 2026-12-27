@@ -13,7 +13,7 @@ Date de mise à jour : 27 décembre 2026
 - Déploiement vérifié le 27 décembre 2026 sur le commit `9ea903042440ccb6f76597fba82f30fc2da1e214`.
 - Routes `/`, `/catalogue` et `/healthz` vérifiées après déploiement.
 - La vitrine actuellement déployée est une application React Router SSR.
-- Le workflow de validation a réussi : typecheck, build, dry-run Wrangler et smoke tests SSR.
+- Validation CI n°82 réussie sur la branche `feat/opta-mvp-launch` : typecheck, build, dry-run Wrangler, smoke tests SSR et audit npm (0 vulnérabilité connue au moment du contrôle).
 
 ## Application web
 - React Router v8 SSR, TypeScript et Vite dans `apps/web/`.
@@ -41,9 +41,9 @@ Date de mise à jour : 27 décembre 2026
 La page publique est une vitrine de pré-lancement, pas une boutique transactionnelle. Aucun prix, produit ou stock réel n'est simulé. Les fonctions commerciales ne doivent être annoncées qu'après implémentation et tests.
 
 ## Audit technique en cours
-- Quatre vulnérabilités npm de sévérité élevée ont été signalées à l'installation ; dépendances concernées à identifier.
-- Le lockfile npm n'est pas encore versionné.
-- Contrôles complémentaires d'accessibilité, de sécurité, de responsive design et de performance à réaliser.
+- Audit npm du 27 décembre 2026 : 0 vulnérabilité rapportée après mise à jour de Wrangler vers `4.177.0`.
+- Le lockfile a été généré et archivé dans l'artefact CI, mais il n'est pas encore versionné dans Git ; l'installation CI utilise donc encore `npm install` et doit être stabilisée avec `npm ci` après ajout du lockfile.
+- Les contrôles complémentaires d'accessibilité, de responsive design, de performance réelle et d'ergonomie mobile restent à réaliser.
 - La PR #2 reste ouverte et en brouillon ; aucune fusion n'est autorisée sans validation explicite.
 
 ## Infrastructure et garde-fous
