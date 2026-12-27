@@ -59,9 +59,21 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **À préciser :** filières paramédicales prioritaires et composition des kits par filière.
 
 ## D-009 — Orientation technologique initiale
-- **Statut :** choix d'orientation validé le 27 décembre 2026 ; architecture détaillée à concevoir.
-- **Décision :** déployer l'application sur l'écosystème Cloudflare et utiliser Supabase comme service de base de données.
-- **Périmètre confirmé :** Cloudflare est la plateforme de déploiement ; Supabase héberge la base de données.
-- **Non présumé :** le choix précis entre Cloudflare Workers et Pages, ainsi que l'utilisation de Supabase Auth, Storage, Edge Functions ou d'autres services, reste à étudier et valider.
-- **Exigences avant implémentation :** définir les connexions sécurisées, la gestion des secrets, les migrations SQL, les permissions et politiques RLS, les sauvegardes, la stratégie de tests et la gestion des environnements.
-- **Conséquence :** les prochains travaux d'architecture doivent partir de cette orientation et en vérifier la compatibilité avec les besoins réels d'OPTA.
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** Cloudflare pour le déploiement applicatif et Supabase pour PostgreSQL.
+- **Conséquence :** la conception détaillée suit D-010. Les services complémentaires et leurs limites doivent rester documentés ; aucun service non retenu ne doit être ajouté implicitement.
+
+## D-010 — Architecture technique du MVP
+- **Statut :** validé le 27 décembre 2026 ; à confirmer par un prototype technique avant le démarrage du développement fonctionnel.
+- **Exécution et déploiement :** Cloudflare Workers avec le plugin Vite officiel Cloudflare et les ressources statiques intégrées. Ne pas démarrer un nouveau projet sur Pages.
+- **Framework et langage :** React Router v8 en mode full-stack/SSR, TypeScript et Vite.
+- **Accès aux données :** client officiel `@supabase/supabase-js` depuis le Worker, via l'API HTTP Supabase/PostgREST. Les opérations réalisées au nom d'un client doivent transmettre son contexte d'authentification/JWT afin que les politiques RLS s'appliquent. Ne pas utiliser une clé privilégiée pour les requêtes utilisateur ordinaires.
+- **Connexion SQL directe :** non retenue pour le MVP. Cloudflare Hyperdrive avec un pilote PostgreSQL/ORM pourra être réévalué si un besoin mesuré justifie une connexion SQL directe.
+- **Authentification :** Supabase Auth. Le parcours initial utilise e-mail/mot de passe, vérification d'adresse et réinitialisation du mot de passe. Les rôles applicatifs client/administrateur sont contrôlés côté serveur et en base ; masquer une interface ne constitue pas un contrôle d'accès.
+- **Images et fichiers :** Supabase Storage. Bucket public réservé aux images de catalogue destinées à être publiques ; buckets privés pour les documents et fichiers internes, avec politiques d'accès. Les formats, tailles et droits d'upload seront limités.
+- **Sécurité PostgreSQL :** RLS activé sur toutes les tables exposées par l'API. Politiques minimales et explicites par rôle et opération (SELECT/INSERT/UPDATE/DELETE). Les coûts d'achat, données internes et fonctions d'administration ne sont jamais accessibles publiquement. La clé publishable/anon peut être présente côté client uniquement avec des politiques RLS correctes ; toute clé secrète/service-role reste exclusivement côté serveur et en secret Cloudflare.
+- **Migrations :** schéma et migrations SQL versionnés dans GitHub ; changements reproductibles entre développement, préproduction et production. Pas de modification de schéma uniquement manuelle dans le dashboard.
+- **Sauvegardes :** sauvegardes PostgreSQL natives Supabase selon le plan souscrit, complétées par des exports logiques réguliers hors du projet vers un stockage indépendant (Cloudflare R2 ou équivalent). Les objets Storage nécessitent une stratégie distincte de copie/sauvegarde : les sauvegardes PostgreSQL ne contiennent pas les fichiers. Documenter la rétention, les accès et tester périodiquement la restauration.
+- **Environnements :** projets/configurations distincts pour développement, préproduction et production ; secrets séparés, jamais commités dans Git.
+- **Critère de passage au développement :** réaliser un prototype technique vérifiant le déploiement Workers, SSR, session Supabase Auth, requête utilisateur protégée par RLS, upload contrôlé vers Storage, migrations et procédure de sauvegarde/restauration.
+- **Références techniques officielles consultées le 27 décembre 2026 :** guide Cloudflare React Router ; guide Cloudflare Supabase ; documentation Supabase sur les sauvegardes.
