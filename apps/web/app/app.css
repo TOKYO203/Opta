@@ -109,3 +109,57 @@ h3 { margin: 0 0 7px; font-size: 18px; }
   .catalogue-promise { padding: 24px; }
   .catalogue-promise ul { grid-template-columns: 1fr; }
 }
+
+
+/* Premium editorial hero — image slot stays lightweight until real product photography is validated. */
+.hero { grid-template-columns: 1.02fr .98fr; gap: clamp(32px, 5vw, 68px); padding-top: 66px; padding-bottom: 76px; }
+.hero-visual {
+  min-height: 490px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 70% 25%, #527a64 0, transparent 34%), linear-gradient(145deg, #173b34 0%, #244f43 52%, #102b28 100%);
+  color: #f6f7f2;
+  box-shadow: 0 24px 60px #173b341c;
+}
+.hero-visual-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .15;
+  background-image: radial-gradient(#e5f0d9 0.65px, transparent 0.65px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(135deg, black, transparent 78%);
+}
+.visual-orbit { position: absolute; border: 1px solid #dce9d31c; border-radius: 50%; aspect-ratio: 1; }
+.visual-orbit-one { width: 390px; right: -112px; top: 38px; }
+.visual-orbit-two { width: 290px; right: -60px; top: 88px; }
+.visual-brand { position: absolute; top: 27px; left: 29px; font-size: 17px; font-weight: 900; letter-spacing: .2em; }
+.visual-brand span { color: #d9f36a; }
+.visual-center { position: absolute; left: 12%; top: 28%; display: grid; gap: 15px; }
+.visual-overline, .visual-index { font-size: 9px; letter-spacing: .19em; font-weight: 800; color: #c2d7c9; }
+.visual-center strong { font-size: clamp(42px, 5vw, 64px); line-height: .98; letter-spacing: -.07em; font-weight: 650; }
+.visual-index { margin-top: 10px; color: #d9f36a; }
+.visual-chip { position: absolute; display: flex; align-items: center; gap: 18px; padding: 12px 15px; border: 1px solid #ffffff30; border-radius: 8px; background: #ffffff12; backdrop-filter: blur(8px); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.visual-chip b { color: #d9f36a; font-size: 12px; }
+.visual-chip-top { right: 25px; top: 28%; }
+.visual-chip-bottom { right: 44px; bottom: 23%; }
+.visual-stamp { position: absolute; right: 16%; bottom: 16%; width: 66px; height: 66px; display: grid; place-items: center; border: 1px solid #d9f36a; border-radius: 50%; color: #d9f36a; font-size: 26px; font-weight: 900; transform: rotate(-12deg); }
+.visual-caption { position: absolute; left: 29px; bottom: 24px; margin: 0; color: #c2d7c9; font-size: 10px; line-height: 1.5; letter-spacing: .05em; }
+@media (min-width: 1200px) {
+  .hero-visual { min-height: 530px; }
+}
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 48px; }
+  .hero-visual { min-height: 390px; border-radius: 22px; }
+  .visual-center { top: 29%; left: 9%; }
+  .visual-center strong { font-size: clamp(43px, 11vw, 58px); }
+  .visual-chip-top { top: 20%; right: 16px; }
+  .visual-chip-bottom { right: 18px; bottom: 22%; }
+  .visual-stamp { right: 12%; bottom: 15%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-visual { animation: hero-arrive .7s ease-out both; }
+  @keyframes hero-arrive { from { opacity: .65; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
