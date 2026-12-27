@@ -16,13 +16,15 @@ OPTA doit réduire ces frictions par une offre structurée, des vendeurs identif
 
 ### Diaspora malgache
 - Découvrir les offres de commerçants établis à Madagascar.
-- Comprendre les prix, devises, délais, frais et possibilités réelles d'expédition.
-- Acheter pour soi ou, si le service le permet, faire livrer à un proche à Madagascar.
+- Commander pour une livraison à un proche ou à une adresse située à Madagascar.
+- Commander également pour une expédition à l'étranger, lorsque le vendeur, le produit et la destination sont éligibles.
+- Comprendre avant paiement les prix, devises, frais, délais, formalités et conditions de livraison.
 
 ### Vendeurs
 - Présenter leur boutique et leur catalogue.
 - Gérer les prix, stocks et commandes.
 - Communiquer clairement les conditions de vente et de livraison.
+- Définir les zones desservies et les produits expédiables à l'international.
 
 ## 4. Périmètre de l'offre et transparence
 OPTA est ouvert aux produits commercialisés par des vendeurs malgaches. L'origine ne doit jamais être déduite de la nationalité du vendeur.
@@ -40,6 +42,7 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Des informations fiables et comparables.
 - Une meilleure visibilité pour les commerçants malgaches.
 - Des parcours adaptés aux acheteurs locaux et à la diaspora.
+- Deux scénarios diaspora : livraison à Madagascar et expédition internationale lorsque celle-ci est réellement possible.
 - Des règles de confiance, de modération et de résolution des litiges.
 
 ## 6. Périmètre MVP
@@ -48,6 +51,9 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Recherche et filtres simples.
 - Fiche produit avec photos, prix, disponibilité, vendeur, origine et conditions.
 - Panier et création de commande.
+- Saisie du pays de destination et de l'adresse de livraison.
+- Distinction entre livraison à Madagascar et expédition internationale.
+- Affichage des frais et délais applicables avant validation de la commande.
 - Consultation de l'état de commande.
 - Contact / assistance et signalement d'un problème.
 
@@ -56,19 +62,21 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Validation manuelle par l'administration au lancement.
 - Création et modification de produits.
 - Gestion simple du stock et des prix.
+- Définition des zones de livraison et de l'éligibilité à l'expédition internationale.
 - Réception et mise à jour des commandes.
 
 ### Administration
 - Validation et suspension des vendeurs.
 - Modération des produits et des contenus.
 - Gestion des catégories et attributs.
+- Gestion des destinations et règles de livraison autorisées.
 - Consultation des commandes et incidents.
 - Journal des actions sensibles.
 
 ## 7. Hors périmètre initial
 - Application mobile native.
 - Logistique propriétaire.
-- Expansion internationale complexe.
+- Expansion internationale sans partenaires et règles validés.
 - Paiement multi-devises automatisé tant que les prestataires et obligations ne sont pas validés.
 - Gestion avancée des entrepôts et des expéditions.
 - Programme de fidélité élaboré.
@@ -80,6 +88,7 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Traçabilité des changements de statut et des actions administratives.
 - Accessibilité et interface en français au lancement.
 - Architecture testable, documentée et maintenable.
+- Pas de promesse de livraison ou de coût international sans données vérifiées.
 
 ## 9. Indicateurs de réussite du pilote
 - Nombre de vendeurs validés et actifs.
@@ -88,14 +97,17 @@ Les justificatifs exigés dépendront de la catégorie et du niveau de risque. L
 - Taux de commandes acceptées puis honorées.
 - Délai moyen de traitement.
 - Taux d'annulation, de litige et de remboursement.
+- Part des destinations réellement desservies et taux de livraison réussie.
 - Satisfaction acheteurs et vendeurs.
 
 ## 10. Questions à trancher avant le développement transactionnel
 1. Quels produits et catégories sont autorisés au lancement ?
-2. La diaspora commande-t-elle uniquement pour une livraison à Madagascar, ou aussi pour une expédition à l'étranger ?
+2. Quels pays seront les premières destinations internationales ?
 3. Qui encaisse le paiement : le vendeur ou OPTA ?
-4. Quel modèle de livraison est proposé par ville et par vendeur ?
-5. Quelle commission et quelles règles de remboursement ?
-6. Quelle entité juridique exploite la plateforme et assume les obligations applicables ?
+4. Quels prestataires de paiement et devises seront réellement supportés ?
+5. Quel modèle de livraison est proposé par ville, vendeur et destination internationale ?
+6. Qui assume les frais, taxes, formalités douanières, retours et litiges transfrontaliers ?
+7. Quelle commission et quelles règles de remboursement ?
+8. Quelle entité juridique exploite la plateforme et assume les obligations applicables ?
 
 Ces décisions conditionnent les choix techniques et réglementaires. Elles ne doivent pas être inventées par l'équipe de développement.
