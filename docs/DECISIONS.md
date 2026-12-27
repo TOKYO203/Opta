@@ -95,3 +95,11 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Adresse publique :** conserver `https://opta.carabin.workers.dev` sans changement.
 - **Isolation des projets :** ne pas modifier le sous-domaine global du compte Cloudflare, car cela pourrait changer les adresses d'autres Workers, notamment Optimus. Aucun changement ne doit être apporté au Worker Optimus ni à ses ressources.
 - **Conséquence :** privilégier les solutions gratuites compatibles avec les limites réelles des offres ; signaler avant toute action susceptible d'entraîner un coût ou un effet transversal.
+## D-013 — Stratégie de session Supabase dans l'application SSR
+- **Statut :** orientation retenue le 27 décembre 2026 ; validation technique Worker encore requise.
+- **Contexte :** l'application React Router utilise le rendu serveur et doit partager une session entre navigateur et serveur.
+- **Décision :** pour une session Supabase portée par des cookies, utiliser `@supabase/ssr` avec un client serveur créé par requête et un adaptateur explicite `getAll`/`setAll` vers les cookies de la requête/réponse. Ce package s'appuie sur `@supabase/supabase-js` et gère le flux PKCE ainsi que le renouvellement des tokens.
+- **Distinction :** `@supabase/server` est destiné aux endpoints backend dont l'identité arrive dans l'en-tête Authorization sous forme de Bearer JWT ; il fournit un client limité au demandeur et respectant RLS. Ce n'est pas un substitut direct à la gestion de session cookie SSR.
+- **Sécurité :** utiliser la clé publishable côté client et serveur pour les opérations ordinaires soumises à RLS ; aucune clé secrète/service-role dans le navigateur. Toute opération privilégiée doit être isolée côté serveur, contrôlée et journalisée.
+- **Validation obligatoire :** tester la persistance de session, la rotation du refresh token, les en-têtes `Set-Cookie`, la validation d'identité et l'application des politiques RLS dans le runtime Cloudflare Workers avant d'activer l'authentification.
+- **Référence officielle consultée le 27 décembre 2026 :** guide Supabase « Which package to use » et documentation SSR/Advanced guide.
