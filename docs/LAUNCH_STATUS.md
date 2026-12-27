@@ -50,8 +50,9 @@ Date de mise à jour : 27 décembre 2026
 La vitrine reste un produit de pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.
 
 ## Blocages et contrôles restants
-- Diagnostiquer pourquoi la version Worker déployée renvoie 404 sur `/healthz`, alors que la route existe dans `apps/web/workers/app.ts`. La cause n'est pas encore établie.
-- Préparer un diagnostic de production sans redéployer.
+- L'ancien échec de smoke test `/healthz` n'est pas reproduit dans les logs Cloudflare : la version active `e632fe94-5874-4b83-b396-fedae389abd9` a répondu HTTP 200. Une validation HTTP indépendante reste nécessaire.
+- Le diagnostic en lecture seule est consigné dans `docs/PRODUCTION_DIAGNOSTIC.md`. Le test HTTP direct depuis l'environnement de cette session a été bloqué par une erreur DNS locale ; aucun redéploiement n'est justifié à ce stade.
+- Un ancien événement `/vendeurs` en 404 concerne une version précédente (`96d07fb9...`) et doit être revalidé sur la version active.
 - Définir les rôles opérationnels et la matrice de permissions avant de corriger la migration partenaire.
 - Une proposition détaillée des rôles, permissions et machines à états est documentée dans `docs/ADMIN_RBAC_AND_STATE_MACHINES.md` (conception uniquement, non implémentée). Elle couvre candidatures, fiches produit, commandes/COD, missions et remboursements.
 - Les seuils financiers, cumuls de rôles, politique de stock, preuve de livraison et conservation des données restent à valider avant conception SQL.
