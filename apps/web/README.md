@@ -8,11 +8,18 @@ Application web OPTA en cours de construction.
 - Cloudflare Workers via `@cloudflare/vite-plugin`.
 - Supabase sera connecté après validation du prototype SSR et des règles d'accès.
 
+## Pages publiques
+- `/` : présentation OPTA et collections en préparation.
+- `/catalogue` : état du catalogue et transparence sur les commandes.
+- `/vendeurs` : principes du futur programme partenaire et éléments à préparer. Les candidatures ne sont pas collectées tant que les conditions et le canal de contact ne sont pas définis.
+- `/healthz` : vérification de disponibilité.
+
 ## Commandes
 
 Depuis ce dossier :
 
-- `npm install` : installer les dépendances.
+- `npm ci` : installer les dépendances depuis le lockfile versionné.
+- `npm install` : mettre à jour le lockfile après un changement volontaire des dépendances.
 - `npm run dev` : démarrer le développement local.
 - `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
 - `npm run build` : compiler l'application.
@@ -49,6 +56,4 @@ Au 27 décembre 2026, le commit `9ea903042440ccb6f76597fba82f30fc2da1e214` a pas
 
 Le déploiement du Worker `opta` a également réussi sur ce commit. Les routes publiques `/`, `/catalogue` et `/healthz` ont été vérifiées en production. Cela valide la vitrine de pré-lancement, pas une boutique transactionnelle.
 
-Les dépendances signalent encore quatre vulnérabilités de sévérité élevée lors de l'installation. Leur origine doit être identifiée avec `npm audit` avant toute mise à jour ciblée ; ne pas utiliser `npm audit fix --force` sans analyse de compatibilité.
-
-Le lockfile n'est pas encore versionné : le workflow de validation en produit un artefact temporaire pour examen. Sa stabilisation et son commit font partie de l'audit technique.
+Le lockfile est versionné afin de rendre les installations reproductibles. L'audit npm réalisé le 27 décembre 2026 ne signale aucune vulnérabilité connue ; le refaire périodiquement, car les avis évoluent.
