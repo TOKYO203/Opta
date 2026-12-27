@@ -40,7 +40,7 @@ La conception couvrira les espaces client, administration, publication, contrôl
 
 ## Documentation
 
-La documentation produit, les décisions et la feuille de route sont maintenues dans le dossier `docs/`.
+La documentation produit, les décisions, la feuille de route et la spécification des interfaces/workflows (`docs/INTERFACES_AND_WORKFLOWS.md`) sont maintenues dans le dossier `docs/`.
 
 ## État du projet
 
