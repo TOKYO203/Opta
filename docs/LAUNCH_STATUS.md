@@ -19,8 +19,10 @@ Date de mise à jour : 27 décembre 2026
 ## Application web
 - React Router SSR, TypeScript et Vite dans `apps/web/`.
 - Entrée Worker dédiée : `apps/web/workers/app.ts`.
-- Pages publiques : accueil, catalogue, panier, passage en caisse, confirmation, suivi de commande, vendeurs et livreurs.
-- Infrastructure marketplace : cart (localStorage), commandes (Supabase), suivi par référence.
+- Pages publiques : accueil, catalogue, détail produit, panier, passage en caisse, confirmation, suivi de commande, wishlist, connexion, inscription, mot de passe oublié, vendeurs et livreurs.
+- Infrastructure marketplace : cart (localStorage), commandes (Supabase), suivi par référence, wishlist, authentification, soumission vendeur, avis produits.
+- Pages vendeur : tableau de bord, soumission de produits.
+- Page admin : panneau d'administration.
 - Formulaires vendeur et livreur fusionnés dans `main` (commit `3aa8fe3`) ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
 - Refonte visuelle premium de la vitrine en cours sur une branche de travail : en-tête et pied de page communs, menu mobile, liens React Router et styles optimisés.
 - Le workflow CI de la branche `feat/opta-premium-site` utilise `npm ci`, effectue le typecheck, le build, le dry-run Wrangler et les smoke tests SSR.
@@ -38,17 +40,24 @@ Date de mise à jour : 27 décembre 2026
 - Les candidatures doivent être traitées via un processus administratif contrôlé ; aucun panneau d'administration n'est livré à ce stade.
 
 ## Fonctions disponibles (infrastructure marketplace)
+- Authentification complète : connexion, inscription, mot de passe oublié.
 - Pages publique : panier, passage en caisse, confirmation et suivi de commande.
 - Catalogue connecté à Supabase avec recherche, filtres et ajout au panier.
+- Page détail produit avec description, avis et notation.
+- Wishlist avec ajout et suppression de produits.
 - Création de commande dans Supabase (statut brouillon).
 - Suivi de commande par référence.
 - Paiement COD disponible, Mobile Money et virement en étude.
+- Soumission de produits par les vendeurs.
+- Avis et notation produits (1-5 étoiles + commentaire).
+- Tableau de bord vendeur et admin.
 
 ## Fonctions non disponibles
-- Authentification applicative et espace client.
-- Administration du catalogue et des vendeurs.
-- Catalogue connecté et gestion opérationnelle des stocks.
-- Téléversement des images vers Storage.
+- Téléversement des images vers Storage (preuve de paiement, photos produits).
+- Application mobile native.
+- Notifications push.
+- Chat en direct client-vendeur.
+- Intégration paiement Mobile Money réelle (en étude).
 
 La vitrine reste une pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.
 
