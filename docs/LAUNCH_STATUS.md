@@ -26,6 +26,7 @@ Date : 27 décembre 2026
 
 - Privilèges SQL durcis : rôles publics limités à la lecture du catalogue ; aucun droit de mutation, de TRUNCATE ou de TRIGGER.
 - Lecture publique limitée aux colonnes nécessaires ; quantité exacte en stock et métadonnées internes masquées.
+- Tests SQL sous le rôle `anon` : lecture des colonnes publiques réussie ; lecture de `stock_quantity` refusée comme attendu.
 - Historique des migrations réaligné sur les versions réellement enregistrées dans Supabase.
 - Advisor sécurité Supabase relancé après durcissement : aucune alerte retournée.
 
