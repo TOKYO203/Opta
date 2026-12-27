@@ -15,7 +15,7 @@ Date de mise à jour : 27 décembre 2026
 - Le build, le typecheck, le dry-run et la commande de déploiement ont réussi.
 - Le smoke test de production a échoué immédiatement sur `GET /healthz` avec HTTP 404. Les autres routes n'ont donc pas été testées par ce workflow.
 - La télémétrie Cloudflare a ensuite montré `/healthz`, `/` et `/catalogue` en HTTP 200 sur la version active. Cela ne remplace pas un test synthétique externe de bout en bout.
-- Aucun nouveau déploiement ne doit être déclenché sans approbation explicite.
+- Les déploiements front-end du Worker `opta` sont autorisés après fusion vers `main`, CI verte, dry-run réussi et smoke tests post-déploiement, selon `docs/DEVELOPMENT_GUARDRAILS.md`.
 
 ## Application web
 - React Router SSR, TypeScript et Vite dans `apps/web/`.
@@ -45,7 +45,7 @@ Date de mise à jour : 27 décembre 2026
 - Catalogue connecté et gestion opérationnelle des stocks.
 - Panier, commandes, paiement, livraison et suivi.
 - Téléversement des images vers Storage.
-- Le paiement reste volontairement hors périmètre pour le moment.
+- Le paiement n'est pas à activer en production sans fournisseur, compte marchand, secrets et validation ; son développement en sandbox fait partie de la préparation de la plateforme.
 
 La vitrine reste un produit de pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.
 
@@ -63,8 +63,11 @@ La vitrine reste un produit de pré-lancement, pas une boutique transactionnelle
 - Ne pas annoncer les formulaires comme actifs tant que l'enregistrement réel et la protection des données ne sont pas testés.
 
 ## Garde-fous
-- Aucun merge sans validation explicite.
-- Aucun déploiement de production sans approbation explicite.
-- Aucun domaine ni service payant sans accord explicite.
+## Garde-fous — politique actualisée
+- Le développement, les commits, les PR et les corrections sont autonomes sur les branches OPTA.
+- Le merge vers `main` est autorisé lorsque les conditions de `docs/DEVELOPMENT_GUARDRAILS.md` sont satisfaites.
+- Le déploiement manuel du Worker `opta` est autorisé après fusion et contrôles réussis, avec smoke tests post-déploiement.
+- Les migrations de production, changements de données, secrets, dépenses, DNS global et ouverture commerciale restent soumis à une validation explicite.
 - Ne jamais exposer une clé Supabase service role ou un secret Cloudflare côté navigateur.
 - Le Worker Cloudflare `optimus` et le projet Supabase `optimus` sont hors périmètre et ne doivent pas être modifiés.
+- Référence normative complète : `docs/DEVELOPMENT_GUARDRAILS.md`.
