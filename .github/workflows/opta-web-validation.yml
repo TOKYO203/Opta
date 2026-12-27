@@ -84,6 +84,10 @@ jobs:
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
           grep -q "Aucun produit publié" /tmp/opta-catalogue.html
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
+          curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
+          grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt
+          grep -qi "^x-frame-options: DENY" /tmp/opta-health-headers.txt
+          grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
 
       - name: Preserve lockfile and audit report for review
         uses: actions/upload-artifact@v4
