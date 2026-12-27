@@ -74,19 +74,19 @@ export default function Sellers() {
               l'accueil de ses premiers vendeurs partenaires, avec des
               informations claires et des conditions connues à l'avance.
             </p>
-            <a className="button button-primary" href="#preparer">
-              Voir les éléments à préparer <span aria-hidden="true">↓</span>
+            <a className="button button-primary" href="/vendeurs/candidature">
+              Préparer une candidature <span aria-hidden="true">↗</span>
             </a>
           </div>
           <aside className="seller-status-card" aria-label="État du programme vendeur">
             <span className="seller-status-label">État du programme</span>
-            <strong>Préparation</strong>
+            <strong>Candidatures ouvertes</strong>
             <p>
-              Les candidatures et les ventes partenaires ne sont pas encore
-              ouvertes. Cette page ne collecte pas de demandes.
+              OPTA prépare les premiers partenaires du pilote à Antananarivo.
+              Chaque dossier est examiné avant toute publication.
             </p>
             <span className="seller-status-rule" />
-            <span className="seller-status-foot">Les conditions seront publiées avant l'ouverture.</span>
+            <span className="seller-status-foot">Aucun accord ou calendrier de vente n'est garanti.</span>
           </aside>
         </section>
 
@@ -142,14 +142,28 @@ export default function Sellers() {
           </ul>
         </section>
 
+        <section className="courier-invitation" aria-labelledby="courier-invitation-title">
+          <div>
+            <p className="section-kicker">Vous livrez à Antananarivo ?</p>
+            <h2 id="courier-invitation-title">Candidature livreur</h2>
+          </div>
+          <p>
+            OPTA recrute ou active progressivement des livreurs pour le pilote.
+            Les missions ne sont attribuées qu'après acceptation du dossier.
+          </p>
+          <a className="button button-light" href="/livreurs/candidature">
+            Proposer sa candidature <span aria-hidden="true">↗</span>
+          </a>
+        </section>
+
         <section className="seller-faq" aria-labelledby="seller-faq-title">
           <p className="section-kicker">Questions fréquentes</p>
           <h2 id="seller-faq-title">Avant de rejoindre OPTA</h2>
           <details>
             <summary>Les candidatures vendeurs sont-elles ouvertes ?</summary>
             <p>
-              Pas encore. L'espace partenaire et les règles de collaboration
-              sont en préparation. Aucune demande n'est enregistrée depuis cette page.
+              Le formulaire est ouvert pour recueillir les premiers dossiers du
+              pilote. Une candidature ne vaut ni acceptation ni publication.
             </p>
           </details>
           <details>

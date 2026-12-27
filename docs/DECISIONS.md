@@ -113,3 +113,13 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Vérification :** aucun privilège de table ne subsiste pour `anon` et `authenticated` sur ces deux tables ; les colonnes publiques utiles sont accessibles ; `stock_quantity` ne l'est plus.
 - **Historique des migrations :** les noms des fichiers SQL versionnés doivent correspondre aux versions réellement présentes dans `supabase_migrations.schema_migrations`. Le fichier initial a été réaligné sur la version Supabase `20261227115121`.
 - **Conséquence applicative :** les requêtes catalogue doivent sélectionner explicitement les colonnes publiques ; ne pas utiliser `select('*')`.
+
+## D-015 — Pilote hybride vendeur, qualité, paiement et livraison
+- **Statut :** validé pour le modèle de pilote le 27 décembre 2026.
+- **Décision vendeur :** la plateforme peut recevoir des vendeurs tiers, mais chaque vente reste soumise au modèle hybride suivant : le vendeur fournit les produits, OPTA vérifie les fiches et les produits avant publication, et les opérations peuvent évoluer vers une participation directe ou une remise du stock.
+- **Contrôle qualité :** aucune fiche soumise ou modification sensible ne peut être publiée sans une vérification OPTA documentée.
+- **Zone pilote :** Antananarivo uniquement.
+- **Livreurs :** recrutés ou activés par OPTA pour le pilote ; une candidature ne donne aucun accès aux missions.
+- **Paiement :** paiement à la livraison comme premier mode opérationnel.
+- **Remboursement :** les demandes de remboursement sont encadrées par un dossier, un montant, une raison, une décision et une trace d'exécution.
+- **Garde-fou :** une candidature vendeur ou livreur ne garantit ni l'acceptation, ni la vente, ni une mission.

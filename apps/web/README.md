@@ -11,7 +11,9 @@ Application web OPTA en cours de construction.
 ## Pages publiques
 - `/` : présentation OPTA et collections en préparation.
 - `/catalogue` : état du catalogue et transparence sur les commandes.
-- `/vendeurs` : principes du futur programme partenaire et éléments à préparer. Les candidatures ne sont pas collectées tant que les conditions et le canal de contact ne sont pas définis.
+- `/vendeurs` : présentation du programme partenaire, principes de contrôle qualité et état du pilote.
+- `/vendeurs/candidature` : formulaire vendeur du pilote, soumis à Supabase avec RLS.
+- `/livreurs/candidature` : formulaire livreur du pilote, soumis à Supabase avec RLS.
 - `/healthz` : vérification de disponibilité.
 
 ## Commandes
@@ -26,6 +28,17 @@ Depuis ce dossier :
 - `npm run preview` : compiler puis lancer l'aperçu local.
 - `npm run check` : typecheck, build et dry-run Wrangler.
 - `npm run deploy` : construire puis déployer le Worker configuré dans `wrangler.toml`.
+
+## Variables Cloudflare requises
+
+Les candidatures vendeur et livreur utilisent l'API HTTP Supabase depuis le Worker.
+Configurer uniquement la clé publishable/anon :
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+
+Ne jamais configurer une clé `service_role` dans les variables d'environnement publiques.
+Sans ces variables, les formulaires restent visibles mais retournent explicitement que l'enregistrement n'est pas activé.
 
 ## Déploiement de production
 
