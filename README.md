@@ -42,6 +42,13 @@ La conception couvrira les espaces client, administration, publication, contrôl
 
 La documentation produit, les décisions, la feuille de route et la spécification des interfaces/workflows (`docs/INTERFACES_AND_WORKFLOWS.md`) sont maintenues dans le dossier `docs/`.
 
-## État du projet
+## État du projet — 27 décembre 2026
 
-Phase de cadrage produit et conception technique. Aucun paiement ni fournisseur logistique n'est présumé intégré à ce stade.
+- Vitrine de pré-lancement publiée sur [opta.carabin.workers.dev](https://opta.carabin.workers.dev).
+- Projet Supabase OPTA distinct créé ; schéma initial catalogue appliqué et accès publics durcis.
+- Squelette React Router v8 SSR écrit dans `apps/web/`, mais pas encore validé par build/typecheck et pas encore déployé.
+- Aucun compte client, dashboard admin, catalogue connecté, panier, commande, paiement, livraison ou gestion opérationnelle du stock n'est encore disponible.
+- Hébergement gratuit prioritaire ; aucun domaine payant ni changement du sous-domaine global Cloudflare.
+- Le Worker et le projet Supabase Optimus sont hors périmètre et ne doivent pas être modifiés.
+
+La vitrine actuelle reste une page de pré-lancement, pas une boutique transactionnelle. Aucun paiement ni fournisseur logistique n'est présumé intégré à ce stade.
