@@ -103,3 +103,13 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Sécurité :** utiliser la clé publishable côté client et serveur pour les opérations ordinaires soumises à RLS ; aucune clé secrète/service-role dans le navigateur. Toute opération privilégiée doit être isolée côté serveur, contrôlée et journalisée.
 - **Validation obligatoire :** tester la persistance de session, la rotation du refresh token, les en-têtes `Set-Cookie`, la validation d'identité et l'application des politiques RLS dans le runtime Cloudflare Workers avant d'activer l'authentification.
 - **Référence officielle consultée le 27 décembre 2026 :** guide Supabase « Which package to use » et documentation SSR/Advanced guide.
+
+## D-014 — Privilèges SQL du catalogue public
+- **Statut :** appliqué et vérifié le 27 décembre 2026.
+- **Constat :** RLS ne remplace pas les privilèges SQL. Les rôles `anon` et `authenticated` disposaient initialement de privilèges de table trop larges, notamment `TRUNCATE` et `TRIGGER`, qui ne sont pas filtrés par RLS.
+- **Décision :** retirer tous les privilèges de table aux rôles `PUBLIC`, `anon` et `authenticated`, puis accorder uniquement les privilèges de lecture nécessaires.
+- **Lecture publique :** privilèges SELECT au niveau des colonnes du catalogue uniquement. Les colonnes internes comme `stock_quantity`, les statuts techniques et les horodatages internes ne sont pas exposés, à l'exception des colonnes nécessaires à l'évaluation des politiques RLS.
+- **RLS :** les politiques existantes restent actives et limitent les lignes aux catégories actives et aux produits publiés.
+- **Vérification :** aucun privilège de table ne subsiste pour `anon` et `authenticated` sur ces deux tables ; les colonnes publiques utiles sont accessibles ; `stock_quantity` ne l'est plus.
+- **Historique des migrations :** les noms des fichiers SQL versionnés doivent correspondre aux versions réellement présentes dans `supabase_migrations.schema_migrations`. Le fichier initial a été réaligné sur la version Supabase `20261227115121`.
+- **Conséquence applicative :** les requêtes catalogue doivent sélectionner explicitement les colonnes publiques ; ne pas utiliser `select('*')`.
