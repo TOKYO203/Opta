@@ -82,11 +82,21 @@ export default function Home() {
               pour simplifier les achats du quotidien, des fournitures scolaires
               aux équipements pour étudiants.
             </p>
+            <form className="hero-search" method="get" action="/catalogue" role="search">
+              <label className="sr-only" htmlFor="hero-q">Rechercher un produit</label>
+              <input id="hero-q" name="q" type="search" placeholder="Rechercher un kit, un article ou un univers" />
+              <button className="button button-primary" type="submit">Rechercher</button>
+            </form>
             <div className="hero-actions">
               <Link className="button button-primary" to="/catalogue">
-                Découvrir les collections <span aria-hidden="true">↗</span>
+                Voir le catalogue <span aria-hidden="true">↗</span>
               </Link>
               <a className="text-link" href="#demarche">Comprendre notre démarche</a>
+            </div>
+            <div className="hero-categories" aria-label="Univers disponibles">
+              <Link to="/catalogue">Kits scolaires</Link>
+              <Link to="/catalogue">Études de santé</Link>
+              <Link to="/catalogue">Vie quotidienne</Link>
             </div>
             <p className="hero-footnote">Une boutique indépendante · Madagascar</p>
           </div>
