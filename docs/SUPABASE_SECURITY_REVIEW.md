@@ -62,6 +62,31 @@ Avant d'écrire une migration corrective :
 7. Définir anti-spam, limitation de débit, conservation, suppression et accès aux données personnelles des candidatures.
 8. Réaliser une revue complète puis obtenir une approbation explicite avant application sur Supabase.
 
+## Révision corrective de la migration — 27 décembre 2026
+
+Une première correction a été apportée au fichier de migration sur la branche de travail. Elle n'a pas été appliquée à Supabase.
+
+- RLS est activé sur les dix tables opérationnelles, pas seulement les candidatures.
+- Les privilèges directs de `public`, `anon` et `authenticated` sont révoqués ; aucune policy publique d'insertion n'est créée.
+- Les opérations devront passer par des fonctions serveur revues, avec authentification/autorisation et contrôle anti-abus. En l'absence de ces fonctions, les tables restent volontairement inaccessibles aux clients.
+- `consent_at` est généré côté base à partir de `consent_given`, et ne doit pas être fourni par le navigateur.
+- Des triggers mettent à jour `updated_at`.
+- Une modification substantielle du produit incrémente sa révision ; le contrôle qualité doit approuver cette révision exacte et être la dernière décision enregistrée.
+- Un remboursement est plafonné au montant COD réellement enregistré comme encaissé, et non au total théorique de la commande.
+
+### Points toujours bloquants
+
+1. Le modèle RBAC n'est pas encore implémenté dans la base ni dans une API serveur.
+2. Aucun Edge Function d'administration ou de candidature n'est encore créé/déployé.
+3. Le flux public de candidature n'a pas encore de limitation de débit opérationnelle, de protection anti-automatisation ni de procédure de conservation/suppression.
+4. Les identifiants d'acteur (`reviewer_id`, `approved_by`, `actor_id`) ne sont pas encore reliés à des utilisateurs et rôles authentifiés.
+5. Les transitions d'état des candidatures, commandes, missions et remboursements ne sont pas encore enfermées dans des fonctions transactionnelles dédiées.
+6. Les invariants de commande, lignes, réservation/libération du stock et rapprochement COD ne sont pas encore complets.
+7. La preuve de livraison, Storage privé, rétention et accès aux fichiers ne sont pas implémentés.
+8. Les tests négatifs par rôle et les tests de concurrence ne sont pas encore exécutés.
+
+**Le statut NO-GO reste inchangé.** Cette correction réduit l'exposition par défaut de la future migration ; elle ne rend pas le backend opérationnel et ne justifie aucune activation en production.
+
 ## Décision
 
 **NO-GO : ne pas appliquer cette migration en l'état.**
