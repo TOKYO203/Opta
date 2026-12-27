@@ -9,6 +9,7 @@ on:
       - ".github/workflows/opta-production-deploy.yml"
   push:
     branches:
+      - main
       - feat/opta-mvp-launch
       - feat/opta-premium-site
     paths:
@@ -62,7 +63,9 @@ jobs:
       - name: Typecheck, build and dry-run
         run: npm run check
 
-      - name: Smoke test SSR preview
+      # vite preview serves the built SSR app, but does not execute the
+      # Cloudflare Worker entrypoint. Keep application route checks separate.
+      - name: Smoke test SSR application routes
         shell: bash
         run: |
           npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/opta-preview.log 2>&1 &
@@ -94,11 +97,37 @@ jobs:
           grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
           curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
           grep -q "Confidentialité" /tmp/opta-privacy.html
-          test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
-          curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
+
+      # This runs the actual Worker entrypoint locally, including /healthz
+      # and its response security headers.
+      - name: Smoke test Cloudflare Worker runtime
+        shell: bash
+        run: |
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/opta-worker.log 2>&1 &
+          WORKER_PID=$!
+          trap 'kill $WORKER_PID 2>/dev/null || true' EXIT
+          READY=false
+          for attempt in $(seq 1 45); do
+            if [ "$(curl -sS -o /tmp/opta-health-body.txt -w '%{http_code}' http://127.0.0.1:8787/healthz || true)" = "200" ]; then
+              READY=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" != "true" ]; then
+            echo "Local Worker did not serve /healthz. Worker log:"
+            cat /tmp/opta-worker.log
+            echo "Response body:"
+            cat /tmp/opta-health-body.txt 2>/dev/null || true
+            exit 1
+          fi
+          test "$(cat /tmp/opta-health-body.txt)" = "ok"
+          curl -fsSI http://127.0.0.1:8787/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt
           grep -qi "^x-frame-options: DENY" /tmp/opta-health-headers.txt
           grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
+          curl -fsS http://127.0.0.1:8787/ -o /tmp/opta-worker-home.html
+          grep -q "Le quotidien" /tmp/opta-worker-home.html
 
       - name: Preserve npm audit report for review
         if: always()
