@@ -1,0 +1,50 @@
+name: OPTA web validation
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/opta-web-validation.yml"
+  push:
+    branches:
+      - feat/opta-mvp-launch
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/opta-web-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate lockfile
+        run: npm install --package-lock-only
+
+      - name: Typecheck, build and dry-run
+        run: npm run check
+
+      - name: Preserve generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: opta-web-package-lock
+          path: apps/web/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
