@@ -1,0 +1,91 @@
+# OPTA — Registre des décisions
+
+Ce document conserve les décisions structurantes et leur justification. Toute évolution doit être ajoutée avec sa date, son contexte et ses conséquences.
+
+## D-001 — Ambition marketplace
+- **Statut :** validé comme vision d'évolution, pas comme prérequis au lancement.
+- **Décision initiale :** OPTA vise à terme un modèle marketplace multi-vendeurs.
+- **Conséquence :** prévoir une architecture qui pourra accueillir des vendeurs tiers, sans imposer leur recrutement pour le premier lancement.
+- **Précision apportée par D-007 :** le démarrage se fait avec les propres produits et le stock contrôlé par OPTA.
+
+## D-002 — Marché cible
+- **Statut :** validé.
+- **Décision :** Madagascar et diaspora malgache.
+- **Conséquence :** concevoir des parcours distincts selon l'adresse de livraison, la devise, les moyens de paiement et les capacités d'expédition.
+
+## D-003 — Politique d'origine des produits
+- **Statut :** validé.
+- **Décision :** l'origine réelle de chaque article doit être affichée, qu'il soit fabriqué à Madagascar ou importé.
+- **Conséquence :** l'origine est un attribut produit, distinct de l'identité ou de la localisation du vendeur.
+- **Valeurs initiales :** fabriqué à Madagascar ; transformé à Madagascar ; importé ; origine à confirmer.
+- **Règle :** ne jamais présenter un produit importé comme produit local.
+
+## D-004 — État initial du dépôt
+- **Statut :** vérifié le 27 décembre 2026.
+- **Constat :** dépôt public TOKYO203/Opta, branche par défaut main, dépôt vide au moment de l'initialisation.
+- **Action :** ajout d'un README sur main, puis création d'une branche de travail documentaire docs/product-foundation.
+- **Conséquence :** aucune application existante ni stack technique ne doit être présumée.
+
+## D-005 — Livraison pour les acheteurs de la diaspora
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** OPTA vise deux scénarios d'achat diaspora :
+  1. Un acheteur situé à l'étranger commande un produit pour une livraison à un destinataire situé à Madagascar.
+  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son propre pays ou un autre pays desservi.
+- **Conséquence produit :** distinguer le pays de résidence de l'acheteur, le pays de destination, le destinataire et l'adresse de livraison.
+- **Garde-fou :** ne jamais promettre une livraison sans validation des coûts, délais, formalités, restrictions et responsabilités.
+
+## D-006 — Priorités géographiques de l'expédition internationale
+- **Statut :** validé le 27 décembre 2026 ; activation opérationnelle différée.
+- **Décision :** la France et La Réunion sont les deux premières destinations internationales à étudier et préparer.
+- **Limite de lancement :** aucune des deux destinations n'est fonctionnelle ou disponible à la commande au lancement.
+- **Condition d'activation :** validation documentée des transporteurs, tarifs, délais, formalités douanières, restrictions produits, suivi, retours et responsabilités.
+- **Conséquence produit :** prévoir des statuts de destination (non disponible, en préparation, active) sans rendre une destination inactive commandable.
+- **Priorité initiale :** le scénario diaspora avec livraison à Madagascar reste prioritaire, sous réserve de définir les moyens de paiement et de livraison.
+
+## D-007 — Modèle commercial du lancement
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** OPTA commence par vendre ses propres produits. OPTA sélectionne et achète des articles auprès de magasins ou fournisseurs, contrôle son stock et revend les articles, seuls ou regroupés en kits.
+- **Premières gammes envisagées :** kits scolaires et kits pour étudiants en médecine et filières paramédicales.
+- **Conséquence :** le MVP doit gérer le catalogue propre d'OPTA, les achats d'approvisionnement, les coûts, les stocks, les composants et la composition des kits.
+- **Pas de dépendance au recrutement :** l'ouverture à des vendeurs tiers est une évolution ultérieure ; elle ne conditionne ni le lancement ni la disponibilité du premier catalogue.
+- **Transparence :** OPTA ne doit pas prétendre fabriquer les produits qu'il achète et revend. L'origine de chaque article doit rester exacte ; pour un kit, la composition et l'origine des composants doivent être traçables.
+- **À préciser :** magasins/fournisseurs ciblés, conditions d'achat, assortiment initial, quantités, budget, politique de prix, stockage, préparation des kits et gestion des invendus.
+
+## D-008 — Public des kits de santé et paramédicaux
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** les kits OPTA ne ciblent pas uniquement les étudiants en médecine ; ils s'adressent également aux étudiants des filières paramédicales.
+- **Conséquence :** concevoir des kits différenciés selon la filière, le niveau et les besoins pédagogiques réels, plutôt qu'un kit médical générique.
+- **Garde-fou :** vérifier les exigences des établissements et la réglementation applicable avant de commercialiser des dispositifs médicaux ou articles soumis à des conditions particulières.
+- **À préciser :** filières paramédicales prioritaires et composition des kits par filière.
+
+## D-009 — Orientation technologique initiale
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** Cloudflare pour le déploiement applicatif et Supabase pour PostgreSQL.
+- **Conséquence :** la conception détaillée suit D-010. Les services complémentaires et leurs limites doivent rester documentés ; aucun service non retenu ne doit être ajouté implicitement.
+
+## D-010 — Architecture technique du MVP
+- **Statut :** validé le 27 décembre 2026 ; à confirmer par un prototype technique avant le démarrage du développement fonctionnel.
+- **Exécution et déploiement :** Cloudflare Workers avec le plugin Vite officiel Cloudflare et les ressources statiques intégrées. Ne pas démarrer un nouveau projet sur Pages.
+- **Framework et langage :** React Router v8 en mode full-stack/SSR, TypeScript et Vite.
+- **Accès aux données :** client officiel `@supabase/supabase-js` depuis le Worker, via l'API HTTP Supabase/PostgREST. Les opérations réalisées au nom d'un client doivent transmettre son contexte d'authentification/JWT afin que les politiques RLS s'appliquent. Ne pas utiliser une clé privilégiée pour les requêtes utilisateur ordinaires.
+- **Connexion SQL directe :** non retenue pour le MVP. Cloudflare Hyperdrive avec un pilote PostgreSQL/ORM pourra être réévalué si un besoin mesuré justifie une connexion SQL directe.
+- **Authentification :** Supabase Auth. Le parcours initial utilise e-mail/mot de passe, vérification d'adresse et réinitialisation du mot de passe. Les rôles applicatifs client/administrateur sont contrôlés côté serveur et en base ; masquer une interface ne constitue pas un contrôle d'accès.
+- **Images et fichiers :** Supabase Storage. Bucket public réservé aux images de catalogue destinées à être publiques ; buckets privés pour les documents et fichiers internes, avec politiques d'accès. Les formats, tailles et droits d'upload seront limités.
+- **Sécurité PostgreSQL :** RLS activé sur toutes les tables exposées par l'API. Politiques minimales et explicites par rôle et opération (SELECT/INSERT/UPDATE/DELETE). Les coûts d'achat, données internes et fonctions d'administration ne sont jamais accessibles publiquement. La clé publishable/anon peut être présente côté client uniquement avec des politiques RLS correctes ; toute clé secrète/service-role reste exclusivement côté serveur et en secret Cloudflare.
+- **Migrations :** schéma et migrations SQL versionnés dans GitHub ; changements reproductibles entre développement, préproduction et production. Pas de modification de schéma uniquement manuelle dans le dashboard.
+- **Sauvegardes :** sauvegardes PostgreSQL natives Supabase selon le plan souscrit, complétées par des exports logiques réguliers hors du projet vers un stockage indépendant (Cloudflare R2 ou équivalent). Les objets Storage nécessitent une stratégie distincte de copie/sauvegarde : les sauvegardes PostgreSQL ne contiennent pas les fichiers. Documenter la rétention, les accès et tester périodiquement la restauration.
+- **Environnements :** projets/configurations distincts pour développement, préproduction et production ; secrets séparés, jamais commités dans Git.
+- **Critère de passage au développement :** réaliser un prototype technique vérifiant le déploiement Workers, SSR, session Supabase Auth, requête utilisateur protégée par RLS, upload contrôlé vers Storage, migrations et procédure de sauvegarde/restauration.
+- **Références techniques officielles consultées le 27 décembre 2026 :** guide Cloudflare React Router ; guide Cloudflare Supabase ; documentation Supabase sur les sauvegardes.
+
+
+## D-011 — Conception des environnements et workflows opérationnels
+- **Statut :** orientation validée le 27 décembre 2026 ; détails fonctionnels à concevoir et à valider avant développement.
+- **Décision :** OPTA doit prévoir des espaces fonctionnels adaptés aux clients et aux équipes internes, couvrant l'administration, la publication des produits, le contrôle qualité, la modération, les signalements, les opérations de stock/commandes et la livraison.
+- **Principe d'architecture UX :** ces espaces peuvent être regroupés dans une même application ; leur séparation est fonctionnelle et dépend des permissions, elle n'impose pas plusieurs applications.
+- **Séparation des responsabilités :** contrôle qualité des produits et kits distinct de la modération des contenus, avis et signalements.
+- **Sécurité :** permissions minimales par rôle, contrôles côté serveur et en base, journalisation des actions sensibles. Une candidature de livreur ne confère aucun accès opérationnel avant validation.
+- **Protection des avis :** un avis négatif ne peut pas être supprimé au seul motif qu'il critique OPTA ; toute modération doit reposer sur un motif objectif et traçable.
+- **Signalements :** chaque dossier doit disposer d'un identifiant, d'une catégorie, d'une priorité, d'un statut, d'un responsable et d'un historique.
+- **Livreurs — point non tranché :** le recours à des livreurs recrutés par OPTA, à des indépendants partenaires ou aux deux modèles reste à décider. Aucun choix contractuel ou de rémunération n'est présumé.
+- **Conséquence feuille de route :** les cartographies, workflows, matrices de permissions, inventaires d'écrans, maquettes et critères d'acceptation constituent une phase obligatoire avant le développement des interfaces.
