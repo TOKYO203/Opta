@@ -22,20 +22,18 @@ Depuis ce dossier :
 
 ## Déploiement de production
 
-Le workflow `.github/workflows/opta-production-deploy.yml` :
-- se déclenche sur les changements de l'application dans la branche `feat/opta-mvp-launch` ;
-- peut aussi être lancé manuellement lorsque le workflow est disponible depuis la branche par défaut ;
-- exécute les validations avant le déploiement ;
-- vérifie ensuite les routes publiques `/`, `/catalogue` et `/healthz`.
+Le workflow `.github/workflows/opta-production-deploy.yml` est déclenché **uniquement par workflow_dispatch**. Aucun push ou pull request ne déploie automatiquement en production.
 
-Configuration requise une seule fois dans le dépôt GitHub :
+Règle opérationnelle : obtenir une approbation explicite dans la conversation avant de lancer manuellement le workflow. L'environnement GitHub `production` peut également être configuré avec des approbateurs requis dans Settings → Environments.
+
+Configuration requise dans le dépôt GitHub :
 
 1. Créer un API Token Cloudflare dédié, limité au compte OPTA avec la permission **Workers Scripts: Edit** (et les permissions de lecture de compte demandées par Cloudflare si nécessaire). Ne pas utiliser un token global.
 2. Dans GitHub : **Settings → Secrets and variables → Actions → New repository secret**.
 3. Nom du secret : `CLOUDFLARE_API_TOKEN`. Coller la valeur du token dans GitHub, jamais dans le dépôt ni dans une conversation.
-4. Après ajout du secret, relancer le workflow de déploiement échoué depuis **Actions → OPTA production deploy → Re-run jobs**, ou pousser une modification de l'application sur `feat/opta-mvp-launch`.
+4. Lancer le workflow depuis **Actions → OPTA production deploy → Run workflow**, uniquement après approbation explicite et validation réussie.
 
-L'identifiant du compte est déjà défini dans le workflow. Aucun domaine payant ni service payant n'est nécessaire.
+L'identifiant du compte est défini dans le workflow. Aucun domaine payant ni service payant n'est nécessaire.
 
 Garde-fous :
 - Déployer uniquement le Worker `opta` via `apps/web/wrangler.toml`.
@@ -47,6 +45,10 @@ Garde-fous :
 
 ## État de validation
 
-Le workflow de validation `opta-web-validation.yml` a réussi sur le commit `c4421a1722a05bc8466778768ca06a63e312d076` : typecheck, build, dry-run Wrangler et smoke tests SSR. Un run de validation supplémentaire est en cours après les dernières modifications documentaires.
+Au 27 décembre 2026, le commit `9ea903042440ccb6f76597fba82f30fc2da1e214` a passé le workflow OPTA web validation : typecheck, build, dry-run Wrangler et smoke tests SSR sur la page d'accueil et `/healthz`.
 
-Le déploiement de production ne peut pas s'authentifier tant que le secret GitHub `CLOUDFLARE_API_TOKEN` n'est pas configuré. Le workflow vérifie explicitement sa présence avant toute opération Cloudflare.
+Le déploiement du Worker `opta` a également réussi sur ce commit. Les routes publiques `/`, `/catalogue` et `/healthz` ont été vérifiées en production. Cela valide la vitrine de pré-lancement, pas une boutique transactionnelle.
+
+Les dépendances signalent encore quatre vulnérabilités de sévérité élevée lors de l'installation. Leur origine doit être identifiée avec `npm audit` avant toute mise à jour ciblée ; ne pas utiliser `npm audit fix --force` sans analyse de compatibilité.
+
+Le lockfile n'est pas encore versionné : le workflow de validation en produit un artefact temporaire pour examen. Sa stabilisation et son commit font partie de l'audit technique.
