@@ -22,6 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
+        <a className="skip-link" href="#main-content">Aller au contenu principal</a>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -44,7 +45,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="error-page">
+    <main className="error-page" id="main-content" tabIndex={-1}>
       <a className="brand" href="/">OPT<span>A</span></a>
       <p className="eyebrow">OPTA · Madagascar</p>
       <h1>{title}</h1>
