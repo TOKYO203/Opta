@@ -7,6 +7,14 @@ export function meta({}: Route.MetaArgs) {
       name: "description",
       content: "Découvrez les premières collections en préparation chez OPTA.",
     },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "OPTA Madagascar" },
+    { property: "og:title", content: "Catalogue — OPTA Madagascar" },
+    {
+      property: "og:description",
+      content: "Les premières collections OPTA sont en cours de sélection.",
+    },
+    { name: "twitter:card", content: "summary" },
   ];
 }
 
