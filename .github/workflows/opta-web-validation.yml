@@ -91,6 +91,7 @@ jobs:
           grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
 
       - name: Preserve lockfile and audit report for review
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: opta-web-audit
@@ -99,4 +100,3 @@ jobs:
             /tmp/npm-audit.json
           if-no-files-found: error
           retention-days: 7
-          if: always()
