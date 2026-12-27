@@ -77,8 +77,8 @@ export default function SellerApplication() {
           </section>
         ) : !intakeConfigured ? (
           <section className="application-error" role="status">
-            Le recueil de pré-candidatures n'est pas encore activé : la base
-            sécurisée et le contact confidentialité doivent être configurés.
+            Le recueil de pré-candidatures est temporairement désactivé pendant la
+            sécurisation du service d'enregistrement.
             Aucune donnée ne sera transmise depuis cette page.
           </section>
         ) : (
