@@ -63,44 +63,9 @@ jobs:
       - name: Typecheck, build and dry-run
         run: npm run check
 
-      # vite preview serves the built SSR app, but does not execute the
-      # Cloudflare Worker entrypoint. Keep application route checks separate.
-      - name: Smoke test SSR application routes
-        shell: bash
-        run: |
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/opta-preview.log 2>&1 &
-          PREVIEW_PID=$!
-          trap 'kill $PREVIEW_PID 2>/dev/null || true' EXIT
-          READY=false
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/ -o /tmp/opta-home.html; then
-              READY=true
-              break
-            fi
-            sleep 1
-          done
-          if [ "$READY" != "true" ]; then
-            echo "Preview server did not become ready. Server log:"
-            cat /tmp/opta-preview.log
-            exit 1
-          fi
-          grep -q "Le quotidien" /tmp/opta-home.html
-          curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
-          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
-          curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html
-          grep -q "Pré-candidatures" /tmp/opta-sellers.html
-          curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html
-          grep -q "Candidature vendeur" /tmp/opta-seller-application.html
-          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-seller-application.html
-          curl -fsS http://127.0.0.1:4173/livreurs/candidature -o /tmp/opta-courier-application.html
-          grep -q "Candidature livreur" /tmp/opta-courier-application.html
-          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
-          curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
-          grep -q "Confidentialité" /tmp/opta-privacy.html
-
-      # This runs the actual Worker entrypoint locally, including /healthz
-      # and its response security headers.
-      - name: Smoke test Cloudflare Worker runtime
+      # Test all HTTP routes against the actual Cloudflare Worker runtime.
+      # vite preview does not execute the Worker entrypoint and is not used here.
+      - name: Smoke test Cloudflare Worker runtime and application routes
         shell: bash
         run: |
           npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/opta-worker.log 2>&1 &
@@ -126,8 +91,25 @@ jobs:
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt
           grep -qi "^x-frame-options: DENY" /tmp/opta-health-headers.txt
           grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
-          curl -fsS http://127.0.0.1:8787/ -o /tmp/opta-worker-home.html
-          grep -q "Le quotidien" /tmp/opta-worker-home.html
+
+          check_route() {
+            path="$1"
+            expected="$2"
+            output="$3"
+            curl -fsS "http://127.0.0.1:8787$path" -o "$output"
+            grep -Fq "$expected" "$output" || {
+              echo "Expected text not found for route $path: $expected"
+              exit 1
+            }
+          }
+          check_route "/" "Le quotidien" /tmp/opta-home.html
+          check_route "/catalogue" "Aucun produit publié" /tmp/opta-catalogue.html
+          check_route "/vendeurs" "Pré-candidatures" /tmp/opta-sellers.html
+          check_route "/vendeurs/candidature" "Candidature vendeur" /tmp/opta-seller-application.html
+          check_route "/vendeurs/candidature" "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-seller-application.html
+          check_route "/livreurs/candidature" "Candidature livreur" /tmp/opta-courier-application.html
+          check_route "/livreurs/candidature" "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
+          check_route "/confidentialite" "Confidentialité" /tmp/opta-privacy.html
 
       - name: Preserve npm audit report for review
         if: always()
