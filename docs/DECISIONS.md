@@ -77,3 +77,15 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Environnements :** projets/configurations distincts pour développement, préproduction et production ; secrets séparés, jamais commités dans Git.
 - **Critère de passage au développement :** réaliser un prototype technique vérifiant le déploiement Workers, SSR, session Supabase Auth, requête utilisateur protégée par RLS, upload contrôlé vers Storage, migrations et procédure de sauvegarde/restauration.
 - **Références techniques officielles consultées le 27 décembre 2026 :** guide Cloudflare React Router ; guide Cloudflare Supabase ; documentation Supabase sur les sauvegardes.
+
+
+## D-011 — Conception des environnements et workflows opérationnels
+- **Statut :** orientation validée le 27 décembre 2026 ; détails fonctionnels à concevoir et à valider avant développement.
+- **Décision :** OPTA doit prévoir des espaces fonctionnels adaptés aux clients et aux équipes internes, couvrant l'administration, la publication des produits, le contrôle qualité, la modération, les signalements, les opérations de stock/commandes et la livraison.
+- **Principe d'architecture UX :** ces espaces peuvent être regroupés dans une même application ; leur séparation est fonctionnelle et dépend des permissions, elle n'impose pas plusieurs applications.
+- **Séparation des responsabilités :** contrôle qualité des produits et kits distinct de la modération des contenus, avis et signalements.
+- **Sécurité :** permissions minimales par rôle, contrôles côté serveur et en base, journalisation des actions sensibles. Une candidature de livreur ne confère aucun accès opérationnel avant validation.
+- **Protection des avis :** un avis négatif ne peut pas être supprimé au seul motif qu'il critique OPTA ; toute modération doit reposer sur un motif objectif et traçable.
+- **Signalements :** chaque dossier doit disposer d'un identifiant, d'une catégorie, d'une priorité, d'un statut, d'un responsable et d'un historique.
+- **Livreurs — point non tranché :** le recours à des livreurs recrutés par OPTA, à des indépendants partenaires ou aux deux modèles reste à décider. Aucun choix contractuel ou de rémunération n'est présumé.
+- **Conséquence feuille de route :** les cartographies, workflows, matrices de permissions, inventaires d'écrans, maquettes et critères d'acceptation constituent une phase obligatoire avant le développement des interfaces.
