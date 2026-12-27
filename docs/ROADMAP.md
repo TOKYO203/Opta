@@ -1,43 +1,45 @@
 # OPTA — Feuille de route
 
-La progression est organisée par jalons vérifiables. Chaque phase doit produire un résultat testable avant le passage à la suivante.
+La progression est organisée par jalons vérifiables. Le lancement doit pouvoir fonctionner avec les produits et le stock d'OPTA, sans dépendre du recrutement de vendeurs tiers.
 
 ## Phase 0 — Cadrage et fondations
-- [x] Confirmer le modèle marketplace.
-- [x] Confirmer Madagascar + diaspora comme marchés cibles.
-- [x] Confirmer l'ouverture aux produits vendus par des commerçants malgaches.
-- [x] Exiger l'affichage explicite de l'origine des produits.
-- [x] Initialiser le dépôt et la documentation produit.
-- [x] Valider les deux scénarios diaspora : livraison à Madagascar et expédition internationale future sous conditions.
+- [x] Confirmer Madagascar et la diaspora comme marchés cibles.
+- [x] Identifier les kits scolaires et les kits pour étudiants en médecine comme premières gammes envisagées.
+- [x] Décider que le lancement repose sur les produits achetés et revendus par OPTA.
+- [x] Confirmer que la marketplace multi-vendeurs est une évolution ultérieure.
+- [x] Définir la transparence sur l'origine des articles.
 - [x] Identifier la France et La Réunion comme destinations internationales prioritaires à préparer, sans activation au lancement.
-- [ ] Définir les catégories et exclusions du pilote.
-- [ ] Valider les responsabilités juridiques et opérationnelles.
+- [ ] Définir précisément le premier assortiment et les exclusions.
+- [ ] Valider budget, fournisseurs, stockage, prix et responsabilités.
 
-## Phase 1 — Conception UX et architecture
-- [ ] Cartographier les parcours acheteur local, diaspora avec livraison à Madagascar, vendeur et administrateur.
+## Phase 1 — Définition de l'offre et conception
+- [ ] Définir les kits scolaires par niveau/besoin et établir leur nomenclature.
+- [ ] Définir les kits pour étudiants en médecine avec validation des besoins pédagogiques et des contraintes réglementaires.
+- [ ] Identifier les magasins/fournisseurs et comparer les conditions d'approvisionnement.
+- [ ] Calculer coûts complets, prix de vente et marges cibles.
+- [ ] Définir le stockage, la préparation des kits et le traitement des retours.
+- [ ] Cartographier les parcours acheteur, gestionnaire de stock et administrateur.
 - [ ] Définir les écrans et états vides/erreurs/chargement.
-- [ ] Définir le parcours international futur et ses états de disponibilité, sans le rendre commandable au lancement.
 - [ ] Choisir la stack après comparaison des besoins et contraintes.
-- [ ] Définir le modèle de données et les rôles/permissions.
-- [ ] Définir stratégie de tests, observabilité et sauvegardes.
-- [ ] Produire un prototype validable avant implémentation complète.
+- [ ] Définir le modèle de données, les rôles, les tests, l'observabilité et les sauvegardes.
+- [ ] Produire un prototype validable avant implémentation.
 
-## Phase 2 — MVP catalogue
-- [ ] Catégories, recherche et filtres.
-- [ ] Fiches produits structurées.
-- [ ] Profil vendeur et informations de confiance.
-- [ ] Origine produit obligatoire et contrôlée.
+## Phase 2 — MVP catalogue et gestion interne
+- [ ] Catalogue public, catégories, recherche et fiches produits.
+- [ ] Fiches kits avec composition détaillée.
+- [ ] Gestion des achats d'approvisionnement et des coûts.
+- [ ] Gestion du stock par article et composant.
+- [ ] Calcul de disponibilité des kits selon leur composition.
 - [ ] Interface responsive mobile-first.
 - [ ] Tests fonctionnels et de sécurité de base.
 
-## Phase 3 — Marketplace et commandes
-- [ ] Authentification et gestion des rôles.
-- [ ] Espace vendeur et modération.
+## Phase 3 — Commandes et vente directe
 - [ ] Panier et commandes.
-- [ ] Gestion des stocks et statuts.
+- [ ] Réservation et décrémentation fiable du stock.
+- [ ] Préparation, expédition locale et statuts de commande.
 - [ ] Notifications transactionnelles.
-- [ ] Gestion des annulations, retours et litiges.
-- [ ] Prendre en charge les commandes diaspora avec livraison à Madagascar, après validation des moyens de paiement et de livraison correspondants.
+- [ ] Gestion des annulations, retours et réclamations.
+- [ ] Parcours diaspora avec livraison à Madagascar, après validation des moyens de paiement et de livraison.
 
 ## Phase 4 — Paiement et livraison
 - [ ] Étudier les prestataires Mobile Money disponibles.
@@ -48,19 +50,19 @@ La progression est organisée par jalons vérifiables. Chaque phase doit produir
 - [ ] Préparer l'étude transport, coûts, délais, douanes, restrictions, retours et responsabilités pour la France et La Réunion ; aucune activation sans validation complète.
 
 ## Phase 5 — Pilote contrôlé
-- [ ] Recruter un premier groupe de vendeurs.
-- [ ] Vérifier manuellement les boutiques et produits.
+- [ ] Acheter un assortiment limité auprès de fournisseurs identifiés.
+- [ ] Vérifier les articles, leur qualité, leur origine et les coûts réels.
+- [ ] Préparer un stock initial maîtrisé de kits et d'articles.
 - [ ] Lancer dans une zone géographique limitée.
-- [ ] Mesurer conversion, commandes honorées et incidents.
+- [ ] Mesurer marge, rotation du stock, commandes honorées et incidents.
 - [ ] Corriger les problèmes bloquants avant extension.
 
 ## Phase 6 — Extension
-- [ ] Étendre les zones de livraison à Madagascar.
-- [ ] Ajouter des catégories après analyse des risques.
-- [ ] Améliorer les outils vendeurs et administrateurs.
-- [ ] Évaluer une application mobile si l'usage le justifie.
+- [ ] Étendre progressivement l'assortiment et les zones de livraison à Madagascar.
+- [ ] Optimiser achats, stocks, préparation et service client.
+- [ ] Évaluer l'ouverture à des vendeurs tiers et les exigences marketplace.
 - [ ] Activer progressivement l'expédition vers la France et La Réunion uniquement après validation opérationnelle, réglementaire et commerciale, destination par destination.
-- [ ] Développer d'autres destinations selon les capacités logistiques réelles.
+- [ ] Évaluer une application mobile si l'usage le justifie.
 
 ## Règle de qualité
 Aucun jalon n'est considéré comme terminé sur la seule base d'une interface visuellement aboutie. Il faut des critères d'acceptation, des tests reproductibles, une documentation à jour et une revue des risques.
