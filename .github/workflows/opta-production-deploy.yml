@@ -1,0 +1,72 @@
+name: OPTA production deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opta-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Validate and deploy OPTA Worker
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Check deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN. See apps/web/README.md."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate types, production build and Wrangler package
+        run: npm run check
+
+      - name: Deploy to the existing OPTA Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "23428abaabb2e9c022ed8599f7a36d58"
+        run: npm run deploy
+
+      - name: Verify public production routes
+        shell: bash
+        run: |
+          BASE_URL="https://opta.carabin.workers.dev"
+          READY=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASE_URL/healthz" | grep -qx "ok"; then
+              READY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" != "true" ]; then
+            echo "::error::Production health check failed at $BASE_URL/healthz"
+            exit 1
+          fi
+          curl -fsS "$BASE_URL/" -o /tmp/opta-home.html
+          grep -q "Le quotidien" /tmp/opta-home.html
+          curl -fsS "$BASE_URL/catalogue" -o /tmp/opta-catalogue.html
+          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          echo "Production routes verified: /, /catalogue, /healthz"
