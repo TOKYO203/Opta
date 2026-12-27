@@ -82,11 +82,21 @@ Pour chaque kit, conserver :
 - Gérer les commandes, incidents et remboursements.
 - Consulter l'historique des modifications sensibles.
 
-## 8. Orientation technique retenue
-- **Déploiement applicatif : Cloudflare.**
-- **Base de données : Supabase (PostgreSQL).**
-- Le choix du produit Cloudflare précis (Workers ou Pages), du framework, de l'ORM ou de l'accès SQL, ainsi que l'utilisation éventuelle de Supabase Auth et Storage, sera arrêté pendant la conception technique.
-- Les exigences de sécurité, gestion des secrets, migrations, permissions/RLS, sauvegardes et séparation des environnements devront être définies avant mise en production.
+## 8. Architecture technique retenue pour le MVP
+- **Déploiement :** Cloudflare Workers avec ressources statiques intégrées et plugin Vite officiel Cloudflare.
+- **Framework :** React Router v8 en mode full-stack/SSR.
+- **Langage et build :** TypeScript et Vite.
+- **Base de données :** Supabase PostgreSQL.
+- **Accès aux données :** `@supabase/supabase-js` via l'API HTTP Supabase/PostgREST ; les requêtes réalisées pour un utilisateur transmettent son contexte d'authentification afin que RLS soit appliqué.
+- **SQL direct :** non retenu au MVP ; Hyperdrive pourra être évalué ultérieurement si un besoin mesuré le justifie.
+- **Authentification :** Supabase Auth, avec e-mail/mot de passe, vérification d'adresse et réinitialisation.
+- **Fichiers :** Supabase Storage ; images publiques du catalogue séparées des fichiers privés internes.
+- **Sécurité :** RLS sur toutes les tables exposées, politiques explicites par rôle et opération. Les clés secrètes/service-role restent côté serveur dans les secrets Cloudflare ; aucune clé privilégiée dans le navigateur.
+- **Migrations :** SQL versionné dans GitHub et appliqué de manière reproductible.
+- **Sauvegardes :** sauvegardes PostgreSQL Supabase selon le plan, exports indépendants vers Cloudflare R2 ou équivalent, stratégie distincte pour les objets Storage et tests de restauration.
+- **Environnements :** développement, préproduction et production séparés, avec secrets distincts.
+- **Condition préalable au développement fonctionnel :** prototype technique validant Workers/SSR, Auth, accès RLS, Storage, migrations et restauration.
+
 
 ## 9. Expédition internationale — hors lancement
 La France et La Réunion sont les deux premières destinations internationales prioritaires à étudier. **Elles ne sont pas fonctionnelles au lancement et ne doivent pas être présentées comme disponibles à la commande.**
@@ -131,6 +141,6 @@ Le scénario « acheteur à l'étranger → livraison à Madagascar » reste dis
 6. Quelle politique de prix, marge, livraison et retour ?
 7. Quels moyens de paiement et de livraison sont réellement disponibles à Madagascar ?
 8. Quel cadre juridique et fiscal s'applique à l'activité de revente ?
-9. Quel environnement Cloudflare précis et quelles fonctions Supabase seront retenus après conception technique ?
+9. Le prototype technique confirme-t-il la compatibilité et les performances de l'architecture retenue sur les parcours prioritaires ?
 
 Ces décisions doivent être validées avant de figer l'architecture transactionnelle.
