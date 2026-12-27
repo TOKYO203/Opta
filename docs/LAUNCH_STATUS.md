@@ -20,7 +20,8 @@ Date : 27 décembre 2026
 - Entrée Worker dédiée `apps/web/workers/app.ts`, route `/healthz`, shell français et page d'accueil migrée.
 - Configuration Cloudflare Vite plugin et observabilité déclarées.
 - L'ancien `apps/web/worker.js` est conservé comme référence de la vitrine actuellement déployée.
-- **Non validé à ce stade :** installation des dépendances, lockfile, génération des types, typecheck, build, dry-run Wrangler et tests HTTP locaux.
+- Workflow GitHub Actions de validation ajouté : installation des dépendances, génération d'un lockfile temporaire, typecheck, build et dry-run Wrangler.
+- **Non validé à ce stade :** le workflow n'a pas encore fourni de résultat ; le lockfile doit être récupéré/revu puis committé, et les tests HTTP locaux restent à effectuer.
 - **Non déployé :** l'adresse publique actuelle continue de servir la vitrine statique.
 
 ## Non disponible
