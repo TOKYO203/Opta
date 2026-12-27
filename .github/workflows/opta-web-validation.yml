@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - feat/opta-mvp-launch
+      - feat/opta-premium-site
     paths:
       - "apps/web/**"
       - ".github/workflows/opta-web-validation.yml"
