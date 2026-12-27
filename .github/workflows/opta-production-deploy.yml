@@ -1,12 +1,8 @@
 name: OPTA production deploy
 
+# Production deployments are deliberately manual.
+# A chat approval is required before this workflow is dispatched.
 on:
-  push:
-    branches:
-      - feat/opta-mvp-launch
-    paths:
-      - "apps/web/**"
-      - ".github/workflows/opta-production-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +16,7 @@ jobs:
   deploy:
     name: Validate and deploy OPTA Worker
     runs-on: ubuntu-latest
+    environment: production
     defaults:
       run:
         working-directory: apps/web
