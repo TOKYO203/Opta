@@ -29,6 +29,26 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 - [ ] Définir le modèle de données, les rôles détaillés, les tests et l'observabilité.
 - [ ] Produire un prototype validable avant implémentation.
 
+## Phase 1A — Conception des environnements et workflows
+
+Cette phase est obligatoire avant le développement des interfaces opérationnelles. Elle peut avancer en parallèle de la définition de l'assortiment, mais ses livrables doivent être validés avant implémentation.
+
+- [ ] Cartographier les acteurs et les environnements : client, administration, publication, qualité, modération, stock, commandes et livraison.
+- [ ] Définir les rôles définitifs, responsabilités et cumuls possibles au lancement.
+- [ ] Produire une matrice de permissions par rôle, ressource et action.
+- [ ] Décrire le workflow de création, contrôle, correction, validation, publication et suspension d'une fiche.
+- [ ] Décrire les contrôles qualité et les checklists selon les catégories de produits/kits.
+- [ ] Décrire le cycle de vie des avis, signalements, réclamations et incidents, avec priorité, responsable et historique.
+- [ ] Concevoir la page publique de candidature livreur, son traitement et les conditions d'activation d'un compte.
+- [ ] Trancher le modèle de collaboration des livreurs avant de définir contrats, justificatifs, rémunération et règles d'affectation.
+- [ ] Définir le tableau de bord d'administration et les alertes opérationnelles.
+- [ ] Définir les parcours client pour avis, signalement et suivi des dossiers.
+- [ ] Produire les diagrammes de navigation, les inventaires d'écrans et les états (vide, chargement, erreur, succès).
+- [ ] Réaliser les maquettes responsive mobile-first des parcours prioritaires.
+- [ ] Définir les journaux d'audit, notifications, règles de confidentialité et exigences de sécurité.
+- [ ] Écrire les critères d'acceptation et scénarios de tests avant développement.
+- [ ] Faire valider les workflows et maquettes avant de commencer l'implémentation des interfaces.
+
 ## Phase 2 — MVP catalogue et gestion interne
 - [ ] Catalogue public, catégories, recherche et fiches produits.
 - [ ] Fiches kits avec composition détaillée.
