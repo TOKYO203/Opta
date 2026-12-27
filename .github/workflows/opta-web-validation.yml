@@ -107,8 +107,10 @@ jobs:
           check_route "/vendeurs" "Pré-candidatures" /tmp/opta-sellers.html
           check_route "/vendeurs/candidature" "Candidature vendeur" /tmp/opta-seller-application.html
           check_route "/vendeurs/candidature" "Pilote Antananarivo" /tmp/opta-seller-application.html
+          check_route "/vendeurs/candidature" "Aucune donnée ne sera transmise" /tmp/opta-seller-application.html
           check_route "/livreurs/candidature" "Candidature livreur" /tmp/opta-courier-application.html
           check_route "/livreurs/candidature" "Pilote Antananarivo" /tmp/opta-courier-application.html
+          check_route "/livreurs/candidature" "Aucune donnée ne sera transmise" /tmp/opta-courier-application.html
           check_route "/confidentialite" "Confidentialité" /tmp/opta-privacy.html
 
       - name: Preserve npm audit report for review
