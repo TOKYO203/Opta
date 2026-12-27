@@ -2,6 +2,12 @@
 
 Date : 27 décembre 2026
 
+## Adresse et coût
+- Adresse publique conservée : https://opta.carabin.workers.dev
+- Aucun domaine personnalisé acheté ou configuré.
+- Le sous-domaine global Cloudflare reste inchangé afin de ne pas affecter les autres Workers du compte, notamment Optimus.
+- Objectif actuel : rester sur les offres gratuites disponibles. Les quotas et éventuels dépassements doivent être surveillés ; aucune offre payante ne sera activée sans validation explicite.
+
 ## Déployé
 - Page publique de présentation sur Cloudflare Workers.
 - Route de contrôle `/healthz`.
@@ -23,3 +29,4 @@ La page publique est une vitrine de pré-lancement, pas une boutique transaction
 - Base : Supabase PostgreSQL.
 - Les clés secrètes ne sont pas intégrées au code source.
 - Environnement de pré-lancement ; migration versionnée dans `supabase/migrations/`.
+- Le Worker `optimus` et le projet Supabase `optimus` sont hors périmètre et ne doivent pas être modifiés.
