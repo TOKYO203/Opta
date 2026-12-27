@@ -54,3 +54,58 @@ h3 { margin: 0 0 7px; font-size: 18px; }
   .site-footer { display: block; }
   .site-footer span { display: block; margin-top: 8px; }
 }
+
+/* OPTA storefront refinement */
+.main-nav { display: flex; align-items: center; gap: 30px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.main-nav a:hover, .text-link:hover, .card-link:hover { color: var(--green); }
+.main-nav .nav-cta { color: white; background: var(--green); border-radius: 999px; padding: 11px 16px; }
+.hero { min-height: 520px; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 28px; }
+.hero-actions .button { gap: 12px; }
+.text-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; color: var(--green); }
+.hero-footnote { margin-top: 30px; color: #87938b; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.panel-topline { display: flex; align-items: center; justify-content: space-between; }
+.panel-mark { font-size: 24px; font-weight: 900; color: #d9f36a; }
+.panel-caption { margin-top: 18px; color: #c4d8ce; font-size: 11px; letter-spacing: .04em; }
+.section-kicker { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 10px; }
+.section-heading { align-items: end; }
+.section-heading p { margin: 0; }
+.collection-card { display: flex; flex-direction: column; }
+.card-topline { display: flex; align-items: start; justify-content: space-between; margin-bottom: 22px; }
+.card-topline .collection-icon { margin: 0; }
+.card-topline > span { color: #a1aca3; font-size: 12px; font-weight: 800; }
+.collection-card h3 { font-size: 19px; }
+.collection-card p { line-height: 1.65; margin-bottom: 20px; }
+.card-link { margin-top: auto; color: var(--green); font-size: 12px; font-weight: 750; }
+.approach-section { margin: 24px 0 54px; padding: 48px; border-radius: 26px; background: #173b34; color: white; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+.approach-section .section-kicker { color: #d9f36a; }
+.approach-section h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.13; }
+.approach-section h2 em { color: #d9f36a; font-style: normal; }
+.approach-copy > p { color: #d0ded6; line-height: 1.75; margin-top: 0; }
+.promise-list { list-style: none; padding: 0; margin: 25px 0 30px; display: grid; gap: 14px; }
+.promise-list li { display: flex; align-items: center; gap: 13px; color: #f4f7f2; font-size: 13px; }
+.promise-list span { color: #d9f36a; font-size: 11px; font-weight: 850; }
+.button-light { background: #d9f36a; color: #173b34; }
+.catalogue-page { padding-top: 76px; padding-bottom: 74px; }
+.catalogue-page > h1 { margin-bottom: 18px; }
+.catalogue-page > .lead { max-width: 720px; }
+.catalogue-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 52px 0; }
+.catalogue-card { min-height: 230px; padding: 24px; background: white; border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.catalogue-number { font-size: 13px; font-weight: 850; color: var(--green); }
+.catalogue-status { color: #7c8d80; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.catalogue-card h2 { font-size: 21px; margin: 8px 0; }
+.catalogue-card p:last-child { color: var(--muted); line-height: 1.6; font-size: 13px; }
+.catalogue-promise { background: #e9efdf; border-radius: 20px; padding: 28px 32px; margin-bottom: 30px; color: #31574b; }
+.catalogue-promise h2 { font-size: 20px; }
+.catalogue-promise ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 30px; padding-left: 18px; line-height: 1.6; font-size: 13px; }
+@media (max-width: 760px) {
+  .main-nav { gap: 13px; font-size: 11px; }
+  .main-nav a:nth-child(2) { display: none; }
+  .main-nav .nav-cta { padding: 9px 11px; }
+  .hero { min-height: 0; }
+  .approach-section { grid-template-columns: 1fr; gap: 25px; padding: 30px 24px; }
+  .catalogue-grid { grid-template-columns: 1fr; margin: 34px 0; }
+  .catalogue-card { min-height: 190px; }
+  .catalogue-promise { padding: 24px; }
+  .catalogue-promise ul { grid-template-columns: 1fr; }
+}
