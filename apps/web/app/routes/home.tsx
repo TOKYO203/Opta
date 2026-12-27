@@ -8,6 +8,14 @@ export function meta({}: Route.MetaArgs) {
       content:
         "OPTA sélectionne des essentiels utiles et compose des kits pratiques pour Madagascar.",
     },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "OPTA Madagascar" },
+    { property: "og:title", content: "OPTA — Le quotidien, mieux préparé." },
+    {
+      property: "og:description",
+      content: "Des essentiels utiles et des kits pratiques, sélectionnés pour Madagascar.",
+    },
+    { name: "twitter:card", content: "summary" },
   ];
 }
 
