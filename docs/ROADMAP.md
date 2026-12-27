@@ -10,6 +10,7 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 - [x] Définir la transparence sur l'origine des articles.
 - [x] Identifier la France et La Réunion comme destinations internationales prioritaires à préparer, sans activation au lancement.
 - [x] Retenir Cloudflare pour le déploiement applicatif et Supabase pour la base de données.
+- [x] Fixer la contrainte de gratuité au stade actuel et conserver l'adresse publique `https://opta.carabin.workers.dev` sans modifier le sous-domaine global Cloudflare.
 - [ ] Définir précisément le premier assortiment et les exclusions.
 - [ ] Valider budget, fournisseurs, stockage, prix et responsabilités.
 
@@ -30,16 +31,13 @@ La progression est organisée par jalons vérifiables. Le lancement doit pouvoir
 - [ ] Produire un prototype validable avant implémentation.
 
 ## Phase 1A — Conception des environnements et workflows
-
 Cette phase est obligatoire avant le développement des interfaces opérationnelles. Elle peut avancer en parallèle de la définition de l'assortiment, mais ses livrables doivent être validés avant implémentation.
 
 - [x] Produire une première architecture fonctionnelle des espaces, une matrice initiale des permissions, un inventaire des écrans et des workflows : `docs/INTERFACES_AND_WORKFLOWS.md` (version de travail à valider).
 - [ ] Cartographier et valider les acteurs et les environnements : client, administration, publication, qualité, modération, stock, commandes et livraison.
 - [ ] Définir les rôles définitifs, responsabilités et cumuls possibles au lancement.
 - [ ] Produire une matrice de permissions par rôle, ressource et action.
-- [ ] Décrire le workflow de création, contrôle, correction, validation, publication et suspension d'une fiche.
-- [ ] Décrire les contrôles qualité et les checklists selon les catégories de produits/kits.
-- [ ] Décrire le cycle de vie des avis, signalements, réclamations et incidents, avec priorité, responsable et historique.
+- [ ] Décrire et valider les workflows de publication, contrôle qualité, correction, avis, signalements, commandes, stock et livraison.
 - [ ] Concevoir la page publique de candidature livreur, son traitement et les conditions d'activation d'un compte.
 - [ ] Trancher le modèle de collaboration des livreurs avant de définir contrats, justificatifs, rémunération et règles d'affectation.
 - [ ] Définir le tableau de bord d'administration et les alertes opérationnelles.
