@@ -11,6 +11,8 @@ export default [
   route("connexion", "routes/login.tsx"),
   route("inscription", "routes/register.tsx"),
   route("compte", "routes/account.tsx"),
+  route("vendeur/tableau-de-bord", "routes/seller-dashboard.tsx"),
+  route("admin/tableau-de-bord", "routes/admin-dashboard.tsx"),
   route("vendeurs", "routes/sellers.tsx"),
   route("vendeurs/candidature", "routes/seller-application.tsx"),
   route("livreurs/candidature", "routes/courier-application.tsx"),
