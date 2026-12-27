@@ -63,5 +63,7 @@ jobs:
           check_route "/catalogue" "Aucun produit publié"
           check_route "/vendeurs" "Pré-candidatures"
           check_route "/vendeurs/candidature" "Candidature vendeur"
+          check_route "/vendeurs/candidature" "Aucune donnée ne sera transmise"
           check_route "/livreurs/candidature" "Candidature livreur"
+          check_route "/livreurs/candidature" "Aucune donnée ne sera transmise"
           check_route "/confidentialite" "Confidentialité"
