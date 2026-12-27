@@ -277,3 +277,49 @@ Les formulaires longs seront découpés en étapes cohérentes, avec sauvegarde 
 7. Quels délais de traitement et niveaux de priorité OPTA peut-il tenir ?
 
 Aucune de ces décisions ne doit être supposée dans le code. Les maquettes peuvent avancer avec des hypothèses explicitement étiquetées, mais les règles de sécurité et les responsabilités doivent être validées avant implémentation.
+
+## 9. Exigences d'ergonomie — simplicité d'utilisation obligatoire
+
+L'objectif UX est qu'un nouvel utilisateur comprenne quoi faire sans formation. La simplicité prime sur la densité fonctionnelle.
+
+### 9.1 Règles communes
+- Une action principale clairement identifiable par écran ; les actions secondaires restent discrètes.
+- Navigation courte et prévisible : accueil, catalogue, panier (lorsqu'il sera activé), compte. Ne pas multiplier les menus.
+- Libellés concrets en français courant ; éviter les termes techniques, acronymes non expliqués et boutons ambigus (« Valider » doit préciser ce qui est validé).
+- Afficher le prix total, les frais éventuels, la disponibilité, le délai et les conditions avant toute confirmation de commande.
+- Ne jamais faire dépendre une action essentielle d'un survol ; les commandes tactiles doivent être confortables sur mobile.
+- Limiter les formulaires au strict nécessaire, indiquer les champs obligatoires, conserver les saisies en cas d'erreur et expliquer comment corriger.
+- Prévoir systématiquement les états de chargement, vide, succès, erreur et hors connexion, avec une prochaine action compréhensible.
+- Confirmer les actions destructrices ou engageantes ; proposer Annuler lorsque c'est techniquement possible.
+- Utiliser une typographie lisible, un contraste suffisant, des cibles tactiles suffisamment grandes et une mise en page sans défilement horizontal à 360 px.
+- Ne pas afficher de tableaux denses sur mobile : transformer les données en cartes ou lignes synthétiques.
+- Éviter les fenêtres modales pour les tâches longues ; préférer une page ou un panneau avec contexte.
+- Ne pas demander deux fois une information déjà fournie ; préremplir les données sûres et permettre leur correction.
+
+### 9.2 Parcours client prioritaire
+1. Comprendre immédiatement ce que vend OPTA et dans quelle zone le service est disponible.
+2. Trouver un article par catégorie ou recherche, sans devoir connaître le nom exact.
+3. Comprendre une fiche en un coup d'œil : photos, nom, prix, variantes, contenu exact du kit, origine, disponibilité et conditions de livraison.
+4. Ajouter au panier et modifier facilement les quantités.
+5. Voir un récapitulatif complet avant de confirmer : articles, quantités, sous-total, frais, total et mode de paiement.
+6. Recevoir une confirmation claire et pouvoir retrouver sa commande.
+
+Aucun parcours de commande ne sera activé tant que prix, stock, paiement, livraison, retours et contact ne sont pas définis et testés de bout en bout.
+
+### 9.3 Parcours administration prioritaire
+- Tableau de bord centré sur les tâches à traiter, pas sur des graphiques décoratifs.
+- Recherche, filtres simples et statuts compréhensibles.
+- Formulaire produit organisé en étapes courtes : informations, prix/stock, origine, photos, vérification.
+- Brouillon sauvegardé automatiquement ou explicitement ; avertir avant de quitter avec des modifications non enregistrées.
+- Les erreurs sont affichées à côté du champ concerné et résumées en haut du formulaire.
+- Toute publication, suspension ou correction indique clairement son effet et demande confirmation si elle est sensible.
+- Chaque tâche indique qui doit agir, ce qui manque et comment la terminer.
+
+### 9.4 Critères d'acceptation UX avant lancement
+- Un testeur qui découvre le site peut trouver une catégorie et comprendre une fiche produit sans aide.
+- Sur un smartphone de 360 px de large, les parcours prioritaires ne présentent ni débordement horizontal ni commande difficile à toucher.
+- Les informations de prix, disponibilité et livraison sont visibles avant la décision d'achat.
+- Une erreur de formulaire ne fait pas perdre les données déjà saisies.
+- Les états vides et erreurs proposent une action utile ou expliquent pourquoi aucune action n'est possible.
+- Les tests utilisateurs couvrent au minimum un nouvel utilisateur, un client récurrent et une personne chargée de l'administration.
+- Aucun bouton ou lien visible ne mène à une fonction inactive ; si une fonction est en préparation, son statut est explicite et elle ne ressemble pas à une action disponible.
