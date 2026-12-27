@@ -6,4 +6,5 @@ export default [
   route("vendeurs", "routes/sellers.tsx"),
   route("vendeurs/candidature", "routes/seller-application.tsx"),
   route("livreurs/candidature", "routes/courier-application.tsx"),
+  route("confidentialite", "routes/privacy.tsx"),
 ] satisfies RouteConfig;

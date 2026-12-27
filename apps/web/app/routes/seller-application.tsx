@@ -1,4 +1,4 @@
-import { useActionData } from "react-router";
+import { useActionData, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import type { Route } from "./+types/seller-application";
 
@@ -11,6 +11,25 @@ export function meta({}: Route.MetaArgs) {
         "Soumettre une candidature vendeuse ou vendeur pour le pilote OPTA à Antananarivo.",
     },
   ];
+}
+
+type ApplicationEnv = Env & {
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  OPTA_PRIVACY_CONTACT?: string;
+};
+
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const runtimeEnv = env as ApplicationEnv;
+  return {
+    privacyContact: runtimeEnv.OPTA_PRIVACY_CONTACT ?? "",
+    intakeConfigured: Boolean(
+      runtimeEnv.SUPABASE_URL &&
+        runtimeEnv.SUPABASE_ANON_KEY &&
+        runtimeEnv.OPTA_PRIVACY_CONTACT,
+    ),
+  };
 }
 
 type SubmissionResult =
@@ -32,18 +51,30 @@ export async function action({ request, context }: Route.ActionArgs) {
   const consent = form.get("consent") === "on";
 
   if (website) {
-    return { ok: true, reference: "OPTA-ENREGISTREE" } satisfies SubmissionResult;
+    return {
+      ok: false,
+      error: "Le formulaire n'a pas pu être traité.",
+    } satisfies SubmissionResult;
   }
 
   if (
     !consent ||
     businessName.length < 2 ||
+    businessName.length > 120 ||
     contactName.length < 2 ||
+    contactName.length > 120 ||
     phone.length < 8 ||
+    phone.length > 40 ||
+    email.length > 160 ||
     activity.length < 2 ||
+    activity.length > 40 ||
     productTypes.length < 3 ||
+    productTypes.length > 240 ||
     originDescription.length < 3 ||
-    stockCapacity.length < 2
+    originDescription.length > 1000 ||
+    stockCapacity.length < 2 ||
+    stockCapacity.length > 500 ||
+    notes.length > 1500
   ) {
     return {
       ok: false,
@@ -52,11 +83,12 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   const { env } = context.get(cloudflareContext);
-  const runtimeEnv = env as Env & {
-    SUPABASE_URL?: string;
-    SUPABASE_ANON_KEY?: string;
-  };
-  if (!runtimeEnv.SUPABASE_URL || !runtimeEnv.SUPABASE_ANON_KEY) {
+  const runtimeEnv = env as ApplicationEnv;
+  if (
+    !runtimeEnv.SUPABASE_URL ||
+    !runtimeEnv.SUPABASE_ANON_KEY ||
+    !runtimeEnv.OPTA_PRIVACY_CONTACT
+  ) {
     return {
       ok: false,
       error:
@@ -119,6 +151,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export default function SellerApplication() {
   const result = useActionData<SubmissionResult>();
+  const { intakeConfigured, privacyContact } = useLoaderData<typeof loader>();
 
   return (
     <>
@@ -137,19 +170,26 @@ export default function SellerApplication() {
         <p className="eyebrow"><span className="status-dot" /> Pilote Antananarivo</p>
         <h1>Candidature vendeur.</h1>
         <p className="lead">
-          Présentez votre activité et vos produits. Chaque fiche devra ensuite
-          être vérifiée et approuvée par OPTA avant publication.
+          Manifestez votre intérêt pour le pilote. Ce formulaire n'est pas un
+          contrat et ne garantit ni acceptation ni publication.
         </p>
 
         {result?.ok ? (
           <section className="application-success" role="status" aria-live="polite">
-            <p className="section-kicker">Dossier enregistré</p>
+            <p className="section-kicker">Pré-candidature enregistrée</p>
             <h2>Votre référence : {result.reference}</h2>
             <p>
               Cette référence permet de retrouver votre candidature.
-              OPTA examinera les informations avant tout accord de publication.
+              OPTA examinera les informations et vous contactera avant toute
+              proposition de partenariat.
             </p>
             <a className="button button-primary" href="/vendeurs">Retour à l'espace vendeurs</a>
+          </section>
+        ) : !intakeConfigured ? (
+          <section className="application-error" role="status">
+            Le recueil de pré-candidatures n'est pas encore activé : la base
+            sécurisée et le contact confidentialité doivent être configurés.
+            Aucune donnée ne sera transmise depuis cette page.
           </section>
         ) : (
           <form className="application-form" method="post">
@@ -218,13 +258,15 @@ export default function SellerApplication() {
             <div className="application-consent">
               <label>
                 <input type="checkbox" name="consent" required />
-                J'autorise OPTA à utiliser ces informations pour examiner ma candidature.
+                J'accepte que mes informations soient utilisées pour examiner
+                cette pré-candidature. <a href="/confidentialite">Lire la notice de confidentialité</a>.
               </label>
             </div>
             <button className="button button-primary" type="submit">Envoyer ma candidature</button>
             <p className="application-note">
-              La candidature ne garantit ni l'acceptation, ni la publication,
-              ni une commande. OPTA pourra demander des justificatifs avant validation.
+              Conservation prévue : 12 mois maximum après la clôture du dossier
+              si aucun partenariat n'est conclu.
+              Contact : <a href={`mailto:${privacyContact}`}>{privacyContact}</a>.
             </p>
           </form>
         )}

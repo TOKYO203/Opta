@@ -80,10 +80,10 @@ export default function Sellers() {
           </div>
           <aside className="seller-status-card" aria-label="État du programme vendeur">
             <span className="seller-status-label">État du programme</span>
-            <strong>Candidatures ouvertes</strong>
+            <strong>Pré-candidatures</strong>
             <p>
-              OPTA prépare les premiers partenaires du pilote à Antananarivo.
-              Chaque dossier est examiné avant toute publication.
+              Le pilote recueille des expressions d'intérêt à Antananarivo.
+              Chaque dossier est examiné avant une éventuelle proposition de partenariat.
             </p>
             <span className="seller-status-rule" />
             <span className="seller-status-foot">Aucun accord ou calendrier de vente n'est garanti.</span>
@@ -113,13 +113,14 @@ export default function Sellers() {
         <section className="seller-terms" aria-labelledby="seller-terms-title">
           <div>
             <p className="section-kicker">Pas de petites lignes</p>
-            <h2 id="seller-terms-title">Les conditions seront connues avant de s'engager.</h2>
+            <h2 id="seller-terms-title">Les conditions seront connues avant tout partenariat.</h2>
           </div>
           <p>
             Les commissions, moyens et délais de paiement, responsabilités,
             modalités de livraison, retours et remboursements restent à définir.
             OPTA les publiera et les expliquera avant d'accepter des candidatures
-            ou d'ouvrir les ventes partenaires.
+            ou d'accepter un partenaire. Vous pouvez déposer une pré-candidature,
+            sans engagement commercial pour vous ni pour OPTA.
           </p>
         </section>
 
@@ -160,10 +161,11 @@ export default function Sellers() {
           <p className="section-kicker">Questions fréquentes</p>
           <h2 id="seller-faq-title">Avant de rejoindre OPTA</h2>
           <details>
-            <summary>Les candidatures vendeurs sont-elles ouvertes ?</summary>
+            <summary>Puis-je manifester mon intérêt maintenant ?</summary>
             <p>
-              Le formulaire est ouvert pour recueillir les premiers dossiers du
-              pilote. Une candidature ne vaut ni acceptation ni publication.
+              Oui, vous pouvez envoyer une pré-candidature pour le pilote.
+              L'ouverture des ventes et l'acceptation d'un vendeur interviendront
+              seulement après validation des conditions de partenariat.
             </p>
           </details>
           <details>

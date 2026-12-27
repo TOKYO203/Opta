@@ -71,5 +71,11 @@ jobs:
           curl -fsS "$BASE_URL/catalogue" -o /tmp/opta-catalogue.html
           grep -q "Aucun produit publié" /tmp/opta-catalogue.html
           curl -fsS "$BASE_URL/vendeurs" -o /tmp/opta-sellers.html
-          grep -q "Cette page ne collecte pas de demandes" /tmp/opta-sellers.html
-          echo "Production routes verified: /, /catalogue, /vendeurs, /healthz"
+          grep -q "Pré-candidatures" /tmp/opta-sellers.html
+          curl -fsS "$BASE_URL/vendeurs/candidature" -o /tmp/opta-seller-application.html
+          grep -q "Candidature vendeur" /tmp/opta-seller-application.html
+          curl -fsS "$BASE_URL/livreurs/candidature" -o /tmp/opta-courier-application.html
+          grep -q "Candidature livreur" /tmp/opta-courier-application.html
+          curl -fsS "$BASE_URL/confidentialite" -o /tmp/opta-privacy.html
+          grep -q "Confidentialité" /tmp/opta-privacy.html
+          echo "Production routes verified: /, /catalogue, /vendeurs, application forms, /confidentialite, /healthz"

@@ -85,7 +85,15 @@ jobs:
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
           grep -q "Aucun produit publié" /tmp/opta-catalogue.html
           curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html
-          grep -q "Cette page ne collecte pas de demandes" /tmp/opta-sellers.html
+          grep -q "Pré-candidatures" /tmp/opta-sellers.html
+          curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html
+          grep -q "Candidature vendeur" /tmp/opta-seller-application.html
+          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-seller-application.html
+          curl -fsS http://127.0.0.1:4173/livreurs/candidature -o /tmp/opta-courier-application.html
+          grep -q "Candidature livreur" /tmp/opta-courier-application.html
+          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
+          curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
+          grep -q "Confidentialité" /tmp/opta-privacy.html
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
           curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt

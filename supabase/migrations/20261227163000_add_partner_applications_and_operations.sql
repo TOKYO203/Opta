@@ -5,7 +5,8 @@ create table if not exists public.seller_applications (
   contact_name text not null,
   phone text not null,
   email text,
-  activity text not null,
+  activity text not null
+    check (activity in ('commerce','artisan','grossiste','producteur')),
   product_types text not null,
   origin_description text not null,
   stock_capacity text not null,
@@ -243,7 +244,8 @@ security invoker
 set search_path = public
 as $$
 begin
-  if new.status <> 'unassigned' and new.courier_application_id is null then
+  if new.status in ('assigned','accepted','picked_up','in_transit','delivered','failed')
+    and new.courier_application_id is null then
     raise exception 'A courier application is required after mission assignment';
   end if;
 
@@ -300,7 +302,8 @@ declare
 begin
   select total_mga into order_total
   from public.orders
-  where id = new.order_id;
+  where id = new.order_id
+  for update;
 
   if order_total is null then
     raise exception 'Refund must reference an existing order';
