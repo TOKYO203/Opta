@@ -42,7 +42,11 @@ export default function Home() {
         <a className="brand" href="/" aria-label="OPTA, accueil">
           OPT<span>A</span>
         </a>
-        <span className="header-label">Bientôt à Madagascar</span>
+        <nav className="main-nav" aria-label="Navigation principale">
+          <a href="#collections">Collections</a>
+          <a href="#demarche">Notre démarche</a>
+          <a className="nav-cta" href="/catalogue">Voir le catalogue <span aria-hidden="true">↗</span></a>
+        </nav>
       </header>
 
       <main className="container">
@@ -55,10 +59,18 @@ export default function Home() {
               pour simplifier les achats du quotidien, des fournitures scolaires
               aux équipements pour étudiants.
             </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="/catalogue">Découvrir les collections <span aria-hidden="true">↗</span></a>
+              <a className="text-link" href="#demarche">Comprendre notre démarche</a>
+            </div>
+            <p className="hero-footnote">Une boutique indépendante · Madagascar</p>
           </div>
 
           <aside className="hero-panel" aria-label="Premières collections">
-            <p className="panel-label">Les premières collections</p>
+            <div className="panel-topline">
+              <p className="panel-label">Les premières collections</p>
+              <span className="panel-mark">O.</span>
+            </div>
             <div className="collection-stack">
               <div className="collection-row">
                 <span><strong>Rentrée scolaire</strong><small>Des essentiels réunis</small></span>
@@ -73,30 +85,57 @@ export default function Home() {
                 <b>03</b>
               </div>
             </div>
+            <span className="panel-caption">Sélection en cours · Pas encore de vente ouverte</span>
           </aside>
         </section>
 
-        <section className="collections-section">
+        <section className="collections-section" id="collections">
           <div className="section-heading">
-            <h2>Une offre pensée pour être utile.</h2>
-            <p>Les premières gammes en préparation</p>
+            <div>
+              <p className="section-kicker">Nos univers</p>
+              <h2>Une offre pensée pour être utile.</h2>
+            </div>
+            <a className="text-link" href="/catalogue">Voir les collections <span aria-hidden="true">→</span></a>
           </div>
           <div className="collection-grid">
             {collections.map((item) => (
               <article className="collection-card" key={item.number}>
-                <div className="collection-icon" aria-hidden="true">{item.icon}</div>
+                <div className="card-topline">
+                  <div className="collection-icon" aria-hidden="true">{item.icon}</div>
+                  <span>{item.number}</span>
+                </div>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
+                <a href="/catalogue" className="card-link">Explorer bientôt <span aria-hidden="true">↗</span></a>
               </article>
             ))}
           </div>
         </section>
 
+        <section className="approach-section" id="demarche">
+          <div>
+            <p className="section-kicker">Notre engagement</p>
+            <h2>Clair sur les produits.<br /><em>Clair sur les conditions.</em></h2>
+          </div>
+          <div className="approach-copy">
+            <p>
+              OPTA démarre avec ses propres produits, sélectionnés auprès de
+              fournisseurs puis revendus à l'unité ou en kits. Chaque fiche devra
+              présenter des informations vérifiées avant sa mise en vente.
+            </p>
+            <ul className="promise-list">
+              <li><span>01</span> Origine du produit clairement indiquée</li>
+              <li><span>02</span> Prix en ariary et disponibilité réelle</li>
+              <li><span>03</span> Composition exacte des kits</li>
+            </ul>
+            <a className="button button-light" href="/catalogue">Voir les collections en préparation</a>
+          </div>
+        </section>
+
         <p className="transparency-note">
-          <strong>Transparence :</strong> OPTA démarre avec ses propres produits,
-          sélectionnés auprès de fournisseurs et revendus individuellement ou en
-          kits. Le catalogue, les prix, les stocks, les paiements et les livraisons
-          seront annoncés lorsqu'ils seront effectivement disponibles.
+          <strong>Transparence :</strong> le catalogue, les prix, les stocks, les
+          paiements et les modalités de livraison seront annoncés lorsqu'ils
+          seront effectivement disponibles. Aucune commande n'est ouverte à ce stade.
         </p>
       </main>
 
