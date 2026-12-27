@@ -1,0 +1,102 @@
+name: OPTA web validation
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/opta-web-validation.yml"
+      - ".github/workflows/opta-production-deploy.yml"
+  push:
+    branches:
+      - feat/opta-mvp-launch
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/opta-web-validation.yml"
+      - ".github/workflows/opta-production-deploy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate lockfile
+        run: npm install --package-lock-only
+
+      - name: Report dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("/tmp/npm-audit.json", "utf8"));
+          const advisories = report.vulnerabilities ?? {};
+          for (const [name, item] of Object.entries(advisories)) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              fixAvailable: item.fixAvailable
+            }));
+          }
+          console.log(`Total vulnerabilities: ${report.metadata?.vulnerabilities?.total ?? 0}`);
+          NODE
+          npm audit --audit-level=high
+
+      - name: Typecheck, build and dry-run
+        run: npm run check
+
+      - name: Smoke test SSR preview
+        shell: bash
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/opta-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill $PREVIEW_PID 2>/dev/null || true' EXIT
+          READY=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ -o /tmp/opta-home.html; then
+              READY=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" != "true" ]; then
+            echo "Preview server did not become ready. Server log:"
+            cat /tmp/opta-preview.log
+            exit 1
+          fi
+          grep -q "Le quotidien" /tmp/opta-home.html
+          curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
+          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
+          curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
+          grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt
+          grep -qi "^x-frame-options: DENY" /tmp/opta-health-headers.txt
+          grep -qi "^cache-control: no-store" /tmp/opta-health-headers.txt
+
+      - name: Preserve lockfile and audit report for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opta-web-audit
+          path: |
+            apps/web/package-lock.json
+            /tmp/npm-audit.json
+          if-no-files-found: error
+          retention-days: 7

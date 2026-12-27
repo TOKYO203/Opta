@@ -1,0 +1,54 @@
+# OPTA Web
+
+Application web OPTA en cours de construction.
+
+## Stack
+- React Router v8 en mode framework avec SSR.
+- TypeScript et Vite.
+- Cloudflare Workers via `@cloudflare/vite-plugin`.
+- Supabase sera connecté après validation du prototype SSR et des règles d'accès.
+
+## Commandes
+
+Depuis ce dossier :
+
+- `npm install` : installer les dépendances.
+- `npm run dev` : démarrer le développement local.
+- `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
+- `npm run build` : compiler l'application.
+- `npm run preview` : compiler puis lancer l'aperçu local.
+- `npm run check` : typecheck, build et dry-run Wrangler.
+- `npm run deploy` : construire puis déployer le Worker configuré dans `wrangler.toml`.
+
+## Déploiement de production
+
+Le workflow `.github/workflows/opta-production-deploy.yml` est déclenché **uniquement par workflow_dispatch**. Aucun push ou pull request ne déploie automatiquement en production.
+
+Règle opérationnelle : obtenir une approbation explicite dans la conversation avant de lancer manuellement le workflow. L'environnement GitHub `production` peut également être configuré avec des approbateurs requis dans Settings → Environments.
+
+Configuration requise dans le dépôt GitHub :
+
+1. Créer un API Token Cloudflare dédié, limité au compte OPTA avec la permission **Workers Scripts: Edit** (et les permissions de lecture de compte demandées par Cloudflare si nécessaire). Ne pas utiliser un token global.
+2. Dans GitHub : **Settings → Secrets and variables → Actions → New repository secret**.
+3. Nom du secret : `CLOUDFLARE_API_TOKEN`. Coller la valeur du token dans GitHub, jamais dans le dépôt ni dans une conversation.
+4. Lancer le workflow depuis **Actions → OPTA production deploy → Run workflow**, uniquement après approbation explicite et validation réussie.
+
+L'identifiant du compte est défini dans le workflow. Aucun domaine payant ni service payant n'est nécessaire.
+
+Garde-fous :
+- Déployer uniquement le Worker `opta` via `apps/web/wrangler.toml`.
+- Conserver strictement `https://opta.carabin.workers.dev`.
+- Ne pas modifier le sous-domaine global Cloudflare, le Worker `optimus` ni son projet Supabase.
+- Ne jamais committer `.dev.vars`, `.env` ou une clé Supabase secrète.
+- Ne pas ouvrir les commandes, paiements ou stocks avant validation des données et opérations correspondantes.
+- Le déploiement ne fusionne pas la PR.
+
+## État de validation
+
+Au 27 décembre 2026, le commit `9ea903042440ccb6f76597fba82f30fc2da1e214` a passé le workflow OPTA web validation : typecheck, build, dry-run Wrangler et smoke tests SSR sur la page d'accueil et `/healthz`.
+
+Le déploiement du Worker `opta` a également réussi sur ce commit. Les routes publiques `/`, `/catalogue` et `/healthz` ont été vérifiées en production. Cela valide la vitrine de pré-lancement, pas une boutique transactionnelle.
+
+Les dépendances signalent encore quatre vulnérabilités de sévérité élevée lors de l'installation. Leur origine doit être identifiée avec `npm audit` avant toute mise à jour ciblée ; ne pas utiliser `npm audit fix --force` sans analyse de compatibilité.
+
+Le lockfile n'est pas encore versionné : le workflow de validation en produit un artefact temporaire pour examen. Sa stabilisation et son commit font partie de l'audit technique.
