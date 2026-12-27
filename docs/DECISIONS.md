@@ -2,11 +2,11 @@
 
 Ce document conserve les décisions structurantes et leur justification. Toute évolution doit être ajoutée avec sa date, son contexte et ses conséquences.
 
-## D-001 — Modèle marketplace
-- **Statut :** validé.
-- **Décision :** les vendeurs gèrent leurs offres et commercialisent directement via la plateforme.
-- **Conséquence :** prévoir des comptes vendeurs, boutiques, catalogue multi-vendeurs, modération, gestion des commandes et règles de commission.
-- **À préciser :** rôle exact d'OPTA dans l'encaissement, la livraison et le service après-vente.
+## D-001 — Ambition marketplace
+- **Statut :** validé comme vision d'évolution, pas comme prérequis au lancement.
+- **Décision initiale :** OPTA vise à terme un modèle marketplace multi-vendeurs.
+- **Conséquence :** prévoir une architecture qui pourra accueillir des vendeurs tiers, sans imposer leur recrutement pour le premier lancement.
+- **Précision apportée par D-007 :** le démarrage se fait avec les propres produits et le stock contrôlé par OPTA.
 
 ## D-002 — Marché cible
 - **Statut :** validé.
@@ -15,8 +15,8 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 
 ## D-003 — Politique d'origine des produits
 - **Statut :** validé.
-- **Décision :** tout produit vendu par un commerçant malgache peut être référencé, qu'il soit local ou importé.
-- **Conséquence :** l'origine est un attribut obligatoire, distinct de la localisation ou de la nationalité du vendeur.
+- **Décision :** l'origine réelle de chaque article doit être affichée, qu'il soit fabriqué à Madagascar ou importé.
+- **Conséquence :** l'origine est un attribut produit, distinct de l'identité ou de la localisation du vendeur.
 - **Valeurs initiales :** fabriqué à Madagascar ; transformé à Madagascar ; importé ; origine à confirmer.
 - **Règle :** ne jamais présenter un produit importé comme produit local.
 
@@ -28,18 +28,25 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 
 ## D-005 — Livraison pour les acheteurs de la diaspora
 - **Statut :** validé le 27 décembre 2026.
-- **Décision :** OPTA doit prendre en charge deux scénarios d'achat :
+- **Décision :** OPTA vise deux scénarios d'achat diaspora :
   1. Un acheteur situé à l'étranger commande un produit pour une livraison à un destinataire situé à Madagascar.
-  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son propre pays de résidence ou un autre pays desservi.
-- **Conséquence produit :** le parcours de commande doit distinguer le pays de résidence de l'acheteur, le pays de destination, le destinataire et l'adresse de livraison.
-- **Conséquence opérationnelle :** l'expédition internationale ne sera proposée que pour les vendeurs, produits, destinations et transporteurs effectivement compatibles.
-- **Garde-fou :** ne jamais afficher une destination comme disponible sans validation des coûts, délais, formalités douanières, restrictions produit et responsabilités de livraison.
-- **À préciser :** devises et moyens de paiement, qui encaisse, frais de transport et taxes, gestion des retours et litiges transfrontaliers.
+  2. Un acheteur situé à l'étranger commande un produit pour une expédition vers son pays de résidence ou un autre pays desservi.
+- **Conséquence produit :** distinguer le pays de résidence de l'acheteur, le pays de destination, le destinataire et l'adresse de livraison.
+- **Garde-fou :** ne jamais promettre une livraison sans validation des coûts, délais, formalités, restrictions et responsabilités.
 
 ## D-006 — Priorités géographiques de l'expédition internationale
 - **Statut :** validé le 27 décembre 2026 ; activation opérationnelle différée.
-- **Décision :** la France et La Réunion sont les deux premières destinations internationales à étudier et à préparer pour une future ouverture.
-- **Limite de lancement :** aucune des deux destinations n'est considérée comme fonctionnelle ou disponible au lancement.
-- **Condition d'activation :** chaque destination ne pourra être activée qu'après validation documentée des transporteurs, tarifs, délais, formalités douanières, restrictions produits, modalités de suivi, retours et responsabilités.
-- **Conséquence produit :** prévoir une architecture permettant de configurer les destinations et leur statut (non disponible, en préparation, active) sans afficher une destination inactive comme commandable.
-- **Priorité initiale :** maintenir le scénario diaspora avec livraison à Madagascar dans le périmètre initial, sous réserve de définir les moyens de livraison et de paiement réellement disponibles.
+- **Décision :** la France et La Réunion sont les deux premières destinations internationales à étudier et préparer.
+- **Limite de lancement :** aucune des deux destinations n'est fonctionnelle ou disponible à la commande au lancement.
+- **Condition d'activation :** validation documentée des transporteurs, tarifs, délais, formalités douanières, restrictions produits, suivi, retours et responsabilités.
+- **Conséquence produit :** prévoir des statuts de destination (non disponible, en préparation, active) sans rendre une destination inactive commandable.
+- **Priorité initiale :** le scénario diaspora avec livraison à Madagascar reste prioritaire, sous réserve de définir les moyens de paiement et de livraison.
+
+## D-007 — Modèle commercial du lancement
+- **Statut :** validé le 27 décembre 2026.
+- **Décision :** OPTA commence par vendre ses propres produits. OPTA sélectionne et achète des articles auprès de magasins ou fournisseurs, contrôle son stock et revend les articles, seuls ou regroupés en kits.
+- **Premières gammes envisagées :** kits scolaires et kits pour étudiants en médecine.
+- **Conséquence :** le MVP doit gérer le catalogue propre d'OPTA, les achats d'approvisionnement, les coûts, les stocks, les composants et la composition des kits.
+- **Pas de dépendance au recrutement :** l'ouverture à des vendeurs tiers est une évolution ultérieure ; elle ne conditionne ni le lancement ni la disponibilité du premier catalogue.
+- **Transparence :** OPTA ne doit pas prétendre fabriquer les produits qu'il achète et revend. L'origine de chaque article doit rester exacte ; pour un kit, la composition et l'origine des composants doivent être traçables.
+- **À préciser :** magasins/fournisseurs ciblés, conditions d'achat (détail ou gros), assortiment initial, quantités, budget, politique de prix, stockage, préparation des kits et gestion des invendus.
