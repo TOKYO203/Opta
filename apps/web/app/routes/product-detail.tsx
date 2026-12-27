@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useEffect } from "react";
 import { Link, useLoaderData, useParams } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { addToCart, cartCount, getCart } from "../lib/cart";
+import { type WishlistItem } from "../lib/wishlist";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/product-detail";
@@ -23,6 +25,51 @@ export async function loader({ context }: Route.LoaderArgs) {
   const catalogue = await loadCatalogue(env);
   return catalogue;
 }
+
+function getWishlist(): WishlistItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem("opta_wishlist");
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function saveWishlist(items: WishlistItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem("opta_wishlist", JSON.stringify(items));
+  } catch {
+    // ignore
+  }
+}
+
+function addToWishlist(item: WishlistItem): WishlistItem[] {
+  const list = getWishlist();
+  if (!list.find((w) => w.productId === item.productId)) {
+    list.push(item);
+    saveWishlist(list);
+  }
+  return list;
+}
+
+function removeFromWishlist(productId: string): WishlistItem[] {
+  const list = getWishlist().filter((w) => w.productId !== productId);
+  saveWishlist(list);
+  return list;
+}
+
+function isInWishlist(productId: string): boolean {
+  return getWishlist().some((w) => w.productId === productId);
+}
+
+function formatWishlistCount(): string {
+  const list = getWishlist();
+  return list.length > 0 ? `(${list.length})` : "";
+}
+
 
 const originLabels: Record<string, string> = {
   made_in_madagascar: "Fabriqué à Madagascar",
@@ -113,6 +160,25 @@ export default function ProductDetailPage() {
               disabled={adding}
             >
               {adding ? "Ajouté ✓" : "Ajouter au panier"}
+            </button>
+            <button
+              type="button"
+              className="button button-light"
+              onClick={() => {
+                const newWishlist = addToWishlist({
+                  productId: product.id,
+                  name: product.name,
+                  priceMga: product.price_mga,
+                  currency: product.currency,
+                  coverImageUrl: product.cover_image_url,
+                  origin: product.origin,
+                  productType: product.product_type,
+                });
+              }}
+            >
+              {isInWishlist(product.id)
+                ? "Retiré de la wishlist"
+                : "Ajouter à la wishlist"}
             </button>
             <Link className="button button-light" to="/panier">
               Voir le panier

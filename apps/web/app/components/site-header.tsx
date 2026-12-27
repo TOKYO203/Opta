@@ -15,12 +15,24 @@ export function SiteHeader({
   cta = { to: "/catalogue", label: "Voir le catalogue" },
 }: SiteHeaderProps) {
   const [count, setCount] = useState(0);
+  const [user, setUser] = useState<string | null>(null);
 
   useEffect(() => {
     const update = () => setCount(cartCount(getCart()));
     update();
     window.addEventListener("storage", update);
     return () => window.removeEventListener("storage", update);
+  }, []);
+
+  useEffect(() => {
+    // Check if user is logged in via cookie
+    const cookies = document.cookie.split(";").map((c) => c.trim());
+    const accessToken = cookies.find((c) => c.startsWith("opta_access_token="));
+    if (accessToken) {
+      setUser("connected");
+    } else {
+      setUser(null);
+    }
   }, []);
 
   return (
@@ -34,7 +46,14 @@ export function SiteHeader({
           <NavLink to="/catalogue">Collections</NavLink>
           <a href="/#demarche">Notre démarche</a>
           <NavLink className="nav-seller" to="/vendeurs">Vendeurs</NavLink>
-          <NavLink to="/connexion">Connexion</NavLink>
+          {user ? (
+            <>
+              <NavLink to="/compte">Mon compte</NavLink>
+              <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
+            </>
+          ) : (
+            <NavLink to="/connexion">Connexion</NavLink>
+          )}
           <Link className="nav-cta" to={cta.to}>
             {cta.label} <span aria-hidden="true">↗</span>
           </Link>
@@ -54,6 +73,14 @@ export function SiteHeader({
             <Link to="/catalogue" onClick={closeMobileMenu}>Collections</Link>
             <a href="/#demarche" onClick={closeMobileMenu}>Notre démarche</a>
             <Link to="/vendeurs" onClick={closeMobileMenu}>Vendeurs</Link>
+            {user ? (
+              <>
+                <Link to="/compte" onClick={closeMobileMenu}>Mon compte</Link>
+                <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
+              </>
+            ) : (
+              <Link to="/connexion" onClick={closeMobileMenu}>Connexion</Link>
+            )}
             <Link
               className="button button-primary"
               to={cta.to}
