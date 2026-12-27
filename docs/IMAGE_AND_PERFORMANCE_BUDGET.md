@@ -51,3 +51,30 @@ Les budgets sont des plafonds de travail, pas des garanties de performance. La q
 ## Coût
 
 Le pipeline doit rester compatible avec les offres gratuites existantes. Pas de service payant d'optimisation d'image, de CDN tiers payant ni d'abonnement requis. Les masters peuvent être conservés hors du site ; seules les variantes nécessaires sont publiées.
+
+## Composant d'affichage
+
+Le composant `apps/web/app/components/responsive-image.tsx` fournit une base commune :
+
+- source AVIF prioritaire, puis WebP, puis image de repli ;
+- `srcSet` et `sizes` pour les variantes adaptées à la largeur d'écran ;
+- dimensions intrinsèques obligatoires pour limiter le CLS ;
+- chargement eager et priorité haute uniquement pour l'image héroïque ;
+- chargement lazy pour les images sous la ligne de flottaison.
+
+Exemple d'utilisation après ajout des variantes réelles :
+
+```tsx
+<ResponsiveImage
+  src="/images/hero-study-960.jpg"
+  avifSrcSet="/images/hero-study-640.avif 640w, /images/hero-study-1440.avif 1440w"
+  webpSrcSet="/images/hero-study-640.webp 640w, /images/hero-study-1440.webp 1440w"
+  sizes="(max-width: 760px) 100vw, 50vw"
+  alt="Sélection d'essentiels pour les études"
+  width={1440}
+  height={960}
+  priority
+/>
+```
+
+Le composant ne crée ni ne compresse les fichiers : les variantes doivent être produites et contrôlées avant leur ajout au dépôt. Ne pas lui fournir de chemins fictifs.
