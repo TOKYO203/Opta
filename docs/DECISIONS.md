@@ -35,3 +35,11 @@ Ce document conserve les décisions structurantes et leur justification. Toute �
 - **Conséquence opérationnelle :** l'expédition internationale ne sera proposée que pour les vendeurs, produits, destinations et transporteurs effectivement compatibles.
 - **Garde-fou :** ne jamais afficher une destination comme disponible sans validation des coûts, délais, formalités douanières, restrictions produit et responsabilités de livraison.
 - **À préciser :** devises et moyens de paiement, qui encaisse, frais de transport et taxes, gestion des retours et litiges transfrontaliers.
+
+## D-006 — Priorités géographiques de l'expédition internationale
+- **Statut :** validé le 27 décembre 2026 ; activation opérationnelle différée.
+- **Décision :** la France et La Réunion sont les deux premières destinations internationales à étudier et à préparer pour une future ouverture.
+- **Limite de lancement :** aucune des deux destinations n'est considérée comme fonctionnelle ou disponible au lancement.
+- **Condition d'activation :** chaque destination ne pourra être activée qu'après validation documentée des transporteurs, tarifs, délais, formalités douanières, restrictions produits, modalités de suivi, retours et responsabilités.
+- **Conséquence produit :** prévoir une architecture permettant de configurer les destinations et leur statut (non disponible, en préparation, active) sans afficher une destination inactive comme commandable.
+- **Priorité initiale :** maintenir le scénario diaspora avec livraison à Madagascar dans le périmètre initial, sous réserve de définir les moyens de livraison et de paiement réellement disponibles.
