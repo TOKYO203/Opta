@@ -145,8 +145,20 @@ create table if not exists public.audit_events (
   created_at timestamptz not null default now()
 );
 
+-- Fail closed: every operational table is protected by RLS.
+-- No anon/authenticated policies are created in this migration.
+-- Public intake and all operational writes must go through reviewed server-side
+-- functions after authentication, authorization and anti-abuse controls exist.
 alter table public.seller_applications enable row level security;
 alter table public.courier_applications enable row level security;
+alter table public.seller_profiles enable row level security;
+alter table public.product_submissions enable row level security;
+alter table public.quality_checks enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.refunds enable row level security;
+alter table public.delivery_missions enable row level security;
+alter table public.audit_events enable row level security;
 
 revoke all privileges on table
   public.seller_applications,
@@ -161,36 +173,74 @@ revoke all privileges on table
   public.audit_events
   from public, anon, authenticated;
 
-grant insert (
-  reference, business_name, contact_name, phone, email, activity,
-  product_types, origin_description, stock_capacity, notes, pilot_zone,
-  consent_given, consent_at
-) on public.seller_applications to anon, authenticated;
+-- Consent timestamps are server-generated; clients must never choose them.
+create or replace function public.set_partner_consent_timestamp()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  if new.consent_given then
+    new.consent_at := now();
+  else
+    new.consent_at := null;
+  end if;
+  return new;
+end;
+$$;
 
-grant insert (
-  reference, full_name, phone, email, transport, zones, availability,
-  experience, pilot_zone, consent_given, consent_at
-) on public.courier_applications to anon, authenticated;
+create trigger set_seller_consent_timestamp
+before insert or update of consent_given on public.seller_applications
+for each row execute function public.set_partner_consent_timestamp();
 
-create policy "Public can submit seller applications"
-  on public.seller_applications
-  for insert
-  to anon, authenticated
-  with check (
-    pilot_zone = 'Antananarivo'
-    and consent_given = true
-    and consent_at is not null
-  );
+create trigger set_courier_consent_timestamp
+before insert or update of consent_given on public.courier_applications
+for each row execute function public.set_partner_consent_timestamp();
 
-create policy "Public can submit courier applications"
-  on public.courier_applications
-  for insert
-  to anon, authenticated
-  with check (
-    pilot_zone = 'Antananarivo'
-    and consent_given = true
-    and consent_at is not null
-  );
+-- Keep updated_at consistent on every operational table that has the column.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+create trigger seller_applications_set_updated_at
+before update on public.seller_applications
+for each row execute function public.set_updated_at();
+
+create trigger courier_applications_set_updated_at
+before update on public.courier_applications
+for each row execute function public.set_updated_at();
+
+create trigger seller_profiles_set_updated_at
+before update on public.seller_profiles
+for each row execute function public.set_updated_at();
+
+create trigger product_submissions_set_updated_at
+before update on public.product_submissions
+for each row execute function public.set_updated_at();
+
+create trigger orders_set_updated_at
+before update on public.orders
+for each row execute function public.set_updated_at();
+
+create trigger refunds_set_updated_at
+before update on public.refunds
+for each row execute function public.set_updated_at();
+
+create trigger delivery_missions_set_updated_at
+before update on public.delivery_missions
+for each row execute function public.set_updated_at();
+
+-- Audit records are append-only even for privileged application roles.
+revoke update, delete, truncate on public.audit_events from public, anon, authenticated;
 
 create index if not exists seller_applications_status_created_idx
   on public.seller_applications(status, created_at desc);
