@@ -1,6 +1,12 @@
 name: OPTA production deploy
 
 on:
+  push:
+    branches:
+      - feat/opta-mvp-launch
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/opta-production-deploy.yml"
   workflow_dispatch:
 
 permissions:
