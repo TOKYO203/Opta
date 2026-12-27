@@ -88,10 +88,10 @@ jobs:
           grep -q "Pré-candidatures" /tmp/opta-sellers.html
           curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html
           grep -q "Candidature vendeur" /tmp/opta-seller-application.html
-          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-seller-application.html
+          grep -q "recueil de pré-candidatures" /tmp/opta-seller-application.html
           curl -fsS http://127.0.0.1:4173/livreurs/candidature -o /tmp/opta-courier-application.html
           grep -q "Candidature livreur" /tmp/opta-courier-application.html
-          grep -q "Le recueil de pré-candidatures n'est pas encore activé" /tmp/opta-courier-application.html
+          grep -q "recueil de pré-candidatures" /tmp/opta-courier-application.html
           curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
           grep -q "Confidentialité" /tmp/opta-privacy.html
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"

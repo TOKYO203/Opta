@@ -12,15 +12,16 @@ Date de mise à jour : 27 décembre 2026
 - Worker Cloudflare `opta` : https://opta.carabin.workers.dev
 - Dernier déploiement : commit `411d112b0f472b255781aaab2e61ba63daa5c887`, le 27 décembre 2026.
 - Le workflow `OPTA production deploy` a réussi : installation, validation TypeScript, build, dry-run Wrangler, déploiement et smoke tests.
-- Ce déploiement contient la vitrine de lancement (accueil, catalogue, `/healthz`) ; il ne contient pas encore la PR vendeurs ni les nouveaux formulaires.
-- La PR vendeurs a été retargetée sur `main` après la fusion squash de son parent, mais reste en conflit et n'est pas déployée.
+- Ce déploiement contient la vitrine de lancement (accueil, catalogue, `/healthz`) ; il ne contient pas encore les pages vendeurs, livreurs et confidentialité, fusionnées ensuite sur `main` (commit `3aa8fe3`), ni la refonte visuelle premium en cours.
+- Le déploiement des pages candidatures reste à faire après validation des secrets et de la migration Supabase.
 - Le workflow de production reste manuel et requiert une approbation explicite.
 
 ## Application web
 - React Router SSR, TypeScript et Vite dans `apps/web/`.
 - Entrée Worker dédiée : `apps/web/workers/app.ts`.
 - Pages publiques : accueil, catalogue et information vendeurs.
-- Formulaires vendeur et livreur ajoutés au code de la branche de travail ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
+- Formulaires vendeur et livreur fusionnés dans `main` (commit `3aa8fe3`) ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
+- Refonte visuelle premium de la vitrine en cours sur une branche de travail : en-tête et pied de page communs, menu mobile, liens React Router et styles optimisés.
 - Le workflow CI de la branche `feat/opta-premium-site` utilise `npm ci`, effectue le typecheck, le build, le dry-run Wrangler et les smoke tests SSR.
 - Le dernier workflow de production sur `main` a réussi après la fusion de la PR #2.
 
@@ -47,7 +48,7 @@ La vitrine reste une pré-lancement, pas une boutique transactionnelle. Le sché
 - Le dernier déploiement a validé uniquement les routes présentes sur `main` ; les nouvelles routes candidature doivent être ajoutées aux smoke tests après leur fusion.
 - Le secret doit être contrôlé dans Settings → Environments → production → Environment secrets. Ne jamais copier sa valeur dans le dépôt ou dans une conversation.
 - L'accès Supabase disponible dans la session ne permet pas d'appliquer ni de vérifier la nouvelle migration ; vérifier les migrations appliquées dans le projet OPTA.
-- La PR vendeurs nécessite une synchronisation avec `main` et une nouvelle CI avant de pouvoir être fusionnée.
+- Les pages candidatures fusionnées doivent être déployées et vérifiées en production après configuration des secrets Cloudflare et application de la migration Supabase.
 - Revue humaine de l'accessibilité, du responsive design, de la performance réelle et de l'ergonomie mobile encore à effectuer.
 
 ## Garde-fous

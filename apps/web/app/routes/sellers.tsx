@@ -1,3 +1,6 @@
+import { Link } from "react-router";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/sellers";
 
 export function meta({}: Route.MetaArgs) {
@@ -52,17 +55,7 @@ const checklist = [
 export default function Sellers() {
   return (
     <>
-      <header className="site-header container">
-        <a className="brand" href="/" aria-label="OPTA, accueil">
-          OPT<span>A</span>
-        </a>
-        <nav className="main-nav" aria-label="Navigation principale">
-          <a href="/#collections">Collections</a>
-          <a href="/#demarche">Notre démarche</a>
-          <a className="nav-seller" href="/vendeurs" aria-current="page">Vendeurs</a>
-          <a className="nav-cta" href="/catalogue">Voir le catalogue <span aria-hidden="true">↗</span></a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="container sellers-page" id="main-content" tabIndex={-1}>
         <section className="seller-hero">
@@ -74,9 +67,9 @@ export default function Sellers() {
               l'accueil de ses premiers vendeurs partenaires, avec des
               informations claires et des conditions connues à l'avance.
             </p>
-            <a className="button button-primary" href="/vendeurs/candidature">
+            <Link className="button button-primary" to="/vendeurs/candidature">
               Préparer une candidature <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
           <aside className="seller-status-card" aria-label="État du programme vendeur">
             <span className="seller-status-label">État du programme</span>
@@ -152,9 +145,9 @@ export default function Sellers() {
             OPTA recrute ou active progressivement des livreurs pour le pilote.
             Les missions ne sont attribuées qu'après acceptation du dossier.
           </p>
-          <a className="button button-light" href="/livreurs/candidature">
+          <Link className="button button-light" to="/livreurs/candidature">
             Proposer sa candidature <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
         </section>
 
         <section className="seller-faq" aria-labelledby="seller-faq-title">
@@ -193,15 +186,11 @@ export default function Sellers() {
         </section>
 
         <div className="seller-back-link">
-          <a className="text-link" href="/">Retour à OPTA <span aria-hidden="true">↗</span></a>
+          <Link className="text-link" to="/">Retour à OPTA <span aria-hidden="true">↗</span></Link>
         </div>
       </main>
 
-      <footer className="site-footer container">
-        <strong>OPTA</strong>
-        <span>Madagascar · Une sélection utile, sans superflu.</span>
-        <span>© 2026 OPTA</span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

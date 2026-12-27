@@ -1,3 +1,6 @@
+import { Link } from "react-router";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -45,17 +48,7 @@ const collections = [
 export default function Catalogue() {
   return (
     <>
-      <header className="site-header container">
-        <a className="brand" href="/" aria-label="OPTA, accueil">
-          OPT<span>A</span>
-        </a>
-        <nav className="main-nav" aria-label="Navigation principale">
-          <a href="/#collections">Collections</a>
-          <a href="/#demarche">Notre démarche</a>
-          <a className="nav-seller" href="/vendeurs">Vendeurs</a>
-          <a className="nav-cta" href="/">Accueil</a>
-        </nav>
-      </header>
+      <SiteHeader cta={{ to: "/", label: "Accueil" }} />
 
       <main className="container catalogue-page" id="main-content" tabIndex={-1}>
         <p className="eyebrow"><span className="status-dot" /> Catalogue en préparation</p>
@@ -125,14 +118,10 @@ export default function Catalogue() {
           </details>
         </section>
 
-        <a className="button button-primary" href="/">Retour à l'accueil</a>
+        <Link className="button button-primary" to="/">Retour à l'accueil</Link>
       </main>
 
-      <footer className="site-footer container">
-        <strong>OPTA</strong>
-        <span>Madagascar · Une sélection utile, sans superflu.</span>
-        <span>© 2026 OPTA</span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
