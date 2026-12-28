@@ -1,0 +1,166 @@
+# OPTA — instructions and handoff for AI agents
+
+> This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-28; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
+
+## 1. Read first
+
+1. `docs/DEVELOPMENT_GUARDRAILS.md` — authoritative development, merge, deployment and launch policy. If this file is not present on the current branch, retrieve it from the project documentation branch and preserve its rules.
+2. `docs/LAUNCH_STATUS.md` — verified launch status; update it when evidence changes.
+3. `docs/FREEBUFF_BRANCH_AUDIT.md` — security review of the Freebuff contribution, if present.
+4. This file, then inspect the actual code and current CI before trusting any historical status below.
+
+## 2. Product objective
+
+Build OPTA as a complete, secure, tested marketplace before publishing the first commercial product. Scope includes authentication and accounts, catalogue, product detail, cart, checkout, orders, customer history/tracking, reviews, wishlist, seller onboarding and operations, administration, refunds and delivery/logistics.
+
+The platform must be technically and operationally ready before the first product is published. The first product publication and opening of commercial operations remain subject to explicit final human approval.
+
+## 3. Autonomy and approval boundaries
+
+Agents may independently inspect, implement, test, document, commit, create branches and PRs, fix CI, and continue the roadmap. Agents may merge to `main` or deploy the OPTA Worker only when all guardrails and verification requirements are met.
+
+Explicit owner approval is required before:
+- applying any SQL migration to production Supabase;
+- mutating, deleting, resetting or importing production data;
+- creating, rotating, revealing or changing secrets/credentials;
+- incurring paid-service costs or leaving free tiers;
+- purchasing a domain or changing global DNS;
+- touching Worker `optimus`, Supabase project `optimus`, or global Cloudflare subdomain `carabin`;
+- activating real payment or delivery providers;
+- publishing the first commercial product or opening the marketplace commercially.
+
+## 4. Protected infrastructure and invariants
+
+- Repository: `TOKYO203/Opta`.
+- Public URL must remain `https://opta.carabin.workers.dev`.
+- Hosting: Cloudflare Worker `opta`.
+- Supabase OPTA project: `qnozqojflnbrbzphcbvb` (region `ap-south-1`).
+- Never modify the separate Cloudflare Worker `optimus`.
+- Never modify the separate Supabase project `optimus`.
+- Never change global Cloudflare subdomain `carabin`.
+- Stay on free service tiers unless explicit approval is obtained.
+- Never commit or print secrets. Never put Supabase `service_role` credentials in browser code.
+- Never invent product prices, stock, seller identity, origin, delivery promises, reviews, payment status or other commercial facts.
+- Never apply production migrations without explicit approval.
+
+## 5. Current workstream: Freebuff marketplace contribution
+
+Primary integration PR:
+- PR #9: https://github.com/TOKYO203/Opta/pull/9
+- Head branch: `freebuff/61a76d6dd2bdf0c6f6bb8263`
+- Base: `main`
+- Last verified head commit in the previous handoff: `246dcaf9a8428b1c2eda38cd5fdc05c658be972d` (`fix: align disabled checkout result type`).
+- Last verified comparison: 24 commits ahead and 2 behind `main`; branch is diverged.
+- PR was open and draft. Re-check its current state before continuing.
+
+Audit record:
+- PR #8: https://github.com/TOKYO203/Opta/pull/8
+- Branch: `audit/freebuff-marketplace-security`
+- Report: `docs/FREEBUFF_BRANCH_AUDIT.md`
+- Initial audit concluded NO-GO for merge/deployment until critical security and integrity issues were addressed.
+
+Do not assume the historical commit, ahead/behind count, PR state or audit conclusions are still current. Re-fetch GitHub state.
+
+## 6. Security work already committed on PR #9 (verify in code)
+
+The following fail-closed changes were recorded in the PR branch:
+- Supabase browser configuration reads runtime `SUPABASE_URL` and `SUPABASE_ANON_KEY`, validates HTTPS/host, and removes a fake hard-coded key.
+- Auth cookies were hardened with HttpOnly, Secure and SameSite attributes; a refresh helper was added, but full refresh lifecycle integration was not yet verified.
+- Admin and seller loaders check trusted `app_metadata` roles rather than user-editable `user_metadata`.
+- Browser-side order creation is disabled; no untrusted client totals are accepted as completed orders.
+- Public order lookup/tracking by reference or phone is disabled to avoid PII disclosure.
+- Direct browser-side seller product writes are disabled.
+- Unauthenticated review submission is disabled.
+- Reviews/wishlist migration was hardened for authenticated ownership and RLS; it has not been applied to production.
+- Login/register redirect response parsing was corrected.
+- A TypeScript return-type mismatch in `createOrder` was corrected in commit `246dcaf9...`.
+
+Important: fail-closed means the feature is intentionally unavailable, not complete. Do not re-enable a flow until its secure server implementation and tests exist.
+
+## 7. Immediate next actions — execute in this order
+
+### P0 — establish the exact current state
+1. Fetch PR #9 metadata, current head SHA, base SHA, changed files, reviews and checks.
+2. Compare the current head with `main`; identify the two missing base commits (or updated count) and inspect conflicts.
+3. Fetch workflow runs for the exact current PR head SHA. The previously observed CI run `52261456225` failed typecheck before the return-type fix; it is stale and does not validate commit `246dcaf9...`.
+4. Obtain a successful current run for the actual head. If no workflow is triggered, inspect workflow configuration and use an available supported rerun/dispatch path. Never report green based on a run for an older SHA.
+
+### P1 — complete the security/code audit
+Review the full PR diff, not just the files already patched. At minimum inspect:
+- `apps/web/app/lib/auth.ts`, `cart.ts`, `orders.ts`, `reviews.ts`, `wishlist.ts`;
+- `apps/web/app/routes.ts`;
+- `apps/web/app/routes/checkout.tsx`, `product-detail.tsx`, `account.tsx`, `register.tsx`, `login.tsx`, `forgot-password.tsx`, `cart.tsx`, `wishlist.tsx`;
+- `apps/web/app/routes/admin-dashboard.tsx`, `seller-dashboard.tsx`, `seller-product-submission.tsx`;
+- `apps/web/app/routes/order-confirmation.tsx`, `order-history.tsx`, `order-tracking.tsx`;
+- `apps/web/app/components/site-header.tsx`, `apps/web/app/app.css`;
+- `package.json`, `package-lock.json`, and all new/modified SQL migrations.
+
+Check auth refresh/logout/session expiry, cookie scope, CSRF and Origin validation, redirect allowlisting, XSS, server-side authorization on every mutation, data ownership, input validation, error handling, route wiring, dependency integrity and accessibility. Add regression tests for every corrected defect.
+
+### P2 — implement real server-side marketplace operations
+Do not leave core marketplace features permanently disabled. Implement and test server-side endpoints/actions/RPCs with:
+- order totals recalculated from trusted database catalogue prices;
+- quantity, stock and product-status validation;
+- atomic transaction semantics, idempotency and order-item price snapshots;
+- controlled order/payment/delivery state transitions;
+- customer authorization and privacy-safe tracking (authenticated ownership and/or verified OTP; never reference-only access);
+- review submission bound to authenticated identity and verified purchase, with moderation and rate limits;
+- seller actions requiring approved seller profile ownership and server-side role checks;
+- admin authorization on every privileged endpoint/action, not only page loaders;
+- safe error responses and audit events.
+
+Inspect the existing schema and migrations before designing APIs. Prefer least-privilege server access and narrowly scoped database functions. Never expose service-role credentials to the browser.
+
+### P3 — database and test strategy
+- Build local/isolated Supabase migration and RLS tests; do not use production for experimentation.
+- Validate grants, RLS policies, foreign keys, constraints, triggers, transaction behavior and rollback paths.
+- Test anonymous, authenticated customer, seller, admin and cross-account access cases.
+- Test duplicate submissions, stale prices, out-of-stock items, tampered totals, unauthorized status changes and PII enumeration.
+- Keep production migrations unapplied until explicit owner approval.
+
+### P4 — integrate, verify and release
+1. Integrate the missing `main` commits without overwriting guardrails or project docs.
+2. Resolve conflicts transparently; do not force-push destructively.
+3. Run install, lint, typecheck, unit/integration, build, migration/RLS and E2E checks available in the repository.
+4. Inspect the final diff and update the audit report and `docs/LAUNCH_STATUS.md`.
+5. Keep PR #9 draft/NO-GO until P0/P1 are resolved and CI is green for the exact head SHA.
+6. Merge only when all guardrails are met. Deploy only Worker `opta` after merge, checks and dry-run/smoke-test plan.
+7. Do not apply production migrations or publish a product without explicit owner approval.
+
+## 8. Supabase and Cloudflare configuration — historical verified facts
+
+At the previous handoff:
+- Cloudflare Worker `opta` had secrets named `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured.
+- The key configured was the publishable/anon key, not `service_role`.
+- No secret value was committed to GitHub.
+- No new Worker deployment had been performed.
+- These variables being present did not prove that deployed code used them; the code changes had not yet been deployed.
+- No production migration was applied for the marketplace operations or reviews/wishlist work.
+
+Re-verify before relying on any of these facts. Never print secret values.
+
+## 9. Required reporting format for every handoff
+
+At the end of each work session, update this file and the relevant docs with:
+1. **Verified starting state:** branch, PR, base/head SHAs, working tree if known.
+2. **Changes made:** exact files and behavior.
+3. **Commits:** SHA and message.
+4. **Tests:** command/check, exact SHA tested, result, and evidence. Separate passed, failed, skipped and not-run.
+5. **Security status:** remaining P0/P1/P2 risks and whether any feature remains fail-closed.
+6. **Database/deployment status:** explicitly state whether production migration, data mutation, secret change or deployment occurred.
+7. **Next actions:** ordered, actionable tasks with acceptance criteria.
+8. **Human decisions required:** list only decisions that genuinely require owner approval.
+
+Never say “done”, “fixed”, “tested”, “green”, “merged” or “deployed” without corresponding evidence. If a tool cannot inspect or modify something, state the limitation and provide the exact handoff needed by the next agent.
+
+## 10. Definition of done
+
+A feature is not complete merely because its UI exists. It is complete only when:
+- the complete user journey works end to end;
+- server-side authorization and data integrity are enforced;
+- negative/security cases have regression tests;
+- relevant automated checks pass on the exact candidate commit;
+- docs and operational status are current;
+- no protected-resource or approval boundary was crossed.
+
+The marketplace is not launch-ready while checkout/order creation, secure tracking, seller operations, reviews or admin operations are disabled or untested. The first commercial product must remain unpublished until the owner gives final approval.
