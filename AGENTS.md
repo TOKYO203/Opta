@@ -277,3 +277,19 @@ Latest head: `1042ff536235c64bddc67f4faae454e0ff8251ab`. CI PR run `52271653767`
 The first CI run after the quality sprint (`52271653767`, PR run #151) failed in TypeScript on `product-detail.tsx`: Cloudflare `Env` did not declare Supabase bindings and one review refresh still referenced the removed full `env` value. The job log was inspected. Corrected by narrowing the Worker runtime binding through a local structural type and using the allowlisted public Supabase config for every review read. Fix commit: `9b0dd324d0f2770fbad5ddc6519f7e147face88a`.
 
 **Verification status:** this correction is not yet CI-verified. No new run was visible at the time of this note. Do not describe the sprint as green until a run for the corrected head completes successfully. Earlier run #151 also confirmed `npm ci` and `npm audit` (0 vulnerabilities) before the typecheck failure.
+
+
+## 18. Authenticated order engine foundation — 2026-12-28
+
+Added an unapplied migration `supabase/migrations/20261228100000_create_authenticated_orders.sql`:
+- Adds nullable `orders.user_id` FK and `idempotency_key`, unique per authenticated user.
+- Adds `create_authenticated_order(...)` SECURITY DEFINER RPC, callable only by `authenticated`; checks `auth.uid()`, input shape/limits, fixed pilot zone, idempotency key, and quantities.
+- Locks published `products` rows in deterministic UUID order, reads authoritative price/name/origin from DB, checks stock, decrements stock and inserts immutable order item snapshots inside one PostgreSQL transaction. Any exception rolls back the entire function call.
+- Aggregates duplicate product IDs, caps combined quantity at 99, caps cart lines at 50 and total at JS safe integer; creates COD order and audit event.
+- No browser-supplied price/title/total is accepted. No public/anon execute grant.
+
+Added `createAuthenticatedOrder` in `apps/web/app/lib/orders.ts` as a typed PostgREST RPC client. It sends only product IDs/quantities and customer fields, passes the user's access token, and parses a minimal response. Existing `createOrder` remains fail-closed; checkout route remains disabled. The new RPC client is not yet wired to a route.
+
+**Critical validation status:** migration has not been applied to any database and has not been exercised against PostgreSQL; RPC integration has not been run. CI must validate TypeScript/build, but cannot validate SQL runtime semantics. Before enabling checkout: run migration in disposable Supabase/local PostgreSQL, add SQL tests for stock races, rollback, invalid payload, duplicate lines, replay/idempotency, and verify RLS/grants. Add rate limiting and refresh-aware sessions. No production migration/deployment.
+
+Current PR #9 head at code change: `6f76f5685116f32a5f707900dc3387f3c760eb47`, 70 ahead / 2 behind main, draft and unmerged. CI run for this exact commit not yet returned at note time.
