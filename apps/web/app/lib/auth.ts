@@ -136,3 +136,35 @@ export function clearAuthCookies(): [string, string] {
     "opta_refresh_token=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
   ];
 }
+
+
+export type ResolvedAuth = {
+  user: AuthUser | null;
+  setCookieHeaders: string[];
+};
+
+/**
+ * Resolve the current server-side session. If the access token is expired,
+ * rotate the refresh token and verify the new access token before trusting it.
+ * A rotated refresh token is always returned as a new HttpOnly cookie.
+ */
+export async function resolveAuthUser(env: unknown, request: Request): Promise<ResolvedAuth> {
+  const tokens = getAuthCookies(request);
+  if (tokens.accessToken) {
+    const user = await getUser(env, tokens.accessToken);
+    if (user) return { user, setCookieHeaders: [] };
+  }
+
+  if (tokens.refreshToken) {
+    const session = await refreshSession(env, tokens.refreshToken);
+    if (session) {
+      const user = await getUser(env, session.accessToken);
+      if (user) return { user, setCookieHeaders: setAuthCookies(session) };
+    }
+  }
+
+  return {
+    user: null,
+    setCookieHeaders: tokens.accessToken || tokens.refreshToken ? clearAuthCookies() : [],
+  };
+}
