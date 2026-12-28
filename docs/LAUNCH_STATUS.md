@@ -125,3 +125,12 @@ Le run #151 (`52271653767`) a échoué au typecheck dans `product-detail.tsx` : 
 - Le checkout reste désactivé et `createOrder` reste fail-closed. Le nouveau client RPC n'est pas encore branché à une route.
 - SQL non exécuté sur PostgreSQL/Supabase et migration non appliquée. Avant activation : tests SQL concurrence/rollback/stock/idempotence/payload, tests RLS/grants, rate limiting, intégration refresh session et E2E. CI TypeScript ne valide pas la sémantique SQL.
 - Aucun changement de production, migration ou déploiement.
+
+
+## Revue sécurité du moteur de commandes — 28 décembre 2026
+
+- Revue corrective : une expression de validation de quantité mal formée dans la première version de la migration a été détectée puis corrigée avant fusion ou production. Version actuelle : `search_path = ''`, tables applicatives qualifiées, verrou advisory pour l'idempotence concurrente, verrouillage ordonné des produits, contrôles de quantités et calcul prix/stock depuis la base. Référence commande avec entropie portée à 64 bits.
+- Ajout d'un test pgTAP local avec 5 assertions : SECURITY DEFINER, search_path vide, refus anon, autorisation authenticated, rejet sans authentification. **Pas encore exécuté sur une base PostgreSQL de test.**
+- CI étendue aux migrations/tests Supabase et contrôle statique du contrat SQL. Run #163 (`52274940203`) vert sur le commit précédant le seul ajustement d'entropie de la référence. Nouveau run à confirmer sur le head le plus récent.
+- Inspection en lecture seule de la production : seulement `categories` et `products`, quatre migrations catalogue appliquées ; aucune migration opérationnelle/commande en production. Scan sécurité sans finding warning. Aucune mutation effectuée.
+- PR #9 draft, divergente : 77 ahead / 2 behind. Aucun merge, migration ou déploiement.
