@@ -3,8 +3,8 @@ import { Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { createOrder } from "../lib/orders";
 import { getSupabaseConfig } from "../lib/supabase";
-import { useLoaderData as useCartLoader } from "react-router";
-import { getCart, saveCart, cartTotal, cartCount, clearCart } from "../lib/cart";
+
+import { getCart, cartTotal, clearCart, type CartItem } from "../lib/cart";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/checkout";
@@ -23,8 +23,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseConfig(env);
-  const cart = getCart();
-  return { cart, configured: !!config, env };
+  return { configured: !!config, env };
 }
 
 interface CheckoutFormData {
@@ -35,7 +34,14 @@ interface CheckoutFormData {
 }
 
 export default function CheckoutPage() {
-  const { cart, configured, env } = useCartLoader<typeof loader>();
+  const { configured, env } = useLoaderData<typeof loader>();
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartHydrated, setCartHydrated] = useState(false);
+
+  useEffect(() => {
+    setCart(getCart());
+    setCartHydrated(true);
+  }, []);
   const [form, setForm] = useState<CheckoutFormData>({
     customerName: "",
     customerPhone: "",
@@ -91,6 +97,7 @@ export default function CheckoutPage() {
     if (result.ok) {
       // Clear cart after successful order
       clearCart();
+      setCart([]);
 
       // Navigate to confirmation page
       // Note: we can't use navigate here easily without useNavigate hook
@@ -100,6 +107,10 @@ export default function CheckoutPage() {
       setError(result.error);
       setSubmitting(false);
     }
+  }
+
+  if (!cartHydrated) {
+    return <section className="checkout-page" aria-label="Règlement" aria-busy="true"><h1>Passage en caisse</h1><p>Chargement du panier…</p></section>;
   }
 
   if (cart.length === 0) {
