@@ -75,13 +75,16 @@ export default function LoginPage() {
       body: formData,
     });
 
-    const data = await result.json() as { error?: string };
-    if (data.error) {
-      setError(data.error);
-      setSubmitting(false);
-    } else if (result.redirected) {
-      window.location.href = result.url;
+    if (result.redirected) {
+      window.location.assign(result.url);
+      return;
     }
+    const contentType = result.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+      ? await result.json() as { error?: string }
+      : { error: "Réponse inattendue du serveur. Réessayez." };
+    setError(data.error || "Connexion impossible.");
+    setSubmitting(false);
   }
 
   return (
