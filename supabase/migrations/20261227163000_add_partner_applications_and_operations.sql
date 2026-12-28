@@ -145,8 +145,19 @@ create table if not exists public.audit_events (
   created_at timestamptz not null default now()
 );
 
+-- Enable RLS on every operational table as defense in depth. Tables without
+-- explicit policies remain inaccessible to anon/authenticated even if grants
+-- are accidentally broadened in a later migration.
 alter table public.seller_applications enable row level security;
 alter table public.courier_applications enable row level security;
+alter table public.seller_profiles enable row level security;
+alter table public.product_submissions enable row level security;
+alter table public.quality_checks enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.refunds enable row level security;
+alter table public.delivery_missions enable row level security;
+alter table public.audit_events enable row level security;
 
 revoke all privileges on table
   public.seller_applications,
