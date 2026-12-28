@@ -4,11 +4,14 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
   push:
     branches:
+      - main
       - feat/opta-mvp-launch
       - feat/opta-premium-site
     paths:
@@ -37,6 +40,32 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate order SQL security contract (static)
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          import { resolve } from "node:path";
+          const migration = readFileSync(resolve(process.cwd(), "../../supabase/migrations/20261228100000_create_authenticated_orders.sql"), "utf8");
+          const tests = readFileSync(resolve(process.cwd(), "../../supabase/tests/20261228100000_create_authenticated_orders.test.sql"), "utf8");
+          const required = [
+            /security definer/i,
+            /set search_path = ''/i,
+            /auth\.uid\(\)/,
+            /pg_advisory_xact_lock/,
+            /for update/i,
+            /stock_quantity = stock_quantity -/,
+            /revoke all[\s\S]*?from public, anon/i,
+            /grant execute[\s\S]*?to authenticated/i
+          ];
+          for (const pattern of required) assert.match(migration, pattern, `Missing SQL security invariant: ${pattern}`);
+          assert.doesNotMatch(migration, /gen_random_bytes|set search_path = public/i);
+          assert.match(tests, /select plan\(5\)/i);
+          assert.match(tests, /Authentication required/);
+          console.log("Order SQL static security contract passed. PostgreSQL runtime tests remain separate.");
+          NODE
 
       - name: Report dependency advisories
         shell: bash
@@ -81,9 +110,9 @@ jobs:
             cat /tmp/opta-preview.log
             exit 1
           fi
-          grep -q "Le quotidien" /tmp/opta-home.html
+          grep -q "Le fil des nouveautés" /tmp/opta-home.html
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
-          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          grep -q "Catalogue OPTA" /tmp/opta-catalogue.html
           curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html
           grep -q "Pré-candidatures" /tmp/opta-sellers.html
           curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html
@@ -94,6 +123,32 @@ jobs:
           grep -q "recueil de pré-candidatures" /tmp/opta-courier-application.html
           curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
           grep -q "Confidentialité" /tmp/opta-privacy.html
+          check_route() {
+            curl -fsS "http://127.0.0.1:4173$1" -o "$2"
+            grep -q "$3" "$2"
+          }
+          check_route "/panier" /tmp/opta-cart.html "Mon panier"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/tableau-de-bord)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/soumettre-produit)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/livreur/tableau-de-bord)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media-submission/00000000-0000-4000-8000-000000000000)" = "404"
+          check_route "/wishlist" /tmp/opta-wishlist.html "Ma wishlist"
+          check_route "/checkout" /tmp/opta-checkout.html "Commande temporairement indisponible"
+          ! grep -q "Confirmer la commande" /tmp/opta-checkout.html
+          check_route "/suivi" /tmp/opta-tracking.html "suivi en ligne est temporairement suspendu"
+          check_route "/connexion" /tmp/opta-login.html "Connexion"
+          check_route "/inscription" /tmp/opta-register.html "Inscription"
+          check_route "/mot-de-passe-oublie" /tmp/opta-forgot.html "Mot de passe oublié"
+          check_route "/catalogue/kit-test" /tmp/opta-product-disconnected.html "Catalogue non connecté"
+          check_route "/commande/OPTA-TEST" /tmp/opta-order-info.html "OPTA-TEST"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/historique-commandes)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/route-inexistante)" = "404"
+          for admin_path in /admin /admin/produits /admin/produits/nouveau /admin/produits/00000000-0000-4000-8000-000000000000 /admin/commandes /admin/commandes/00000000-0000-4000-8000-000000000000 /admin/utilisateurs /admin/vendeurs /admin/livreurs /admin/categories /admin/demandes /admin/historique; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:4173$admin_path")" = "302"
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media-admin/00000000-0000-4000-8000-000000000000)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media/00000000-0000-4000-8000-000000000000)" = "404"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media/not-a-uuid)" = "404"
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
           curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt

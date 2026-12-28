@@ -1,5 +1,6 @@
-import { useActionData, useLoaderData } from "react-router";
+import { data, useActionData, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
+import { resolveAuthUser, sameOrigin } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/seller-application";
@@ -21,24 +22,38 @@ type ApplicationEnv = Env & {
   OPTA_PRIVACY_CONTACT?: string;
 };
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const runtimeEnv = env as ApplicationEnv;
-  return {
-    privacyContact: runtimeEnv.OPTA_PRIVACY_CONTACT ?? "",
-    intakeConfigured: Boolean(
-      runtimeEnv.SUPABASE_URL &&
-        runtimeEnv.SUPABASE_ANON_KEY &&
-        runtimeEnv.OPTA_PRIVACY_CONTACT,
-    ),
-  };
+  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
+  const headers = new Headers();
+  for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
+  return data(
+    {
+      privacyContact: runtimeEnv.OPTA_PRIVACY_CONTACT ?? "",
+      intakeConfigured: Boolean(
+        runtimeEnv.SUPABASE_URL &&
+          runtimeEnv.SUPABASE_ANON_KEY &&
+          runtimeEnv.OPTA_PRIVACY_CONTACT,
+      ),
+      authenticated: Boolean(user),
+      email: user?.email ?? "",
+    },
+    { headers },
+  );
 }
 
 type SubmissionResult =
-  | { ok: true; reference: string }
+  | { ok: true; reference: string; linked: boolean }
   | { ok: false; error: string };
 
 export async function action({ request, context }: Route.ActionArgs) {
+  if (!sameOrigin(request)) {
+    return data(
+      { ok: false, error: "Requête refusée." } satisfies SubmissionResult,
+      { status: 403 },
+    );
+  }
   const form = await request.formData();
   const businessName = String(form.get("business_name") ?? "").trim();
   const contactName = String(form.get("contact_name") ?? "").trim();
@@ -68,8 +83,8 @@ export async function action({ request, context }: Route.ActionArgs) {
     phone.length < 8 ||
     phone.length > 40 ||
     email.length > 160 ||
-    activity.length < 2 ||
-    activity.length > 40 ||
+    (email !== "" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) ||
+    !["commerce", "artisan", "grossiste", "producteur"].includes(activity) ||
     productTypes.length < 3 ||
     productTypes.length > 240 ||
     originDescription.length < 3 ||
@@ -99,6 +114,11 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   const reference = `VND-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const { user, accessToken, setCookieHeaders } = await resolveAuthUser(env, request);
+  const headers = new Headers();
+  for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
+  const linked = Boolean(user && accessToken);
+  const bearer = linked ? accessToken! : runtimeEnv.SUPABASE_ANON_KEY;
   let response: Response;
   try {
     response = await fetch(
@@ -107,7 +127,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         method: "POST",
         headers: {
           apikey: runtimeEnv.SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${runtimeEnv.SUPABASE_ANON_KEY}`,
+          Authorization: `Bearer ${bearer}`,
           "content-type": "application/json",
           prefer: "return=minimal",
         },
@@ -125,35 +145,42 @@ export async function action({ request, context }: Route.ActionArgs) {
           pilot_zone: "Antananarivo",
           consent_given: true,
           consent_at: new Date().toISOString(),
+          ...(linked ? { applicant_user_id: user!.id } : {}),
         }),
       },
     );
   } catch {
     console.error("Seller application network submission failed");
-    return {
-      ok: false,
-      error:
-        "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
+    return data(
+      {
+        ok: false,
+        error:
+          "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
+      } satisfies SubmissionResult,
+      { headers },
+    );
   }
 
   if (!response.ok) {
     console.error("Seller application submission failed", response.status);
-    return {
-      ok: false,
-      error:
-        response.status === 409
-          ? "Ce dossier semble déjà avoir été enregistré. Vérifiez vos informations avant une nouvelle demande."
-          : "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
-    } satisfies SubmissionResult;
+    return data(
+      {
+        ok: false,
+        error:
+          response.status === 409
+            ? "Ce dossier semble déjà avoir été enregistré. Vérifiez vos informations avant une nouvelle demande."
+            : "Votre dossier n'a pas pu être enregistré. Merci de réessayer dans quelques instants.",
+      } satisfies SubmissionResult,
+      { headers },
+    );
   }
 
-  return { ok: true, reference } satisfies SubmissionResult;
+  return data({ ok: true, reference, linked } satisfies SubmissionResult, { headers });
 }
 
 export default function SellerApplication() {
   const result = useActionData<SubmissionResult>();
-  const { intakeConfigured, privacyContact } = useLoaderData<typeof loader>();
+  const { intakeConfigured, privacyContact, authenticated, email } = useLoaderData<typeof loader>();
 
   return (
     <>
@@ -167,6 +194,17 @@ export default function SellerApplication() {
           Manifestez votre intérêt pour le pilote. Ce formulaire n'est pas un
           contrat et ne garantit ni acceptation ni publication.
         </p>
+        <p className="application-note">
+          {authenticated
+            ? "Cette candidature sera rattachée à votre compte. Après validation, vous pourrez compléter votre profil et soumettre vos produits dans l'espace vendeur."
+            : (
+                <>
+                  Connectez-vous avant de déposer votre dossier pour le rattacher
+                  à votre compte et accéder à l'espace vendeur après validation.{" "}
+                  <a href="/connexion?redirect=%2Fvendeurs%2Fcandidature">Se connecter</a>.
+                </>
+              )}
+        </p>
 
         {result?.ok ? (
           <section className="application-success" role="status" aria-live="polite">
@@ -177,10 +215,13 @@ export default function SellerApplication() {
               OPTA examinera les informations et vous contactera avant toute
               proposition de partenariat.
             </p>
+            {result.linked ? (
+              <p>Cette candidature est rattachée à votre compte OPTA.</p>
+            ) : null}
             <a className="button button-primary" href="/vendeurs">Retour à l'espace vendeurs</a>
           </section>
         ) : !intakeConfigured ? (
-          <section className="application-error" role="status">
+          <section className="application-inactive" role="status">
             Le recueil de pré-candidatures n'est pas encore activé : la base
             sécurisée et le contact confidentialité doivent être configurés.
             Aucune donnée ne sera transmise depuis cette page.
@@ -207,7 +248,7 @@ export default function SellerApplication() {
                 </label>
                 <label>
                   E-mail
-                  <input name="email" type="email" maxLength={160} autoComplete="email" />
+                  <input name="email" type="email" maxLength={160} autoComplete="email" defaultValue={email} />
                 </label>
               </div>
             </fieldset>
@@ -252,8 +293,10 @@ export default function SellerApplication() {
             <div className="application-consent">
               <label>
                 <input type="checkbox" name="consent" required />
-                J'accepte que mes informations soient utilisées pour examiner
-                cette pré-candidature. <a href="/confidentialite">Lire la notice de confidentialité</a>.
+                <span>
+                  J'accepte que mes informations soient utilisées pour examiner
+                  cette pré-candidature. <a href="/confidentialite">Lire la notice de confidentialité</a>.
+                </span>
               </label>
             </div>
             <button className="button button-primary" type="submit">Envoyer ma candidature</button>

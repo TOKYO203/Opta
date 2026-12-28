@@ -8,12 +8,19 @@ Application web OPTA en cours de construction.
 - Cloudflare Workers via `@cloudflare/vite-plugin`.
 - Supabase sera connecté après validation du prototype SSR et des règles d'accès.
 
-## Pages publiques
+## Pages
 - `/` : présentation OPTA et collections en préparation.
 - `/catalogue` : état du catalogue et transparence sur les commandes.
 - `/vendeurs` : présentation du programme partenaire, principes de contrôle qualité et état du pilote.
 - `/vendeurs/candidature` : formulaire vendeur du pilote, soumis à Supabase avec RLS.
 - `/livreurs/candidature` : formulaire livreur du pilote, soumis à Supabase avec RLS.
+- `/panier` : panier local avec quantités, retrait et vidage.
+- `/checkout` : passage en caisse, désactivé par défaut.
+- `/historique-commandes` : historique privé des commandes du propriétaire.
+- `/vendeur/tableau-de-bord` : profil, publications et commandes du vendeur.
+- `/vendeur/soumettre-produit` : brouillons, photos et soumission produit.
+- `/livreur/tableau-de-bord` : profil, missions attribuées et historique du livreur.
+- `/admin/commandes/:id` : détail de commande, attribution de livreur et suivi des statuts.
 - `/healthz` : vérification de disponibilité.
 
 ## Commandes
@@ -22,11 +29,12 @@ Depuis ce dossier :
 
 - `npm ci` : installer les dépendances depuis le lockfile versionné.
 - `npm install` : mettre à jour le lockfile après un changement volontaire des dépendances.
+- `npm test` : exécuter les tests de non-régression (catalogue, panier, commandes, vendeur, livraison, sécurité et pages produit).
 - `npm run dev` : démarrer le développement local.
 - `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
 - `npm run build` : compiler l'application.
 - `npm run preview` : compiler puis lancer l'aperçu local.
-- `npm run check` : typecheck, build et dry-run Wrangler.
+- `npm run check` : tests, typecheck, build et dry-run Wrangler.
 - `npm run deploy` : construire puis déployer le Worker configuré dans `wrangler.toml`.
 
 ## Variables Cloudflare requises
@@ -36,6 +44,16 @@ Configurer uniquement la clé publishable/anon :
 
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
+
+Le checkout requiert en plus la variable non secrète `OPTA_CHECKOUT_ENABLED=true`
+et les migrations de commande appliquées dans l'environnement cible. Sans cette
+variable, la page reste sur l'écran d'indisponibilité et aucune commande n'est
+créée. Ne pas l'activer avant d'avoir appliqué et testé les migrations
+`20261227163000`, `20261228100000` et `20261228170000`.
+
+L'espace vendeur dépend des migrations `20261228180000` et `20261228181000`.
+L'espace livreur et le workflow de commande dépendent de la migration `20261228190000`.
+Le durcissement Storage de l'audit dépend de la migration `20261228200000`.
 
 Ne jamais configurer une clé `service_role` dans les variables d'environnement publiques.
 Sans ces variables, les formulaires restent visibles mais retournent explicitement que l'enregistrement n'est pas activé.

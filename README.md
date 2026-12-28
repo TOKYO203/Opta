@@ -42,6 +42,22 @@ La conception couvrira les espaces client, administration, publication, contrôl
 
 La documentation produit, les décisions, la feuille de route et la spécification des interfaces/workflows (`docs/INTERFACES_AND_WORKFLOWS.md`) sont maintenues dans le dossier `docs/`.
 
+- [Analyse de l'état du projet au 28 décembre 2026](docs/ANALYSE_2026-12-28.md)
+- [Audit et cartographie — objectif 01](docs/AUDIT_OBJECTIF_01.md)
+- [Stabilisation technique — objectif 02](docs/OBJECTIF_02_STABILISATION.md)
+- [Intégration de la PR #9 — objectif 03](docs/OBJECTIF_03_INTEGRATION.md)
+- [Back-office administrateur](docs/ADMIN_BACKOFFICE.md)
+- [Publication de produits](docs/PRODUCT_PUBLISHING.md)
+- [Gestion des images produits](docs/PRODUCT_IMAGE_MANAGEMENT.md)
+- [Fil d'actualité de la page d'accueil](docs/HOME_FEED.md)
+- [Fiche produit](docs/PRODUCT_DETAIL.md)
+- [Panier et commandes](docs/CART_AND_ORDERS.md)
+- [Espace vendeur](docs/SELLER_SPACE.md)
+- [Livraisons et opérations de commande](docs/DELIVERY_OPERATIONS.md)
+- [Audit de sécurité et non-régression](docs/SECURITY_AUDIT.md)
+- [Revue produit finale et finitions](docs/FINAL_PRODUCT_REVIEW.md)
+- [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
+
 ## État du projet — 27 décembre 2026
 
 - Vitrine de pré-lancement publiée sur [opta.carabin.workers.dev](https://opta.carabin.workers.dev).

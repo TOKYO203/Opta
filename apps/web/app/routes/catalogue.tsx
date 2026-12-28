@@ -1,8 +1,10 @@
 import { Link, useLoaderData, useSearchParams } from "react-router";
+import { useState } from "react";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { addToCart } from "../lib/cart";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -45,10 +47,29 @@ const originLabels: Record<string, string> = {
 };
 
 export default function Catalogue() {
-  const { categories, products, configured } = useLoaderData<typeof loader>();
+  const { categories, products, configured, error } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim().toLowerCase();
   const activeCategory = searchParams.get("categorie") ?? "tous";
+
+  const [addingId, setAddingId] = useState<string | null>(null);
+
+  function handleAddToCart(product: any) {
+    if (product.stock_quantity <= 0 || product.price_mga === null) return;
+    setAddingId(product.id);
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      slug: product.slug,
+      priceMga: product.price_mga,
+      currency: product.currency,
+      quantity: 1,
+      coverImageUrl: product.cover_image_url,
+      origin: product.origin,
+      productType: product.product_type,
+    });
+    setTimeout(() => setAddingId(null), 1500);
+  }
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
@@ -97,6 +118,7 @@ export default function Catalogue() {
             <button
               type="button"
               className={activeCategory === "tous" ? "filter-chip is-active" : "filter-chip"}
+              aria-pressed={activeCategory === "tous"}
               onClick={() => updateParam("categorie", "tous")}
             >
               Tous
@@ -106,6 +128,7 @@ export default function Catalogue() {
                 type="button"
                 key={category.id}
                 className={activeCategory === category.id ? "filter-chip is-active" : "filter-chip"}
+                aria-pressed={activeCategory === category.id}
                 onClick={() => updateParam("categorie", category.id)}
               >
                 {category.name}
@@ -114,7 +137,19 @@ export default function Catalogue() {
           </div>
         </section>
 
-        {filteredProducts.length > 0 ? (
+        {error ? (
+          <section className="catalogue-status-panel" role="alert" aria-live="polite" aria-label="Catalogue indisponible">
+            <div>
+              <span className="catalogue-status-label">Service indisponible</span>
+              <strong>Le catalogue ne peut pas être chargé</strong>
+              <p>
+                Les produits ne peuvent pas être vérifiés pour le moment. Cette
+                erreur ne signifie pas que le catalogue est vide.
+              </p>
+              <Link className="button button-light" to="/catalogue">Réessayer</Link>
+            </div>
+          </section>
+        ) : filteredProducts.length > 0 ? (
           <section className="product-grid" aria-labelledby="products-title">
             <div className="catalogue-section-heading">
               <p className="section-kicker">Produits publiés</p>
@@ -132,12 +167,50 @@ export default function Catalogue() {
                   </div>
                   <div className="product-card-body">
                     <p className="product-card-origin">{originLabels[product.origin] ?? product.origin}</p>
-                    <h3>{product.name}</h3>
+                    <h3>
+                      <Link className="product-card-link" to={`/catalogue/${product.slug}`}>
+                        {product.name}
+                      </Link>
+                    </h3>
                     {product.short_description ? <p>{product.short_description}</p> : null}
+                    <p
+                      className={`product-card-availability${
+                        product.stock_quantity > 0 ? " is-available" : " is-unavailable"
+                      }`}
+                    >
+                      {product.stock_quantity > 0 ? "En stock" : "Rupture de stock"}
+                    </p>
                     <div className="product-card-footer">
-                      <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+                      <div className="product-card-price">
+                        {product.compare_at_price_mga !== null
+                        && product.discount_percent > 0
+                        && product.compare_at_price_mga > (product.price_mga ?? 0) ? (
+                          <s className="product-card-old-price">
+                            {formatPrice(product.compare_at_price_mga, product.currency)}
+                          </s>
+                        ) : null}
+                        <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+                      </div>
                       <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
                     </div>
+                    <button
+                      type="button"
+                      className="button button-primary product-card-add"
+                      onClick={() => handleAddToCart(product)}
+                      disabled={
+                        addingId === product.id
+                        || product.stock_quantity <= 0
+                        || product.price_mga === null
+                      }
+                    >
+                      {addingId === product.id
+                        ? "Ajouté ✓"
+                        : product.stock_quantity <= 0
+                          ? "Indisponible"
+                          : product.price_mga === null
+                            ? "Prix à confirmer"
+                            : "Ajouter au panier"}
+                    </button>
                   </div>
                 </article>
               ))}
