@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getSupabaseAuthConfig } from "../lib/auth";
+import { getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
 import type { Route } from "./+types/forgot-password";
 
 export function meta({}: Route.MetaArgs) {
@@ -21,6 +21,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
+  if (!sameOrigin(request)) return Response.json({ error: "Requête refusée." }, { status: 403 });
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
   if (!config) return { error: "Service de réinitialisation non configuré." };
