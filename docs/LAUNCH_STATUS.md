@@ -4,6 +4,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Back-office administrateur — branche `feat/admin-backoffice` :** espace d'administration complet ajouté avec profils, RLS admin, RPC auditées et 9 sections. La migration `20261228130000_admin_backoffice.sql` est **non appliquée** et aucun déploiement n'a été effectué. Voir [ADMIN_BACKOFFICE.md](ADMIN_BACKOFFICE.md). Les sections historiques ci-dessous décrivent la PR #9 avant ce lot.
 
+> **Publication de produits — branche `feat/product-publishing` :** éditeur complet avec photos multiples, remise, variantes, aperçu en direct, brouillon, publication, dépublication, archivage et suppression confirmée. La migration `20261228140000_product_publishing.sql` et le bucket `product-images` sont **non appliqués**. Un test PostgreSQL embarqué (PGlite) valide les migrations, RLS, RPC et la persistance publique. Voir [PRODUCT_PUBLISHING.md](PRODUCT_PUBLISHING.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.

@@ -36,17 +36,18 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") ?? "").trim();
   const status = (url.searchParams.get("statut") ?? "").trim();
+  const flash = url.searchParams.has("deleted") ? "Le produit a été supprimé." : null;
 
   try {
     const products = await adminRpc<AdminProduct[]>(auth, "admin_list_products", {
       p_search: q || null,
       p_status: status || null,
     });
-    return data({ products, q, status, error: null }, { headers: auth.headers });
+    return data({ products, q, status, flash, error: null }, { headers: auth.headers });
   } catch (error) {
     console.error("Admin products load failed", error);
     return data(
-      { products: [] as AdminProduct[], q, status, error: "Les produits n'ont pas pu être chargés." },
+      { products: [] as AdminProduct[], q, status, flash, error: "Les produits n'ont pas pu être chargés." },
       { headers: auth.headers },
     );
   }
@@ -79,7 +80,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 }
 
 export default function AdminProductsPage() {
-  const { products, q, status, error } = useLoaderData<typeof loader>();
+  const { products, q, status, flash, error } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
 
   return (
@@ -87,9 +88,19 @@ export default function AdminProductsPage() {
       <PageHeader
         title="Produits"
         description="Consultez les produits réels et ouvrez ou suspendez leur publication. Chaque changement est journalisé."
+        actions={
+          <Link className="admin-button admin-button-primary" to="/admin/produits/nouveau">
+            Publier un produit
+          </Link>
+        }
       />
 
       <ActionFeedback data={actionData} />
+      {flash ? (
+        <p className="admin-alert admin-alert-success" role="status">
+          {flash}
+        </p>
+      ) : null}
       {error ? <AdminError>{error}</AdminError> : null}
 
       <Form className="admin-filters" method="get">
@@ -138,14 +149,29 @@ export default function AdminProductsPage() {
                   <td>
                     <strong>{product.name}</strong>
                     <small className="admin-cell-note">
-                      <Link className="admin-text-link" to={`/catalogue/${product.slug}`}>
-                        Voir la fiche publique
+                      <Link className="admin-text-link" to={`/admin/produits/${product.id}`}>
+                        Modifier
                       </Link>
+                      {product.status === "published" ? (
+                        <>
+                          {" · "}
+                          <Link className="admin-text-link" to={`/catalogue/${product.slug}`}>
+                            Voir la fiche publique
+                          </Link>
+                        </>
+                      ) : null}
                     </small>
                   </td>
                   <td>{product.product_type === "kit" ? "Kit" : "Article"}</td>
                   <td>{originLabels[product.origin] ?? product.origin}</td>
-                  <td>{formatMga(product.price_mga)}</td>
+                  <td>
+                    {formatMga(product.price_mga)}
+                    {product.compare_at_price_mga !== null ? (
+                      <small className="admin-cell-note">
+                        Avant remise : {formatMga(product.compare_at_price_mga)}
+                      </small>
+                    ) : null}
+                  </td>
                   <td>{product.stock_quantity}</td>
                   <td><StatusBadge value={product.status} labels={PRODUCT_STATUS_LABELS} /></td>
                   <td>{formatDate(product.updated_at)}</td>

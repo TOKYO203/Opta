@@ -47,6 +47,11 @@ export default function AdminDashboardPage() {
       <PageHeader
         title="Tableau de bord"
         description="Les chiffres ci-dessous sont lus en direct dans la base OPTA. Aucune statistique n'est simulée."
+        actions={
+          <Link className="admin-button admin-button-primary" to="/admin/produits/nouveau">
+            Publier un produit
+          </Link>
+        }
       />
 
       {error ? <AdminError>{error}</AdminError> : null}

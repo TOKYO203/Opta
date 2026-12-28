@@ -9,7 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types && react-router typegen",
     "typecheck": "npm run cf-typegen && tsc --noEmit",
-    "test": "node --test tests/catalogue.test.ts tests/auth-cookies.test.ts tests/sql-contracts.test.ts",
+    "test": "node --test tests/catalogue.test.ts tests/auth-cookies.test.ts tests/sql-contracts.test.ts tests/product-publishing-db.test.ts",
     "check": "npm run test && npm run typecheck && npm run build && wrangler deploy --dry-run"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.4",
+    "@electric-sql/pglite": "0.6.4",
     "@react-router/dev": "8.5.5",
     "@types/node": "24.10.1",
     "@types/react": "19.3.4",

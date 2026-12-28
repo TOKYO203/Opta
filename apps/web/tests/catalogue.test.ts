@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadCatalogue } from "../app/lib/supabase.ts";
+import { loadCatalogue, loadProductAssets } from "../app/lib/supabase.ts";
 
 const env = {
   SUPABASE_URL: "https://example.supabase.co",
@@ -45,6 +45,8 @@ test("loadCatalogue loads public rows without requesting ungranted columns", asy
             product_type: "kit",
             origin: "to_confirm",
             price_mga: 15000,
+            compare_at_price_mga: null,
+            discount_percent: 0,
             currency: "MGA",
             cover_image_url: null,
           },
@@ -63,6 +65,38 @@ test("loadCatalogue loads public rows without requesting ungranted columns", asy
   assert.equal(result.products.length, 1);
   assert.equal(result.products[0]?.name, "Kit scolaire");
   assert.equal(requestedUrls.some((url) => url.includes("published_at")), false);
+  const productsQuery = requestedUrls.find((url) => url.includes("/rest/v1/products?"));
+  assert.match(productsQuery ?? "", /discount_percent/);
+  assert.match(productsQuery ?? "", /compare_at_price_mga/);
+});
+
+test("loadProductAssets uses the public image and variant grants", async (t) => {
+  const requestedUrls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
+    const url = String(input);
+    requestedUrls.push(url);
+    if (url.includes("/rest/v1/product_images?")) {
+      return new Response(
+        JSON.stringify([
+          { id: "img-1", url: "https://example.supabase.co/photo.jpg", alt_text: "Kit", sort_order: 0, is_cover: true },
+        ]),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/rest/v1/product_variants?")) {
+      return new Response(
+        JSON.stringify([{ id: "variant-1", name: "Taille M", sort_order: 0 }]),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  });
+
+  const result = await loadProductAssets(env, "prod-1");
+
+  assert.equal(result.images.length, 1);
+  assert.equal(result.variants.length, 1);
+  assert.equal(requestedUrls.every((url) => !url.includes("stock_quantity")), true);
 });
 
 test("loadCatalogue returns an observable error when Supabase rejects a request", async (t) => {

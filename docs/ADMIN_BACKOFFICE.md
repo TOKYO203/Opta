@@ -16,7 +16,9 @@ Le point d'entrée est `/admin`. L'ancienne adresse `/admin/tableau-de-bord` red
 | Route | Contenu | Actions |
 |---|---|---|
 | `/admin` | Tableau de bord | Compteurs réels issus de la base |
-| `/admin/produits` | Liste des produits | Recherche, filtre de statut, publication et suspension |
+| `/admin/produits` | Liste des produits | Recherche, filtre de statut, publication/suspension et accès à l'éditeur |
+| `/admin/produits/nouveau` | Éditeur de publication | Photos multiples, prix, remise, catégorie, stock, variantes, aperçu en direct |
+| `/admin/produits/:id` | Modification d'un produit | Mise à jour, publication, dépublication, archivage et suppression confirmée |
 | `/admin/commandes` | Liste des commandes et nombre d'articles | Recherche, filtre de statut, lecture seule |
 | `/admin/utilisateurs` | Comptes et rôles | Attribution des rôles client, vendeur, livreur ou administrateur |
 | `/admin/vendeurs` | Candidatures vendeurs et profils vendeurs | Examen, approbation, refus, demande d'information |
@@ -85,18 +87,18 @@ Les rôles vendeur et livreur sont également lus dans le profil par les routes 
 
 ## 6. Vérifications
 
-- `npm test` : **13 tests, 13 réussites** ;
+- `npm test` : **18 tests, 18 réussites** (dont le test d'intégration PostgreSQL/PGlite de la publication de produits) ;
 - `npm run check` : tests, typecheck, build client/SSR et dry-run Wrangler réussis ;
 - analyse syntaxique SQL avec `pglast` : les 8 migrations passent ;
 - smoke tests SSR : routes publiques en 200, routes admin non authentifiées en 302 vers `/connexion`, `/admin/tableau-de-bord` en 302 vers `/admin`, route inconnue en 404 ;
 - aucune erreur serveur dans les journaux du preview ;
 - aucun changement de production.
 
-**Limite de validation :** les migrations n'ont pas été exécutées dans une instance PostgreSQL complète pendant cette session (environnement local Windows sans PostgreSQL exploitable). Les contrats SQL sont testés statiquement ; les tests d'exécution RLS/RPC restent à faire sur une base isolée avant toute application en production.
+**Validation PostgreSQL :** le lot [Publication de produits](PRODUCT_PUBLISHING.md) ajoute un test PGlite qui applique toutes les migrations, y compris celle du back-office, et exerce les RPC et RLS avec des rôles admin, client et anon. Le service Supabase hébergé et le service Storage réel ne sont pas testés ; aucune migration n'est appliquée en production.
 
 ## 7. Limites fonctionnelles restantes
 
-- pas encore de création/édition complète d'un produit depuis le back-office (liste et publication/suspension seulement) ;
+- la création et l'édition complètes des produits sont couvertes par le lot [Publication de produits](PRODUCT_PUBLISHING.md) ;
 - commandes en lecture seule, sans machine à états de traitement ;
 - demandes en attente en lecture, avec traitement des candidatures dans leurs espaces dédiés ;
 - pas encore de décision qualité complète ni de gestion de stock/achats ;

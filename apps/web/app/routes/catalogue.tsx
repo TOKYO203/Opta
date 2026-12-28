@@ -183,7 +183,16 @@ export default function Catalogue() {
                     </h3>
                     {product.short_description ? <p>{product.short_description}</p> : null}
                     <div className="product-card-footer">
-                      <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+                      <div className="product-card-price">
+                        {product.compare_at_price_mga !== null
+                        && product.discount_percent > 0
+                        && product.compare_at_price_mga > (product.price_mga ?? 0) ? (
+                          <s className="product-card-old-price">
+                            {formatPrice(product.compare_at_price_mga, product.currency)}
+                          </s>
+                        ) : null}
+                        <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+                      </div>
                       <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
                     </div>
                     <button

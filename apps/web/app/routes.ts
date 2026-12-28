@@ -19,6 +19,8 @@ export default [
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
     route("produits", "routes/admin/products.tsx"),
+    route("produits/nouveau", "routes/admin/product-new.tsx"),
+    route("produits/:id", "routes/admin/product-edit.tsx"),
     route("commandes", "routes/admin/orders.tsx"),
     route("utilisateurs", "routes/admin/users.tsx"),
     route("vendeurs", "routes/admin/sellers.tsx"),

@@ -21,8 +21,24 @@ export type CatalogueProduct = {
   product_type: string;
   origin: string;
   price_mga: number | null;
+  compare_at_price_mga: number | null;
+  discount_percent: number;
   currency: string;
   cover_image_url: string | null;
+};
+
+export type CatalogueProductImage = {
+  id: string;
+  url: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_cover: boolean;
+};
+
+export type CatalogueProductVariant = {
+  id: string;
+  name: string;
+  sort_order: number;
 };
 
 export type CatalogueLoadError = "unavailable" | null;
@@ -76,7 +92,7 @@ export async function loadCatalogue(env: unknown): Promise<{
         "products",
         // published_at is not part of the public column grants. Keep the public
         // query aligned with the granted columns and sort by a public field.
-        "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,currency,cover_image_url&status=eq.published&order=name.asc",
+        "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,compare_at_price_mga,discount_percent,currency,cover_image_url&status=eq.published&order=name.asc",
       ),
     ]);
 
@@ -84,5 +100,36 @@ export async function loadCatalogue(env: unknown): Promise<{
   } catch (error) {
     console.error("Catalogue load failed", error);
     return { configured: true, categories: [], products: [], error: "unavailable" };
+  }
+}
+
+export async function loadProductAssets(
+  env: unknown,
+  productId: string,
+): Promise<{
+  images: CatalogueProductImage[];
+  variants: CatalogueProductVariant[];
+}> {
+  const config = getSupabaseConfig(env);
+  if (!config) return { images: [], variants: [] };
+
+  try {
+    const productFilter = encodeURIComponent(productId);
+    const [images, variants] = await Promise.all([
+      selectRows<CatalogueProductImage>(
+        config,
+        "product_images",
+        `select=id,url,alt_text,sort_order,is_cover&product_id=eq.${productFilter}&order=sort_order.asc`,
+      ),
+      selectRows<CatalogueProductVariant>(
+        config,
+        "product_variants",
+        `select=id,name,sort_order&product_id=eq.${productFilter}&order=sort_order.asc`,
+      ),
+    ]);
+    return { images, variants };
+  } catch (error) {
+    console.error("Product media load failed", error);
+    return { images: [], variants: [] };
   }
 }

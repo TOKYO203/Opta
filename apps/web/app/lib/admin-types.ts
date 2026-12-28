@@ -39,6 +39,8 @@ export type AdminProduct = {
   product_type: string;
   origin: string;
   price_mga: number | null;
+  compare_at_price_mga: number | null;
+  discount_percent: number;
   currency: string;
   stock_quantity: number;
   status: string;
@@ -46,6 +48,28 @@ export type AdminProduct = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type AdminProductImage = {
+  id: string;
+  url: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_cover: boolean;
+};
+
+export type AdminProductVariant = {
+  id: string;
+  name: string;
+  sku: string | null;
+  stock_quantity: number;
+  sort_order: number;
+};
+
+export type AdminProductDetail = {
+  product: AdminProduct;
+  images: AdminProductImage[];
+  variants: AdminProductVariant[];
 };
 
 export type AdminCategory = {

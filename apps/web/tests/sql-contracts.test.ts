@@ -20,6 +20,11 @@ const adminMigration = readFileSync(
   "utf8",
 );
 
+const publishingMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228140000_product_publishing.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -89,4 +94,52 @@ test("the admin server helper never references a service-role key", () => {
     "utf8",
   );
   assert.doesNotMatch(source, /service_role|SERVICE_ROLE/i);
+});
+
+test("product publishing protects photos and variants with RLS and public read policies", () => {
+  assert.match(publishingMigration, /create table if not exists public\.product_images/i);
+  assert.match(publishingMigration, /create table if not exists public\.product_variants/i);
+  assert.match(publishingMigration, /alter table public\.product_images enable row level security/i);
+  assert.match(publishingMigration, /alter table public\.product_variants enable row level security/i);
+  assert.match(publishingMigration, /Public can read images of published products/i);
+  assert.match(publishingMigration, /Public can read variants of published products/i);
+  assert.doesNotMatch(publishingMigration, /grant\s+insert\s+on\s+public\.product_images/i);
+  assert.doesNotMatch(publishingMigration, /grant\s+insert\s+on\s+public\.product_variants/i);
+  assert.match(
+    publishingMigration,
+    /grant select \(id, product_id, name, sort_order\)\s+on public\.product_variants to anon, authenticated/i,
+  );
+});
+
+test("product publishing RPCs are permission-checked, audited and status-controlled", () => {
+  for (const name of ["admin_save_product", "admin_get_product", "admin_delete_product"]) {
+    const start = publishingMigration.indexOf(`create or replace function public.${name}(`);
+    assert.notEqual(start, -1, `Missing product RPC ${name}`);
+    const end = publishingMigration.indexOf("$$;", start);
+    assert.notEqual(end, -1, `Unterminated product RPC ${name}`);
+    const body = publishingMigration.slice(start, end);
+    assert.match(body, /has_admin_permission\(/, `${name} must check a permission`);
+  }
+
+  const saveStart = publishingMigration.indexOf("create or replace function public.admin_save_product(");
+  const saveEnd = publishingMigration.indexOf("$$;", saveStart);
+  const saveBody = publishingMigration.slice(saveStart, saveEnd);
+  assert.match(saveBody, /v_status not in \('draft', 'in_review', 'needs_changes', 'approved', 'published', 'suspended', 'archived'\)/);
+  assert.match(saveBody, /admin_log_event\(/);
+  assert.match(saveBody, /compare_at_price_mga/);
+
+  const deleteStart = publishingMigration.indexOf("create or replace function public.admin_delete_product(");
+  const deleteEnd = publishingMigration.indexOf("$$;", deleteStart);
+  const deleteBody = publishingMigration.slice(deleteStart, deleteEnd);
+  assert.match(deleteBody, /p_confirmed is not true/);
+  assert.match(deleteBody, /product_deleted/);
+});
+
+test("product photo storage is restricted to administrators", () => {
+  assert.match(publishingMigration, /insert into storage\.buckets/i);
+  assert.match(publishingMigration, /'product-images'/);
+  assert.match(publishingMigration, /Admins can upload product images/i);
+  assert.match(publishingMigration, /Admins can update product images/i);
+  assert.match(publishingMigration, /Admins can delete product images/i);
+  assert.match(publishingMigration, /has_admin_permission\('products\.write'\)/);
 });

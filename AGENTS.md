@@ -379,10 +379,45 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - smoke SSR manuel : les 9 sections `/admin` redirigent en 302 vers `/connexion` sans session ; les routes publiques restent en 200.
 
 **Limites :**
-- la migration n'a pas été exécutée sur une instance PostgreSQL complète ; les tests RLS/RPC réels restent à faire avant production ;
+- lors du lot back-office, la migration n'avait pas été exécutée sur une instance PostgreSQL complète ; le test PGlite de la section 23 exécute désormais toutes les migrations et les RPC/RLS ;
 - la première nomination d'admin doit être faite hors interface ;
-- produits : liste et publication/suspension seulement, pas de création/édition complète ;
+- produits : liste et publication/suspension (la création/édition complète est livrée dans la section 23) ;
 - commandes, demandes en attente et historique sont en lecture ; les candidatures se traitent dans Vendeurs/Livreurs ;
-- pas encore de décision qualité, stock, images ou fournisseurs dans ce back-office.
+- décision qualité et fournisseurs restent hors périmètre ; le stock et les images sont couverts depuis par la section 23.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 23. Publication de produits — 28 décembre 2026
+
+**Branche locale :** `feat/product-publishing`.
+**Migration :** `supabase/migrations/20261228140000_product_publishing.sql` (non appliquée).
+**Documentation :** `docs/PRODUCT_PUBLISHING.md`.
+
+**Implémenté :**
+- éditeur `/admin/produits/nouveau` et `/admin/produits/:id` accessible depuis le tableau de bord et la liste des produits ;
+- photos multiples avec envoi serveur vers le bucket Supabase Storage public `product-images` et politiques d'écriture réservées aux administrateurs ;
+- prix normal, réduction 0–90 %, prix courant et prix de référence calculés côté serveur ;
+- catégorie, type, origine, stock, variantes avec stock et référence ;
+- aperçu en direct dans le navigateur, puis validation et enregistrement serveur ;
+- brouillon, publication immédiate, modification, dépublication (`approved`), archivage et suppression confirmée ;
+- suppression définitive avec contrôle serveur `p_confirmed`, cascade des photos et variantes, audit ;
+- reprise des anciennes `cover_image_url` dans `product_images` lors de la migration ;
+- lecture publique des photos et variantes uniquement pour les produits publiés ;
+- prix barré et remise sur le catalogue, galerie de photos et variantes sur la fiche produit ;
+- RPC `admin_save_product`, `admin_get_product`, `admin_delete_product` avec permissions, `search_path = ''` et audit.
+
+**Vérifications observées :**
+- `npm test` : 18 tests, 18 réussites ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : les 9 migrations sont syntaxiquement valides ;
+- `apps/web/tests/product-publishing-db.test.ts` : migrations appliquées dans PostgreSQL embarqué (PGlite) ; persistance produit, photos, variantes, remise, stock, RLS admin/client/anon, refus des RPC client, dépublication, suppression non confirmée refusée, suppression confirmée et cascade vérifiées ;
+- smoke SSR : `/admin/produits/nouveau` et `/admin/produits/:id` renvoient 302 vers `/connexion` sans session.
+
+**Limites :**
+- variantes : nom, référence et stock uniquement ; pas de prix propre ni de sélection dans le panier ;
+- pas de purge automatique des objets Storage remplacés ou retirés d'un produit ;
+- pas de retraitement d'image (compression, recadrage, orientation) ;
+- le test PostgreSQL local émule les schémas `auth` et `storage` de Supabase ; il ne valide pas le service Storage réel ;
+- appliquer la migration avant de déployer ce code, car la lecture publique sélectionne les nouvelles colonnes.
+
+**Production :** aucune migration, aucun bucket créé en production, aucune donnée modifiée, aucun secret changé, aucun déploiement.

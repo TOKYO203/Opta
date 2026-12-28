@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLoaderData, useParams } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { loadCatalogue } from "../lib/supabase";
+import { loadCatalogue, loadProductAssets } from "../lib/supabase";
 import { addToCart } from "../lib/cart";
 import { addToWishlist, isInWishlist, removeFromWishlist } from "../lib/wishlist";
 import { getReviews, submitReview, averageRating } from "../lib/reviews";
@@ -19,16 +19,25 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const catalogue = await loadCatalogue(env);
+  const product = catalogue.products.find((candidate) => candidate.slug === params.slug);
+  const assets = product
+    ? await loadProductAssets(env, product.id)
+    : { images: [], variants: [] };
   // Only the public Supabase client configuration may cross the server/client boundary.
   const runtimeEnv = env as { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
   const publicSupabaseConfig = {
     SUPABASE_URL: typeof runtimeEnv.SUPABASE_URL === "string" ? runtimeEnv.SUPABASE_URL : "",
     SUPABASE_ANON_KEY: typeof runtimeEnv.SUPABASE_ANON_KEY === "string" ? runtimeEnv.SUPABASE_ANON_KEY : "",
   };
-  return { ...catalogue, publicSupabaseConfig };
+  return {
+    ...catalogue,
+    images: assets.images,
+    variants: assets.variants,
+    publicSupabaseConfig,
+  };
 }
 
 const originLabels: Record<string, string> = {
@@ -53,12 +62,18 @@ function ratingStars(rating: number): string {
 
 
 export default function ProductDetailPage() {
-  const { products, configured, publicSupabaseConfig, error } = useLoaderData<typeof loader>();
+  const { products, images, variants, configured, publicSupabaseConfig, error } = useLoaderData<typeof loader>();
   const params = useParams();
   const slug = params.slug || "";
   const product = products.find((p) => p.slug === slug);
+  const gallery = images.length > 0
+    ? images.map((image) => image.url)
+    : product?.cover_image_url
+      ? [product.cover_image_url]
+      : [];
 
   const [adding, setAdding] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewUserName, setReviewUserName] = useState("");
@@ -67,6 +82,14 @@ export default function ProductDetailPage() {
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [inWishlistState, setInWishlistState] = useState(false);
+
+  const selectedImageUrl = gallery[selectedImage] ?? gallery[0] ?? null;
+  const hasDiscount = Boolean(
+    product
+    && product.discount_percent > 0
+    && product.compare_at_price_mga !== null
+    && product.compare_at_price_mga > (product.price_mga ?? 0),
+  );
 
   useEffect(() => {
     if (product) {
@@ -179,11 +202,29 @@ export default function ProductDetailPage() {
     <section className="product-detail" aria-label="Détail du produit">
       <div className="product-detail-grid">
         <div className="product-detail-media">
-          {product.cover_image_url ? (
-            <img src={product.cover_image_url} alt={product.name} />
-          ) : (
-            <span className="product-card-placeholder">OPTA</span>
-          )}
+          <div className="product-detail-main-image">
+            {selectedImageUrl ? (
+              <img src={selectedImageUrl} alt={product.name} />
+            ) : (
+              <span className="product-card-placeholder">OPTA</span>
+            )}
+          </div>
+          {gallery.length > 1 ? (
+            <div className="product-detail-gallery" aria-label="Photos du produit">
+              {gallery.map((url, index) => (
+                <button
+                  type="button"
+                  key={`${url}-${index}`}
+                  className={index === selectedImage ? "product-detail-thumb product-detail-thumb-active" : "product-detail-thumb"}
+                  onClick={() => setSelectedImage(index)}
+                  aria-label={`Afficher la photo ${index + 1}`}
+                  aria-pressed={index === selectedImage}
+                >
+                  <img src={url} alt="" />
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="product-detail-info">
@@ -192,9 +233,26 @@ export default function ProductDetailPage() {
           {product.short_description ? <p className="product-detail-short">{product.short_description}</p> : null}
 
           <div className="product-detail-price">
+            {hasDiscount ? (
+              <s>{formatPrice(product.compare_at_price_mga ?? product.price_mga, product.currency)}</s>
+            ) : null}
             <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+            {hasDiscount ? (
+              <span className="product-discount-badge">-{product.discount_percent} %</span>
+            ) : null}
             <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
           </div>
+
+          {variants.length > 0 ? (
+            <div className="product-detail-variants">
+              <h2>Variantes disponibles</h2>
+              <ul>
+                {variants.map((variant) => (
+                  <li key={variant.id}>{variant.name}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {product.description ? (
             <div className="product-detail-description">
