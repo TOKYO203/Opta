@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { signUp, signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
+import { signUp, signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig, sameOrigin, getUser } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/register";
@@ -21,7 +21,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const { accessToken } = getAuthCookies(request);
   if (accessToken) {
-    return redirect("/compte");
+    const user = await getUser(env, accessToken);
+    if (user) return redirect("/compte");
   }
   const config = getSupabaseAuthConfig(env);
   return { configured: !!config };
@@ -83,8 +84,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+    if (password.length < 8) {
+      setError("Le mot de passe doit contenir au moins 8 caractères.");
       setSubmitting(false);
       return;
     }
