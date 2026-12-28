@@ -293,3 +293,16 @@ Added `createAuthenticatedOrder` in `apps/web/app/lib/orders.ts` as a typed Post
 **Critical validation status:** migration has not been applied to any database and has not been exercised against PostgreSQL; RPC integration has not been run. CI must validate TypeScript/build, but cannot validate SQL runtime semantics. Before enabling checkout: run migration in disposable Supabase/local PostgreSQL, add SQL tests for stock races, rollback, invalid payload, duplicate lines, replay/idempotency, and verify RLS/grants. Add rate limiting and refresh-aware sessions. No production migration/deployment.
 
 Current PR #9 head at code change: `6f76f5685116f32a5f707900dc3387f3c760eb47`, 70 ahead / 2 behind main, draft and unmerged. CI run for this exact commit not yet returned at note time.
+
+
+## 19. Order RPC security review and CI coverage — 2026-12-28
+
+A follow-up review caught and corrected a malformed quantity-validation expression in the first draft of the new order migration before merge or production use. The migration was rewritten and re-reviewed. Current implementation pins `search_path = ''`, fully qualifies application tables, serializes same-user/idempotency-key retries with an advisory transaction lock, locks product rows in sorted order, validates quantities and aggregate limits, derives all commercial snapshots from `products`, and uses a 64-bit random UUID-derived reference token. No `gen_random_bytes` extension lookup remains.
+
+Added pgTAP test file `supabase/tests/20261228100000_create_authenticated_orders.test.sql` (5 assertions): function is SECURITY DEFINER, empty search path pinned, anon cannot execute, authenticated can execute, unauthenticated execution rejected. These are local database tests and have NOT been run against a disposable PostgreSQL instance yet.
+
+Updated `.github/workflows/opta-web-validation.yml` to trigger for `supabase/migrations/**` and `supabase/tests/**`, and added a static SQL security-contract check. Run `52274940203` (#163) passed all steps including the new static check, npm audit, typecheck/build/dry-run and SSR smoke test. It ran before the final reference-entropy-only tweak to the SQL migration; a fresh run for the latest head must be checked separately.
+
+Read-only production inspection (project `qnozqojflnbrbzphcbvb`): public schema currently contains only `categories` and `products`; applied migration ledger contains only the four catalogue migrations. Security issue scan returned no warning-level findings. This confirms the operations/orders migrations have not been applied in production. Do not apply them during this sprint.
+
+PR #9 remains draft and diverged from main (77 ahead / 2 behind at the latest code review); no merge, production migration or deployment.
