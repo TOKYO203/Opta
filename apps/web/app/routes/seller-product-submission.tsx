@@ -15,7 +15,6 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     return redirect("/connexion", { headers });
   }
   if (user.appMetadata?.role !== "seller" || !user.appMetadata?.seller_profile_id) return redirect("/compte");
-  if (user.appMetadata?.role !== "seller" || !user.appMetadata?.seller_profile_id) return redirect("/compte");
   const headers = new Headers();
   for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
   return data({ sellerProfileId: user.appMetadata.seller_profile_id }, { headers });
