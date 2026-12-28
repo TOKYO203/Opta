@@ -223,3 +223,26 @@ Fix committed as `f58fa56d0620ec1a69b70a3a950e190306f2dbcb`: removed direct INSE
 5. Keep checkout, order creation, review writes, seller submission, and reference-only tracking fail-closed.
 
 GitHub's `mergeable=true` means only that GitHub sees no immediate merge conflict; it is not security approval or evidence that the PR is ready.
+
+
+## 14. Session update — 2026-12-28 (PR #9 continuation)
+
+Verified current PR head: `88f3077a8d322fbe85535d56338033ab629f8384`. PR #9 remains open and draft; GitHub reports `mergeable=true`. Compare against `main`: 51 commits ahead and 2 behind, still diverged. No review submissions or inline review threads are recorded.
+
+Changes since the previous handoff:
+- `apps/web/app/routes/account.tsx`: removed wording that instructed customers to track orders using a reference while reference-only tracking is disabled. Account now says secure tracking will be available once orders are enabled. Commit `2b53c91dc74cba52dc8da0031771f3179f2cdfa1`.
+- `apps/web/app/routes/register.tsx`: aligned client and UI password minimum with server validation at 8 characters. Commits `b8987e094b1f9a33d51242423243f4f5db66dd01`.
+- `apps/web/app/routes/login.tsx`: removed redirect based only on presence of an access-token cookie; cookie presence is not proof of a valid session. Removed now-unused import. Commits `0cd7d2e8e5076e349d81fb290b70c9e001c7e467` and `88f3077a8d322fbe85535d56338033ab629f8384`.
+
+CI: run `52270623487` (workflow run #142) completed successfully on exact head `88f3077a8d322fbe85535d56338033ab629f8384`. Install, dependency advisory reporting, typecheck/build/dry-run, SSR smoke test, artifact preservation and job completion all succeeded.
+
+Merge remains on HOLD. The two commits missing from main include the merged PR #6 visual refresh and related route/CSS/header/workflow changes. They overlap files also changed by PR #9 (notably app CSS, header, catalogue, route wiring and CI workflow). They must be integrated and their combined diff reviewed; GitHub `mergeable=true` alone is not enough. The available GitHub connector exposes no safe update-branch/rebase operation in this session, so no synthetic merge commit or force update was attempted.
+
+Further audit findings / remaining work:
+- Session refresh helper is not wired into loaders; authenticated routes still call `getUser` with access token only. Implement refresh and Set-Cookie propagation before session expiry handling is complete.
+- Password reset request exists, but reset callback/completion flow is absent.
+- No dedicated unit/integration test framework or scripts are configured in `apps/web/package.json`; current CI is build/typecheck/dry-run/SSR smoke, not behavioral security testing.
+- Checkout/orders, seller writes, review writes, admin mutations, and reference-only tracking remain disabled or unimplemented. Keep fail-closed.
+- No production migration, production data mutation, secret change, Worker deployment, merge, or product publication occurred.
+
+Next steps: (1) integrate the two main commits with an actual branch update/rebase workflow, inspect conflicts and resulting diff; (2) implement refresh-aware session helper with response cookie propagation for account/admin/seller loaders and logout; (3) add reset completion route and security tests; (4) implement isolated DB/RLS tests and transactional order RPC/API; (5) only then consider merge after full human/security review.
