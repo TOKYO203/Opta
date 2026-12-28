@@ -1,6 +1,6 @@
-import { Link, redirect } from "react-router";
+import { Link, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getUser, getAuthCookies } from "../lib/auth";
+import { resolveAuthUser } from "../lib/auth";
 import type { Route } from "./+types/admin-dashboard";
 
 export function meta({}: Route.MetaArgs) {
@@ -9,13 +9,18 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { accessToken } = getAuthCookies(request);
-  if (!accessToken) return redirect("/connexion");
-  const user = await getUser(env, accessToken);
-  if (!user) return redirect("/connexion");
+  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
+  if (!user) {
+    const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
+    return redirect("/connexion", { headers });
+  }
   // Authorization data must be server-controlled app_metadata, never user_metadata.
   if (user.appMetadata?.role !== "admin") return redirect("/");
-  return { user: { id: user.id, email: user.email } };
+  // Authorization data must be server-controlled app_metadata, never user_metadata.
+  if (user.appMetadata?.role !== "admin") return redirect("/");
+  const headers = new Headers();
+  for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
+  return data({ user: { id: user.id, email: user.email } }, { headers });
 }
 
 export default function AdminDashboardPage() {
