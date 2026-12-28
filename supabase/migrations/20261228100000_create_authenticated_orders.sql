@@ -25,7 +25,7 @@ create or replace function public.create_authenticated_order(
 returns table(order_id uuid, order_reference text, total_mga bigint)
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -98,7 +98,7 @@ begin
   end if;
 
   v_order_id := gen_random_uuid();
-  v_reference := 'OPTA-' || upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 12));
+  v_reference := 'OPTA-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
 
   insert into public.orders (
     id, user_id, idempotency_key, reference, customer_name,
