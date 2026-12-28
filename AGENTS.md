@@ -188,6 +188,25 @@ Next 30-minute work block:
 4. Add cart unit tests for malformed localStorage, duplicate IDs, quantity caps, invalid prices and update/remove/clear behavior.
 5. Do not re-enable checkout before server-side price/stock validation, atomic transaction and idempotency are implemented and tested.
 
+## 13. Authentication request-origin hardening — 2026-12-28
+
+A further review found that the `sameOrigin` helper existed but was not enforced by state-changing authentication actions. The helper is now exported and enforced before parsing/submitting forms in:
+- login action;
+- registration action;
+- account logout action;
+- password-recovery action.
+
+Cross-origin or origin-less POST requests fail closed. Login, registration and recovery return HTTP 403 JSON; logout redirects without clearing or changing the session. This complements SameSite cookies; it does not replace the need for full session refresh lifecycle, reset-password completion, rate limiting, and automated CSRF/session tests.
+
+Commits:
+- `d6c479caed3473145d5fc544f9ce274b67aaeb1e` helper export
+- `9af3d02a437326212919bf724d2fc66e3c65b672` login
+- `baa90c46a08529d4bd2e8a70adeface82d98550a` registration
+- `10ef76d0cff67fddf9deedae931e26d4c04b10bd` logout
+- `606c73d3a7e01d662187a67770dda7878c5d9ac8` password recovery
+
+CI must be checked again on the latest branch head. No merge, production migration, or deployment performed.
+
 ## 12. Merge-readiness review — 2026-12-28
 
 PR #9 was rechecked: open, draft, GitHub reports mergeable=true, current branch was 37 commits ahead / 2 behind main before the latest review fix. No submitted PR reviews or inline review threads were returned. CI run `52266203630` passed for head `84278002b86ab0f9908e0a71265174b01842b089`.
