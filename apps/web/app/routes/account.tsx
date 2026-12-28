@@ -1,4 +1,4 @@
-import { Link, useLoaderData, redirect } from "react-router";
+import { Link, useLoaderData, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { resolveAuthUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
@@ -26,7 +26,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
   const headers = new Headers();
   for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
-  return Response.json({ user, configured: true }, { headers });
+  return data({ user, configured: true }, { headers });
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
