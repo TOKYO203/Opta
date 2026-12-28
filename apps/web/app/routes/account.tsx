@@ -24,8 +24,9 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     return redirect("/connexion", { headers });
   }
 
-  const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
-  return Response.json({ user, configured: true }, { headers: Object.fromEntries(headers) });
+  const headers = new Headers();
+  for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
+  return Response.json({ user, configured: true }, { headers });
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
