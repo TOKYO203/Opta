@@ -16,7 +16,7 @@ export function getSupabaseConfig(env: unknown): { url: string; anonKey: string 
 export async function createOrder(
   _env: unknown,
   _data: { customerName: string; customerPhone: string; deliveryAddress: string; totalMga: number; items: OrderItem[] },
-): Promise<{ ok: false; error: string }> {
+): Promise<{ ok: true; reference: string; orderId: string } | { ok: false; error: string }> {
   return { ok: false, error: "La prise de commande en ligne est temporairement indisponible pendant la sécurisation du service. Aucun paiement n'a été effectué." };
 }
 
