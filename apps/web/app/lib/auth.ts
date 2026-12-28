@@ -1,241 +1,138 @@
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://qnozqojflnbrbzphcbvb.supabase.co";
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpvcB9Q paramount eyJhbGciOiJIUzI1NiJ9";
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-    detectSessionInUrl: false,
-  },
-});
-
 export type AuthUser = {
   id: string;
   email: string;
-  userMetadata?: {
-    display_name?: string;
-  };
+  userMetadata?: { display_name?: string };
+  appMetadata?: { role?: string; seller_profile_id?: string };
 };
 
 export type AuthSession = {
   accessToken: string;
   refreshToken: string;
+  expiresIn: number;
   user: AuthUser;
 };
 
-type AuthEnv = {
-  SUPABASE_URL?: string;
-  SUPABASE_ANON_KEY?: string;
-};
+type AuthEnv = { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
 
 export function getSupabaseAuthConfig(env: unknown): { url: string; anonKey: string } | null {
   const runtimeEnv = env as AuthEnv;
   const url = runtimeEnv.SUPABASE_URL?.trim();
   const anonKey = runtimeEnv.SUPABASE_ANON_KEY?.trim();
   if (!url || !anonKey) return null;
-  return { url: url.replace(/\/+$/, ""), anonKey };
-}
-
-export async function signUp(
-  env: unknown,
-  email: string,
-  password: string,
-  displayName?: string,
-): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string }> {
-  const config = getSupabaseAuthConfig(env);
-  if (!config) {
-    return { ok: false, error: "Service d'authentification non configuré." };
-  }
-
   try {
-    const body = JSON.stringify({
-      email,
-      password,
-      data: { display_name: displayName },
-    });
-
-    const res = await fetch(`${config.url}/auth/v1/signup`, {
-      method: "POST",
-      headers: {
-        apikey: config.anonKey,
-        "content-type": "application/json",
-      },
-      body,
-    });
-
-    const data = (await res.json()) as
-      | { error_description?: string; msg?: string; user: AuthUser }
-      | undefined;
-
-    if (!res.ok) {
-      const msg = data?.error_description || data?.msg || "Échec de l'inscription.";
-      return { ok: false, error: msg as string };
-    }
-
-    if (!data?.user?.id) {
-      return { ok: false, error: "Inscription réussie mais utilisateur non créé." };
-    }
-
-    return {
-      ok: true,
-      user: {
-        id: data.user.id,
-        email: data.user.email,
-        userMetadata: data.user.userMetadata,
-      },
-    };
-  } catch {
-    return { ok: false, error: "Erreur réseau. Réessayez." };
-  }
-}
-
-export async function signIn(
-  env: unknown,
-  email: string,
-  password: string,
-): Promise<{ ok: true; session: AuthSession } | { ok: false; error: string }> {
-  const config = getSupabaseAuthConfig(env);
-  if (!config) {
-    return { ok: false, error: "Service d'authentification non configuré." };
-  }
-
-  try {
-    const body = JSON.stringify({ email, password });
-
-    const res = await fetch(`${config.url}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: {
-        apikey: config.anonKey,
-        "content-type": "application/json",
-      },
-      body,
-    });
-
-    const data = (await res.json()) as
-      | {
-          access_token?: string;
-          refresh_token?: string;
-          user: AuthUser;
-          error_description?: string;
-          msg?: string;
-        }
-      | undefined;
-
-    if (!res.ok) {
-      const msg = data?.error_description || data?.msg || "Identifiants invalides.";
-      return { ok: false, error: msg as string };
-    }
-
-    const accessToken = data?.access_token;
-
-    if (!accessToken) {
-      return { ok: false, error: "Connexion réussie mais jeton manquant." };
-    }
-
-    const user = data?.user ?? {
-      id: "",
-      email: "",
-      userMetadata: {},
-    };
-
-    return {
-      ok: true,
-      session: {
-        accessToken,
-        refreshToken: data?.refresh_token ?? "",
-        user: {
-          id: user.id,
-          email: user.email,
-          userMetadata: user.userMetadata,
-        },
-      },
-    };
-  } catch {
-    return { ok: false, error: "Erreur réseau. Réessayez." };
-  }
-}
-
-export async function signOut(
-  env: unknown,
-  accessToken: string,
-): Promise<{ ok: boolean }> {
-  const config = getSupabaseAuthConfig(env);
-  if (!config) return { ok: false };
-
-  try {
-    await fetch(`${config.url}/auth/v1/logout`, {
-      method: "POST",
-      headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-    return { ok: true };
-  } catch {
-    return { ok: false };
-  }
-}
-
-export async function getUser(
-  env: unknown,
-  accessToken: string,
-): Promise<AuthUser | null> {
-  const config = getSupabaseAuthConfig(env);
-  if (!config) return null;
-
-  try {
-    const res = await fetch(`${config.url}/auth/v1/user`, {
-      headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    if (!res.ok) return null;
-
-    const data = (await res.json()) as
-      | { id: string; email: string; user_metadata?: { display_name?: string } }
-      | null;
-
-    if (!data?.id) return null;
-
-    return {
-      id: data.id,
-      email: data.email,
-      userMetadata: data.user_metadata,
-    };
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co")) return null;
+    return { url: parsed.origin, anonKey };
   } catch {
     return null;
   }
 }
 
-export function getAuthCookies(request: Request): { accessToken?: string; refreshToken?: string } {
-  const cookie = request.headers.get("cookie") || "";
-  const cookies: Record<string, string> = {};
-  for (const part of cookie.split(";")) {
-    const [key, ...value] = part.trim().split("=");
-    if (key) cookies[key] = decodeURIComponent(value.join("="));
-  }
-  return {
-    accessToken: cookies["opta_access_token"],
-    refreshToken: cookies["opta_refresh_token"],
-  };
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return request.method === "GET" || request.method === "HEAD";
+  try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
 }
 
-export function setAuthCookies(
-  session: AuthSession,
-): [string, string] {
-  const accessCookie =
-    `opta_access_token=${encodeURIComponent(session.accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600`;
-  const refreshCookie =
-    `opta_refresh_token=${encodeURIComponent(session.refreshToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
-  return [accessCookie, refreshCookie];
+export async function signUp(env: unknown, email: string, password: string, displayName?: string): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string }> {
+  const config = getSupabaseAuthConfig(env);
+  if (!config) return { ok: false, error: "Service d'authentification non configuré." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128) {
+    return { ok: false, error: "Email ou mot de passe invalide (8 caractères minimum)." };
+  }
+  try {
+    const res = await fetch(`${config.url}/auth/v1/signup`, {
+      method: "POST",
+      headers: { apikey: config.anonKey, "content-type": "application/json" },
+      body: JSON.stringify({ email, password, data: { display_name: displayName?.slice(0, 100) } }),
+    });
+    const data = await res.json() as any;
+    if (!res.ok || !data?.user?.id) return { ok: false, error: data?.msg || data?.message || "Échec de l'inscription." };
+    return { ok: true, user: { id: data.user.id, email: data.user.email, userMetadata: data.user.user_metadata } };
+  } catch { return { ok: false, error: "Erreur réseau. Réessayez." }; }
+}
+
+export async function signIn(env: unknown, email: string, password: string): Promise<{ ok: true; session: AuthSession } | { ok: false; error: string }> {
+  const config = getSupabaseAuthConfig(env);
+  if (!config) return { ok: false, error: "Service d'authentification non configuré." };
+  if (!email || !password || password.length > 128) return { ok: false, error: "Identifiants invalides." };
+  try {
+    const res = await fetch(`${config.url}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: config.anonKey, "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json() as any;
+    if (!res.ok || !data?.access_token || !data?.refresh_token || !data?.user?.id) {
+      return { ok: false, error: data?.error_description || data?.msg || "Identifiants invalides." };
+    }
+    return { ok: true, session: {
+      accessToken: data.access_token, refreshToken: data.refresh_token,
+      expiresIn: Number(data.expires_in) || 3600,
+      user: { id: data.user.id, email: data.user.email, userMetadata: data.user.user_metadata, appMetadata: data.user.app_metadata },
+    }};
+  } catch { return { ok: false, error: "Erreur réseau. Réessayez." }; }
+}
+
+export async function refreshSession(env: unknown, refreshToken: string): Promise<AuthSession | null> {
+  const config = getSupabaseAuthConfig(env);
+  if (!config || !refreshToken) return null;
+  try {
+    const res = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST", headers: { apikey: config.anonKey, "content-type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json() as any;
+    if (!data?.access_token || !data?.refresh_token || !data?.user?.id) return null;
+    return { accessToken: data.access_token, refreshToken: data.refresh_token, expiresIn: Number(data.expires_in) || 3600,
+      user: { id: data.user.id, email: data.user.email, userMetadata: data.user.user_metadata, appMetadata: data.user.app_metadata } };
+  } catch { return null; }
+}
+
+export async function signOut(env: unknown, accessToken: string): Promise<{ ok: boolean }> {
+  const config = getSupabaseAuthConfig(env);
+  if (!config || !accessToken) return { ok: false };
+  try {
+    const res = await fetch(`${config.url}/auth/v1/logout`, { method: "POST", headers: { apikey: config.anonKey, Authorization: `Bearer ${accessToken}` } });
+    return { ok: res.ok };
+  } catch { return { ok: false }; }
+}
+
+export async function getUser(env: unknown, accessToken: string): Promise<AuthUser | null> {
+  const config = getSupabaseAuthConfig(env);
+  if (!config || !accessToken) return null;
+  try {
+    const res = await fetch(`${config.url}/auth/v1/user`, { headers: { apikey: config.anonKey, Authorization: `Bearer ${accessToken}` } });
+    if (!res.ok) return null;
+    const data = await res.json() as any;
+    if (!data?.id) return null;
+    return { id: data.id, email: data.email, userMetadata: data.user_metadata, appMetadata: data.app_metadata };
+  } catch { return null; }
+}
+
+export function getAuthCookies(request: Request): { accessToken?: string; refreshToken?: string } {
+  const cookies: Record<string, string> = {};
+  for (const part of (request.headers.get("cookie") || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index < 1) continue;
+    const key = part.slice(0, index).trim();
+    try { cookies[key] = decodeURIComponent(part.slice(index + 1).trim()); } catch { /* ignore malformed cookie */ }
+  }
+  return { accessToken: cookies.opta_access_token, refreshToken: cookies.opta_refresh_token };
+}
+
+export function setAuthCookies(session: AuthSession): [string, string] {
+  const secure = "; Secure";
+  return [
+    `opta_access_token=${encodeURIComponent(session.accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.min(Math.max(session.expiresIn, 60), 3600)}${secure}`,
+    `opta_refresh_token=${encodeURIComponent(session.refreshToken)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000${secure}`,
+  ];
 }
 
 export function clearAuthCookies(): [string, string] {
-  const accessCookie = "opta_access_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
-  const refreshCookie = "opta_refresh_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
-  return [accessCookie, refreshCookie];
+  return [
+    "opta_access_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+    "opta_refresh_token=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
+  ];
 }
