@@ -270,3 +270,10 @@ Additional verified code changes:
 - `apps/web/app/routes/wishlist.tsx` (`1042ff53...`): zero MGA price is displayed as a valid price rather than being mistaken for a missing price.
 
 Latest head: `1042ff536235c64bddc67f4faae454e0ff8251ab`. CI PR run `52271653767` (#151) has been queued for this exact head; result pending. Compare remains diverged: 62 commits ahead / 2 behind main. PR #9 remains draft and unmerged. No production action.
+
+
+## 17. CI failure and correction — 2026-12-28
+
+The first CI run after the quality sprint (`52271653767`, PR run #151) failed in TypeScript on `product-detail.tsx`: Cloudflare `Env` did not declare Supabase bindings and one review refresh still referenced the removed full `env` value. The job log was inspected. Corrected by narrowing the Worker runtime binding through a local structural type and using the allowlisted public Supabase config for every review read. Fix commit: `9b0dd324d0f2770fbad5ddc6519f7e147face88a`.
+
+**Verification status:** this correction is not yet CI-verified. No new run was visible at the time of this note. Do not describe the sprint as green until a run for the corrected head completes successfully. Earlier run #151 also confirmed `npm ci` and `npm audit` (0 vulnerabilities) before the typecheck failure.
