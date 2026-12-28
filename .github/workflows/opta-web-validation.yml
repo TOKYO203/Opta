@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
@@ -37,6 +39,32 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate order SQL security contract (static)
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          import { resolve } from "node:path";
+          const migration = readFileSync(resolve(process.cwd(), "../../supabase/migrations/20261228100000_create_authenticated_orders.sql"), "utf8");
+          const tests = readFileSync(resolve(process.cwd(), "../../supabase/tests/20261228100000_create_authenticated_orders.test.sql"), "utf8");
+          const required = [
+            /security definer/i,
+            /set search_path = ''/i,
+            /auth\.uid\(\)/,
+            /pg_advisory_xact_lock/,
+            /for update/i,
+            /stock_quantity = stock_quantity -/,
+            /revoke all[\s\S]*?from public, anon/i,
+            /grant execute[\s\S]*?to authenticated/i
+          ];
+          for (const pattern of required) assert.match(migration, pattern, `Missing SQL security invariant: ${pattern}`);
+          assert.doesNotMatch(migration, /gen_random_bytes|set search_path = public/i);
+          assert.match(tests, /select plan\(5\)/i);
+          assert.match(tests, /Authentication required/);
+          console.log("Order SQL static security contract passed. PostgreSQL runtime tests remain separate.");
+          NODE
 
       - name: Report dependency advisories
         shell: bash
