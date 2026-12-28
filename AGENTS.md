@@ -261,3 +261,12 @@ Supabase docs checked 2026-12-28: exposed-schema tables need both grants and RLS
 At time of this update, PR #9 head is `de639c1c927e6b0fdb890947202350bab4f413f2`, 58 commits ahead / 2 behind `main`, still diverged and draft. GitHub Actions run for this exact head must be awaited and checked. No merge/deployment.
 
 Important remaining gaps: no dedicated unit/E2E test runner in web package; auth refresh is not integrated into loader response cookie lifecycle; reset completion absent; transactional order API and server-side vendor/admin mutations absent. Do not claim 80% launch readiness. Maintain current operational fail-closed behavior.
+
+
+## 16. Sprint follow-up — 2026-12-28
+
+Additional verified code changes:
+- `apps/web/app/routes/register.tsx` (`51461865...`): registration loader now verifies an existing access-token cookie with Supabase `getUser` before redirecting; stale/invalid cookies no longer block registration. Client-side password minimum and message aligned to 8 characters, matching server validation.
+- `apps/web/app/routes/wishlist.tsx` (`1042ff53...`): zero MGA price is displayed as a valid price rather than being mistaken for a missing price.
+
+Latest head: `1042ff536235c64bddc67f4faae454e0ff8251ab`. CI PR run `52271653767` (#151) has been queued for this exact head; result pending. Compare remains diverged: 62 commits ahead / 2 behind main. PR #9 remains draft and unmerged. No production action.
