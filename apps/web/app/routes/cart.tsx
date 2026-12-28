@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getCart, saveCart, cartTotal, cartCount, clearCart, removeFromCart as removeCartItem, updateQuantity as updateCartQuantity, type CartItem } from "../lib/cart";
+import { getCart, cartTotal, cartCount, clearCart, removeFromCart as removeCartItem, updateQuantity as updateCartQuantity, type CartItem } from "../lib/cart";
 import { getSupabaseConfig } from "../lib/supabase";
 import type { Route } from "./+types/cart";
 
