@@ -22,11 +22,12 @@ Depuis ce dossier :
 
 - `npm ci` : installer les dépendances depuis le lockfile versionné.
 - `npm install` : mettre à jour le lockfile après un changement volontaire des dépendances.
+- `npm test` : exécuter les tests de non-régression du catalogue.
 - `npm run dev` : démarrer le développement local.
 - `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
 - `npm run build` : compiler l'application.
 - `npm run preview` : compiler puis lancer l'aperçu local.
-- `npm run check` : typecheck, build et dry-run Wrangler.
+- `npm run check` : tests, typecheck, build et dry-run Wrangler.
 - `npm run deploy` : construire puis déployer le Worker configuré dans `wrangler.toml`.
 
 ## Variables Cloudflare requises

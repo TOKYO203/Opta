@@ -69,7 +69,7 @@ jobs:
           curl -fsS "$BASE_URL/" -o /tmp/opta-home.html
           grep -q "Le quotidien" /tmp/opta-home.html
           curl -fsS "$BASE_URL/catalogue" -o /tmp/opta-catalogue.html
-          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          grep -q "Catalogue OPTA" /tmp/opta-catalogue.html
           curl -fsS "$BASE_URL/vendeurs" -o /tmp/opta-sellers.html
           grep -q "Pré-candidatures" /tmp/opta-sellers.html
           curl -fsS "$BASE_URL/vendeurs/candidature" -o /tmp/opta-seller-application.html

@@ -45,7 +45,7 @@ const originLabels: Record<string, string> = {
 };
 
 export default function Catalogue() {
-  const { categories, products, configured } = useLoaderData<typeof loader>();
+  const { categories, products, configured, error } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") ?? "").trim().toLowerCase();
   const activeCategory = searchParams.get("categorie") ?? "tous";
@@ -114,7 +114,19 @@ export default function Catalogue() {
           </div>
         </section>
 
-        {filteredProducts.length > 0 ? (
+        {error ? (
+          <section className="catalogue-status-panel" role="alert" aria-live="polite" aria-label="Catalogue indisponible">
+            <div>
+              <span className="catalogue-status-label">Service indisponible</span>
+              <strong>Le catalogue ne peut pas être chargé</strong>
+              <p>
+                Les produits ne peuvent pas être vérifiés pour le moment. Cette
+                erreur ne signifie pas que le catalogue est vide.
+              </p>
+              <Link className="button button-light" to="/catalogue">Réessayer</Link>
+            </div>
+          </section>
+        ) : filteredProducts.length > 0 ? (
           <section className="product-grid" aria-labelledby="products-title">
             <div className="catalogue-section-heading">
               <p className="section-kicker">Produits publiés</p>

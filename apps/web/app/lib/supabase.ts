@@ -23,8 +23,9 @@ export type CatalogueProduct = {
   price_mga: number | null;
   currency: string;
   cover_image_url: string | null;
-  published_at: string | null;
 };
+
+export type CatalogueLoadError = "unavailable" | null;
 
 export function getSupabaseConfig(env: unknown): { url: string; anonKey: string } | null {
   const runtimeEnv = env as CatalogueEnv;
@@ -35,44 +36,53 @@ export function getSupabaseConfig(env: unknown): { url: string; anonKey: string 
 }
 
 async function selectRows<T>(config: { url: string; anonKey: string }, table: string, query: string): Promise<T[]> {
-  try {
-    const response = await fetch(`${config.url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${config.anonKey}`,
-        Accept: "application/json",
-      },
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return Array.isArray(data) ? (data as T[]) : [];
-  } catch {
-    return [];
+  const response = await fetch(`${config.url}/rest/v1/${table}?${query}`, {
+    headers: {
+      apikey: config.anonKey,
+      Authorization: `Bearer ${config.anonKey}`,
+      Accept: "application/json",
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase ${table} request failed with HTTP ${response.status}`);
   }
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error(`Supabase ${table} returned a non-array payload`);
+  }
+  return data as T[];
 }
 
 export async function loadCatalogue(env: unknown): Promise<{
   configured: boolean;
   categories: CatalogueCategory[];
   products: CatalogueProduct[];
+  error: CatalogueLoadError;
 }> {
   const config = getSupabaseConfig(env);
   if (!config) {
-    return { configured: false, categories: [], products: [] };
+    return { configured: false, categories: [], products: [], error: null };
   }
 
-  const [categories, products] = await Promise.all([
-    selectRows<CatalogueCategory>(
-      config,
-      "categories",
-      "select=id,name,slug,description,sort_order&is_active=eq.true&order=sort_order.asc",
-    ),
-    selectRows<CatalogueProduct>(
-      config,
-      "products",
-      "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,currency,cover_image_url,published_at&status=eq.published&order=published_at.desc",
-    ),
-  ]);
+  try {
+    const [categories, products] = await Promise.all([
+      selectRows<CatalogueCategory>(
+        config,
+        "categories",
+        "select=id,name,slug,description,sort_order&is_active=eq.true&order=sort_order.asc",
+      ),
+      selectRows<CatalogueProduct>(
+        config,
+        "products",
+        // published_at is not part of the public column grants. Keep the public
+        // query aligned with the granted columns and sort by a public field.
+        "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,currency,cover_image_url&status=eq.published&order=name.asc",
+      ),
+    ]);
 
-  return { configured: true, categories, products };
+    return { configured: true, categories, products, error: null };
+  } catch (error) {
+    console.error("Catalogue load failed", error);
+    return { configured: true, categories: [], products: [], error: "unavailable" };
+  }
 }

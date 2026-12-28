@@ -9,6 +9,7 @@ on:
       - ".github/workflows/opta-production-deploy.yml"
   push:
     branches:
+      - main
       - feat/opta-mvp-launch
       - feat/opta-premium-site
     paths:
@@ -83,7 +84,7 @@ jobs:
           fi
           grep -q "Le quotidien" /tmp/opta-home.html
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
-          grep -q "Aucun produit publié" /tmp/opta-catalogue.html
+          grep -q "Catalogue OPTA" /tmp/opta-catalogue.html
           curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html
           grep -q "Pré-candidatures" /tmp/opta-sellers.html
           curl -fsS http://127.0.0.1:4173/vendeurs/candidature -o /tmp/opta-seller-application.html

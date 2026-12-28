@@ -9,7 +9,8 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types && react-router typegen",
     "typecheck": "npm run cf-typegen && tsc --noEmit",
-    "check": "npm run typecheck && npm run build && wrangler deploy --dry-run"
+    "test": "node --test tests/catalogue.test.ts",
+    "check": "npm run test && npm run typecheck && npm run build && wrangler deploy --dry-run"
   },
   "dependencies": {
     "isbot": "5.1.32",
