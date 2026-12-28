@@ -58,6 +58,15 @@ Date de mise à jour : 28 décembre 2026
 6. Vérifier CI sur le head exact après les derniers commits.
 7. Revue humaine UX, responsive, accessibilité, données et processus opérationnels.
 
+## Revue de fusion — 28 décembre 2026
+
+- PR #9 est toujours en draft ; GitHub indique `mergeable=true`, mais la branche était 37 commits ahead et 2 behind `main` avant le dernier correctif.
+- CI `52266203630` réussie sur le head `84278002...`; ce résultat ne couvre pas le correctif suivant.
+- Aucun avis de revue GitHub ni fil de revue inline n'a été retourné.
+- Audit complémentaire : la migration avis autorisait l'insertion directe d'avis par tout utilisateur authentifié sans achat vérifié. Correctif `f58fa56d...` : suppression du privilège INSERT et de la policy correspondante. Les écritures d'avis restent fermées jusqu'à l'API serveur achat vérifié/modération.
+- Aucun résultat CI n'était encore disponible pour le head `f58fa56d...`.
+- **Fusion suspendue** jusqu'à CI verte sur le head exact, intégration contrôlée des deux commits de `main`, revue sécurité complète et validation humaine.
+
 ## Garde-fous obligatoires
 
 - Aucun merge/déploiement sans checks et revue satisfaisants.
