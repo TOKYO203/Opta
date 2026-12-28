@@ -111,3 +111,8 @@ Les actions POST de connexion, inscription, déconnexion et récupération de mo
 - Inscription : le loader vérifie désormais le cookie via Supabase avant de rediriger ; un cookie expiré ne bloque plus l'accès à l'inscription. Validation client alignée à 8 caractères.
 - Wishlist : un prix de 0 MGA valide s'affiche correctement.
 - Head courant avant docs : `1042ff536...`; CI PR run `52271653767` (#151) en file d'attente au moment du contrôle. Branche toujours divergente (62 ahead / 2 behind), PR draft, pas de merge.
+
+
+### Vérification CI — correctif en attente
+
+Le run #151 (`52271653767`) a échoué au typecheck dans `product-detail.tsx` : types des bindings Supabase non déclarés dans `Env` et une référence résiduelle à `env`. Logs consultés. Correctif appliqué dans `9b0dd324...` : narrowing local des bindings et usage de la configuration publique allowlistée. **Pas encore validé par une nouvelle CI** à cette heure. Le run a confirmé `npm ci` et `npm audit` sans vulnérabilité avant l'échec TypeScript.
