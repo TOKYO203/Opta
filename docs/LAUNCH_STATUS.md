@@ -93,3 +93,14 @@ Les actions POST de connexion, inscription, déconnexion et récupération de mo
 - Fusion toujours suspendue : les deux commits manquants de `main` contiennent la refonte PR #6 et touchent plusieurs fichiers également modifiés dans PR #9 (CSS, header, catalogue, routes, workflow). Ils doivent être intégrés et revus dans un vrai workflow Git. Aucun outil sûr de mise à jour/rebase de branche n'était disponible dans cette session ; aucune fusion artificielle ni force update effectuée.
 - Session refresh pas encore branchée aux loaders ; reset password completion absent ; pas de tests unitaires/E2E dédiés. Checkout, commandes, writes vendeur/avis et tracking par référence restent fail-closed.
 - Aucun merge, déploiement Worker, migration ou mutation de données de production, changement de secret ou publication produit.
+
+
+## Sprint qualité — 28 décembre 2026
+
+- Avis : retrait de `user_id` de la lecture publique, validation de forme des lignes, note limitée à 1–5, texte borné et maximum 100 avis.
+- Wishlist locale : normalisation des données, rejet des entrées malformées, dédoublonnage, URLs HTTP(S), limites de champs et maximum 100 éléments.
+- Détail produit : réutilisation du stockage wishlist validé ; le loader n'expose plus tout l'objet `env`, uniquement `SUPABASE_URL` et `SUPABASE_ANON_KEY` publics nécessaires à la lecture des avis.
+- Migration métier : RLS activée sur les dix tables opérationnelles. Les huit tables internes n'ont pas de policy client et restent backend-only. Des alertes Advisor `rls_enabled_no_policy` peuvent être attendues et doivent être documentées, pas contournées par des policies permissives.
+- Ces changements sont uniquement dans la branche PR ; aucune migration de production ni déploiement effectué.
+- Head avant documentation : `de639c1c...`, 58 ahead / 2 behind `main`, divergence non résolue. CI à vérifier sur le head final.
+- Limites majeures : pas de tests unitaires/E2E dédiés, refresh token non intégré au cycle loader/cookies, parcours reset complet absent, API de commande transactionnelle et mutations serveur vendeur/admin absentes. Statut commercial toujours NO-GO.
