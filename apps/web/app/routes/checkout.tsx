@@ -23,7 +23,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseConfig(env);
-  return { configured: !!config, env };
+  return { configured: !!config };
 }
 
 interface CheckoutFormData {
@@ -34,7 +34,7 @@ interface CheckoutFormData {
 }
 
 export default function CheckoutPage() {
-  const { configured, env } = useLoaderData<typeof loader>();
+  const { configured } = useLoaderData<typeof loader>();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartHydrated, setCartHydrated] = useState(false);
 
@@ -86,7 +86,7 @@ export default function CheckoutPage() {
       originSnapshot: c.origin,
     }));
 
-    const result = await createOrder(env, {
+    const result = await createOrder(null, {
       customerName: form.customerName,
       customerPhone: form.customerPhone,
       deliveryAddress: form.deliveryAddress,
@@ -228,16 +228,14 @@ export default function CheckoutPage() {
 
         {!configured ? (
           <p className="application-note">
-            Le règlement n'est pas encore configuré. Le paiement COD (livrable au
-            livreur) est disponible ; les autres moyens seront activés après
-            validation des prestataires.
+            La prise de commande est temporairement suspendue. Aucun paiement ne sera demandé ni aucune commande enregistrée tant que le service sécurisé n’est pas activé.
           </p>
         ) : null}
 
         <button
           type="submit"
           className="button button-primary"
-          disabled={submitting}
+          disabled={submitting || !configured}
         >
           {submitting ? "Envoi en cours..." : "Confirmer ma commande"}
         </button>
