@@ -25,9 +25,10 @@ export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const catalogue = await loadCatalogue(env);
   // Only the public Supabase client configuration may cross the server/client boundary.
+  const runtimeEnv = env as { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
   const publicSupabaseConfig = {
-    SUPABASE_URL: typeof env.SUPABASE_URL === "string" ? env.SUPABASE_URL : "",
-    SUPABASE_ANON_KEY: typeof env.SUPABASE_ANON_KEY === "string" ? env.SUPABASE_ANON_KEY : "",
+    SUPABASE_URL: typeof runtimeEnv.SUPABASE_URL === "string" ? runtimeEnv.SUPABASE_URL : "",
+    SUPABASE_ANON_KEY: typeof runtimeEnv.SUPABASE_ANON_KEY === "string" ? runtimeEnv.SUPABASE_ANON_KEY : "",
   };
   return { ...catalogue, publicSupabaseConfig };
 }
@@ -138,7 +139,7 @@ export default function ProductDetailPage() {
 
     if (result.ok) {
       // Refresh reviews
-      const newReviews = await getReviews(env, product.id);
+      const newReviews = await getReviews(publicSupabaseConfig, product.id);
       setReviews(newReviews);
       setShowReviewForm(false);
       setReviewComment("");
