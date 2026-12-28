@@ -2,8 +2,6 @@ import { useState, useRef } from "react";
 import { Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getSupabaseAuthConfig } from "../lib/auth";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/forgot-password";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,12 +17,39 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
+  return { configured: !!getSupabaseAuthConfig(env) };
+}
+
+export async function action({ context, request }: Route.ActionArgs) {
+  const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
-  return { configured: !!config, env };
+  if (!config) return { error: "Service de réinitialisation non configuré." };
+
+  const formData = await request.formData();
+  const email = String(formData.get("email") ?? "").trim();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    return { error: "Adresse email invalide." };
+  }
+
+  try {
+    await fetch(`${config.url}/auth/v1/recover`, {
+      method: "POST",
+      headers: {
+        apikey: config.anonKey,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+  } catch {
+    // Keep the public response generic to avoid account enumeration.
+  }
+
+  // Do not disclose whether the address exists in Supabase.
+  return { success: true };
 }
 
 export default function ForgotPasswordPage() {
-  const { configured, env } = useLoaderData<typeof loader>();
+  const { configured } = useLoaderData<typeof loader>();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -34,43 +59,28 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSuccess(false);
     setSubmitting(true);
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const emailValue = (formData.get("email") as string)?.trim() || "";
-
+    const formData = new FormData(event.currentTarget);
+    const emailValue = String(formData.get("email") ?? "").trim();
     if (!emailValue) {
       setError("Email requis.");
       setSubmitting(false);
       return;
     }
 
-    const config = await getSupabaseAuthConfig(env);
-    if (!config) {
-      setError("Service non configuré.");
-      setSubmitting(false);
-      return;
-    }
-
     try {
-      const res = await fetch(`${config.url}/auth/v1/recover`, {
+      const response = await fetch("/mot-de-passe-oublie", {
         method: "POST",
-        headers: {
-          apikey: config.anonKey,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ email: emailValue }),
+        body: formData,
       });
-
-      if (!res.ok) {
-        const data = (await res.json()) as { error_description?: string; msg?: string };
-        setError(data?.error_description || data?.msg || "Erreur lors de la demande.");
-        setSubmitting(false);
-        return;
+      const data = await response.json() as { success?: boolean; error?: string };
+      if (!response.ok || data.error) {
+        setError(data.error || "Demande impossible. Réessayez.");
+      } else {
+        setSuccess(true);
       }
-
-      setSuccess(true);
     } catch {
       setError("Erreur réseau. Réessayez.");
     }
@@ -84,13 +94,10 @@ export default function ForgotPasswordPage() {
         <p>Entrez votre email pour réinitialiser votre mot de passe.</p>
       </header>
 
-      {error ? (
-        <p className="application-error">{error}</p>
-      ) : null}
-
+      {error ? <p className="application-error">{error}</p> : null}
       {success ? (
         <p className="application-success">
-          Un email de réinitialisation a été envoyé si le compte existe.
+          Si un compte correspond à cette adresse, un email de réinitialisation sera envoyé.
         </p>
       ) : null}
 
@@ -101,9 +108,10 @@ export default function ForgotPasswordPage() {
       ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label>Email *</label>
+            <label htmlFor="recovery-email">Email *</label>
             <input
               ref={emailRef}
+              id="recovery-email"
               type="email"
               name="email"
               required
@@ -114,25 +122,16 @@ export default function ForgotPasswordPage() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="button button-primary"
-            disabled={submitting}
-          >
+          <button type="submit" className="button button-primary" disabled={submitting}>
             {submitting ? "Envoi..." : "Réinitialiser"}
           </button>
         </form>
       )}
 
       <p className="auth-footer">
-        <Link to="/connexion" className="text-link">
-          Retour à la connexion
-        </Link>
+        <Link to="/connexion" className="text-link">Retour à la connexion</Link>
       </p>
-
-      <Link className="button button-light" to="/">
-        Retour à l'accueil
-      </Link>
+      <Link className="button button-light" to="/">Retour à l'accueil</Link>
     </section>
   );
 }
