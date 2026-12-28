@@ -10,9 +10,9 @@ Date de mise à jour : 28 décembre 2026
 - Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
 - Dépôt : `TOKYO203/Opta`.
 - PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft.
-- Head vérifié : `3916000452a16ef18e4b3479340365e2a6155036`.
-- Comparaison au dernier contrôle : 33 commits ahead et 2 behind de `main`. Branche divergente ; intégration de `main` toujours requise.
-- CI : run `52265677908` (commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`) terminé avec succès : installation, audit des dépendances, typecheck/build/dry-run et smoke test SSR. Ce run ne porte pas sur le dernier head `3916000...`; aucun run n'était encore retourné pour ce SHA lors de la mise à jour.
+- Dernier commit de code : `3916000452a16ef18e4b3479340365e2a6155036`. Le head de documentation actuel est `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`.
+- Comparaison au dernier contrôle : 35 commits ahead et 2 behind de `main`. Branche divergente ; intégration de `main` toujours requise.
+- CI : run `52265677908` (commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`) terminé avec succès : installation, audit des dépendances, typecheck/build/dry-run et smoke test SSR. Ce run ne porte pas sur le dernier head `3916000...`; Run `52265977986` (commit `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`) terminé avec succès : installation, advisory report, typecheck/build/dry-run et smoke test SSR.
 - Aucun merge, déploiement, changement de secret ou migration de production réalisé pendant cette session.
 
 ## Fonctions et état réel
