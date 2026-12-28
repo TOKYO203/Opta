@@ -1,13 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLoaderData, useParams } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
-import { addToCart, cartCount, getCart } from "../lib/cart";
+import { addToCart } from "../lib/cart";
 import { addToWishlist, isInWishlist, removeFromWishlist } from "../lib/wishlist";
 import { getReviews, submitReview, averageRating } from "../lib/reviews";
 import type { Review } from "../lib/reviews";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/product-detail";
 
 export function meta({}: Route.MetaArgs) {
@@ -55,7 +53,7 @@ function ratingStars(rating: number): string {
 
 
 export default function ProductDetailPage() {
-  const { products, configured, publicSupabaseConfig } = useLoaderData<typeof loader>();
+  const { products, configured, publicSupabaseConfig, error } = useLoaderData<typeof loader>();
   const params = useParams();
   const slug = params.slug || "";
   const product = products.find((p) => p.slug === slug);
@@ -149,6 +147,19 @@ export default function ProductDetailPage() {
       setReviewError(result.error);
     }
     setSubmittingReview(false);
+  }
+
+  if (error) {
+    return (
+      <section className="product-empty" aria-label="Produit indisponible">
+        <p className="eyebrow"><span className="status-dot" /> Service indisponible</p>
+        <h1>Impossible de charger ce produit</h1>
+        <p>Le catalogue ne peut pas être vérifié pour le moment. Réessayez dans quelques instants.</p>
+        <Link className="button button-primary" to="/catalogue">
+          Retour au catalogue
+        </Link>
+      </section>
+    );
   }
 
   if (!product) {

@@ -122,18 +122,31 @@ export function getAuthCookies(request: Request): { accessToken?: string; refres
   return { accessToken: cookies.opta_access_token, refreshToken: cookies.opta_refresh_token };
 }
 
-export function setAuthCookies(session: AuthSession): [string, string] {
+/**
+ * UI-only hint. It lets the client header render the right navigation links,
+ * but it is never used for authorization. All protected loaders and actions
+ * continue to verify the HttpOnly session cookies on the server.
+ */
+function sessionHintCookie(session: AuthSession): string {
+  const role = session.user.appMetadata?.role;
+  const hint = role === "admin" || role === "seller" ? role : "user";
+  return `opta_session_hint=${hint}; Path=/; SameSite=Lax; Max-Age=2592000; Secure`;
+}
+
+export function setAuthCookies(session: AuthSession): [string, string, string] {
   const secure = "; Secure";
   return [
     `opta_access_token=${encodeURIComponent(session.accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.min(Math.max(session.expiresIn, 60), 3600)}${secure}`,
     `opta_refresh_token=${encodeURIComponent(session.refreshToken)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000${secure}`,
+    sessionHintCookie(session),
   ];
 }
 
-export function clearAuthCookies(): [string, string] {
+export function clearAuthCookies(): [string, string, string] {
   return [
     "opta_access_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
     "opta_refresh_token=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
+    "opta_session_hint=; Path=/; SameSite=Lax; Max-Age=0; Secure",
   ];
 }
 

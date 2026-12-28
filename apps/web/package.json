@@ -9,7 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types && react-router typegen",
     "typecheck": "npm run cf-typegen && tsc --noEmit",
-    "test": "node --test tests/catalogue.test.ts",
+    "test": "node --test tests/catalogue.test.ts tests/auth-cookies.test.ts tests/sql-contracts.test.ts",
     "check": "npm run test && npm run typecheck && npm run build && wrangler deploy --dry-run"
   },
   "dependencies": {

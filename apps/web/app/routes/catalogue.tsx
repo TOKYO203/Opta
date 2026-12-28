@@ -176,7 +176,11 @@ export default function Catalogue() {
                   </div>
                   <div className="product-card-body">
                     <p className="product-card-origin">{originLabels[product.origin] ?? product.origin}</p>
-                    <h3>{product.name}</h3>
+                    <h3>
+                      <Link className="product-card-link" to={`/catalogue/${product.slug}`}>
+                        {product.name}
+                      </Link>
+                    </h3>
                     {product.short_description ? <p>{product.short_description}</p> : null}
                     <div className="product-card-footer">
                       <strong>{formatPrice(product.price_mga, product.currency)}</strong>

@@ -1,11 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link, useLoaderData } from "react-router";
-import { cloudflareContext } from "../lib/cloudflare-context";
-import { getSupabaseConfig } from "../lib/supabase";
+import { Link } from "react-router";
 import { getWishlist, removeFromWishlist } from "../lib/wishlist";
 import type { WishlistItem } from "../lib/wishlist";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/wishlist";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,15 +15,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext);
-  const config = getSupabaseConfig(env);
-  return { configured: !!config };
-
-}
-
 export default function WishlistPage() {
-  const { configured } = useLoaderData<typeof loader>();
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loaded, setLoaded] = useState(false);
 

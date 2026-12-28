@@ -1,8 +1,6 @@
 import { Link, useLoaderData, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { resolveAuthUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {

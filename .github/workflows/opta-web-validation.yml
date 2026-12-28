@@ -123,6 +123,20 @@ jobs:
           grep -q "recueil de pré-candidatures" /tmp/opta-courier-application.html
           curl -fsS http://127.0.0.1:4173/confidentialite -o /tmp/opta-privacy.html
           grep -q "Confidentialité" /tmp/opta-privacy.html
+          check_route() {
+            curl -fsS "http://127.0.0.1:4173$1" -o "$2"
+            grep -q "$3" "$2"
+          }
+          check_route "/panier" /tmp/opta-cart.html "Mon panier"
+          check_route "/wishlist" /tmp/opta-wishlist.html "Ma wishlist"
+          check_route "/checkout" /tmp/opta-checkout.html "Commande temporairement indisponible"
+          check_route "/suivi" /tmp/opta-tracking.html "suivi en ligne est temporairement suspendu"
+          check_route "/connexion" /tmp/opta-login.html "Connexion"
+          check_route "/inscription" /tmp/opta-register.html "Inscription"
+          check_route "/mot-de-passe-oublie" /tmp/opta-forgot.html "Mot de passe oublié"
+          check_route "/catalogue/kit-test" /tmp/opta-missing-product.html "Produit non trouvé"
+          check_route "/commande/OPTA-TEST" /tmp/opta-order-info.html "OPTA-TEST"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/route-inexistante)" = "404"
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
           curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt

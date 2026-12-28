@@ -2,8 +2,6 @@ import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { signUp, signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig, sameOrigin, getUser } from "../lib/auth";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/register";
 
 export function meta({}: Route.MetaArgs) {

@@ -319,3 +319,38 @@ CI run #173 is running for commit `ef852c1...` and includes the auth refresh cha
 Still not implemented: refresh-aware sessions on every possible authenticated action, rate limiting, password-reset completion route, PostgreSQL runtime execution of pgTAP, and checkout wiring. The order RPC remains in public schema as a restricted authenticated endpoint; review with Supabase advisors and consider moving privileged implementation to a non-exposed schema/Edge Function before production. SECURITY DEFINER is a privileged boundary and requires explicit review.
 
 PR #9 remains draft, unmerged; no review submissions, no production migrations, no deployment. Current PR head before this documentation update: `ef852c1bd668e456259f3ef5876c1d05c515e6cf`.
+
+## 21. Session update — intégration locale PR #9 + main (objectif 03)
+
+**État vérifié au début de la session :**
+- `main` : `22e3ead` (deux commits locaux au-dessus de `c3962b2`, non poussés) ;
+- PR #9 : `9054e31`, branche `freebuff/61a76d6dd2bdf0c6f6bb8263` ;
+- branche d'intégration locale : `integration/pr9-main` ;
+- aucun accès de production utilisé, aucune migration ni aucun déploiement.
+
+**Intégration :**
+- `main` fusionné dans `integration/pr9-main` via le commit `e980c1a` ;
+- merge sans conflit ; après le merge, la branche locale était en avance de 5 commits sur le head distant de la PR #9 ; les correctifs O3 font l'objet du commit suivant. Aucun push n'a été effectué.
+
+**Corrections locales :**
+- `supabase/migrations/20261227170000_add_reviews_and_wishlist.sql` : `SELECT` ramené aux colonnes publiques ; `user_id` n'est plus lisible par `anon`/`authenticated` ;
+- `apps/web/app/lib/auth.ts` et `site-header.tsx` : ajout d'un cookie de hint UI non sensible `opta_session_hint` ; les tokens restent `HttpOnly` ; le header ne tente plus de lire le token d'accès ;
+- suppression d'imports et paramètres morts révélés par `noUnusedLocals`/`noUnusedParameters` ;
+- lien catalogue → détail produit, état d'erreur du détail, lecture du paramètre `:reference` sur la page de commande ;
+- tests ajoutés : cookies de session, absence de lecture du token d'accès dans le header, contrats SQL avis/RLS ; smoke tests CI étendus aux nouvelles routes.
+
+**Vérifications :**
+- `npm ci` : OK ;
+- `npm audit --audit-level=high` : 0 vulnérabilité ;
+- `npm test` : 9 tests, 9 réussites ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- smoke SSR manuel : routes publiques et nouvelles routes en 200, redirections protégées en 302, route inconnue en 404, aucune erreur serveur dans le preview.
+
+**Sécurité / fonctions fermées :**
+- checkout, commandes, avis en écriture, soumission vendeur, suivi et administration restent fermés ou sans API opérationnelle ;
+- la configuration Supabase publique (URL + clé anon) reste exposée au navigateur sur le détail produit pour la lecture des avis ; elle doit rester strictement publishable/anon ;
+- les triggers qualité/remboursement de PR #5 ne sont pas encore intégrés.
+
+**Production :** aucune migration, aucun changement de secret, aucun déploiement, aucun merge vers `main`.
+
+**Suite :** pousser/faire relire la branche d'intégration si le propriétaire le souhaite, puis objectif 04 (authentification/session complète) et objectif 05 (RBAC/RLS). Voir `docs/OBJECTIF_03_INTEGRATION.md`.

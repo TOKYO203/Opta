@@ -22,7 +22,9 @@ create index if not exists user_wishlists_user_idx on public.user_wishlists(user
 alter table public.product_reviews enable row level security;
 alter table public.user_wishlists enable row level security;
 revoke all on public.product_reviews, public.user_wishlists from public, anon, authenticated;
-grant select on public.product_reviews to anon, authenticated;
+-- Least privilege: never expose the reviewer's auth UUID through PostgREST.
+grant select (id, product_id, user_name, rating, comment, created_at)
+  on public.product_reviews to anon, authenticated;
 grant select, insert, delete on public.user_wishlists to authenticated;
 
 create policy "Public can read product reviews" on public.product_reviews

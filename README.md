@@ -45,6 +45,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Analyse de l'état du projet au 28 décembre 2026](docs/ANALYSE_2026-12-28.md)
 - [Audit et cartographie — objectif 01](docs/AUDIT_OBJECTIF_01.md)
 - [Stabilisation technique — objectif 02](docs/OBJECTIF_02_STABILISATION.md)
+- [Intégration de la PR #9 — objectif 03](docs/OBJECTIF_03_INTEGRATION.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
 
 ## État du projet — 27 décembre 2026

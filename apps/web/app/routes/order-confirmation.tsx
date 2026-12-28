@@ -4,9 +4,11 @@ import type { Route } from "./+types/order-confirmation";
 export function meta({}: Route.MetaArgs) {
   return [{ title: "Commande — OPTA Madagascar" }, { name: "description", content: "Information sur votre demande de commande." }];
 }
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  return { reference: (url.searchParams.get("reference") ?? "").trim() };
+  return {
+    reference: (params.reference ?? url.searchParams.get("reference") ?? "").trim(),
+  };
 }
 export default function OrderConfirmationPage() {
   const { reference } = useLoaderData<typeof loader>();

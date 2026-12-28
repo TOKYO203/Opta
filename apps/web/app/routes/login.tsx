@@ -2,8 +2,6 @@ import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { signIn, setAuthCookies, getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/login";
 
 export function meta({}: Route.MetaArgs) {
@@ -17,7 +15,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ context, request }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
   return { configured: !!config };

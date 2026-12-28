@@ -7,6 +7,8 @@ type SiteHeaderProps = {
   cta?: { to: string; label: string };
 };
 
+type SessionHint = "user" | "seller" | "admin" | null;
+
 function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
   event.currentTarget.closest("details")?.removeAttribute("open");
 }
@@ -15,7 +17,7 @@ export function SiteHeader({
   cta = { to: "/catalogue", label: "Voir le catalogue" },
 }: SiteHeaderProps) {
   const [count, setCount] = useState(0);
-  const [user, setUser] = useState<string | null>(null);
+  const [sessionHint, setSessionHint] = useState<SessionHint>(null);
 
   useEffect(() => {
     const update = () => setCount(cartCount(getCart()));
@@ -25,14 +27,15 @@ export function SiteHeader({
   }, []);
 
   useEffect(() => {
-    // Check if user is logged in via cookie
     const cookies = document.cookie.split(";").map((c) => c.trim());
-    const accessToken = cookies.find((c) => c.startsWith("opta_access_token="));
-    if (accessToken) {
-      setUser("connected");
-    } else {
-      setUser(null);
-    }
+    const rawHint = cookies
+      .find((c) => c.startsWith("opta_session_hint="))
+      ?.slice("opta_session_hint=".length);
+    setSessionHint(
+      rawHint === "user" || rawHint === "seller" || rawHint === "admin"
+        ? rawHint
+        : null,
+    );
   }, []);
 
   return (
@@ -46,12 +49,17 @@ export function SiteHeader({
           <NavLink to="/catalogue">Collections</NavLink>
           <a href="/#demarche">Notre démarche</a>
           <NavLink className="nav-seller" to="/vendeurs">Vendeurs</NavLink>
-          {user ? (
+          {sessionHint ? (
             <>
               <NavLink to="/compte">Mon compte</NavLink>
               <NavLink to="/wishlist">Wishlist</NavLink>
               <NavLink to="/historique-commandes">Commandes</NavLink>
-              <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
+              {sessionHint === "seller" ? (
+                <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
+              ) : null}
+              {sessionHint === "admin" ? (
+                <NavLink to="/admin/tableau-de-bord">Administration</NavLink>
+              ) : null}
             </>
           ) : (
             <NavLink to="/connexion">Connexion</NavLink>
@@ -75,12 +83,17 @@ export function SiteHeader({
             <Link to="/catalogue" onClick={closeMobileMenu}>Collections</Link>
             <a href="/#demarche" onClick={closeMobileMenu}>Notre démarche</a>
             <Link to="/vendeurs" onClick={closeMobileMenu}>Vendeurs</Link>
-            {user ? (
+            {sessionHint ? (
               <>
                 <Link to="/compte" onClick={closeMobileMenu}>Mon compte</Link>
                 <Link to="/wishlist" onClick={closeMobileMenu}>Wishlist</Link>
                 <Link to="/historique-commandes" onClick={closeMobileMenu}>Commandes</Link>
-                <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
+                {sessionHint === "seller" ? (
+                  <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
+                ) : null}
+                {sessionHint === "admin" ? (
+                  <Link to="/admin/tableau-de-bord" onClick={closeMobileMenu}>Administration</Link>
+                ) : null}
               </>
             ) : (
               <Link to="/connexion" onClick={closeMobileMenu}>Connexion</Link>
