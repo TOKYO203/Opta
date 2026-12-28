@@ -23,14 +23,11 @@ alter table public.product_reviews enable row level security;
 alter table public.user_wishlists enable row level security;
 revoke all on public.product_reviews, public.user_wishlists from public, anon, authenticated;
 grant select on public.product_reviews to anon, authenticated;
-grant insert on public.product_reviews to authenticated;
 grant select, insert, delete on public.user_wishlists to authenticated;
 
 create policy "Public can read product reviews" on public.product_reviews
   for select to anon, authenticated using (true);
-create policy "Authenticated users can submit own reviews" on public.product_reviews
-  for insert to authenticated
-  with check ((select auth.uid()) = user_id);
+-- Review writes remain closed until a server-side verified-purchase/moderation endpoint exists.
 create policy "Users can read own wishlist" on public.user_wishlists
   for select to authenticated using ((select auth.uid()) = user_id);
 create policy "Users can add to own wishlist" on public.user_wishlists
