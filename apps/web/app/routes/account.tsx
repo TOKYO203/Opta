@@ -72,8 +72,7 @@ export default function AccountPage() {
         <section className="account-section">
           <h2>Mes commandes</h2>
           <p className="application-note">
-            Vos commandes récentes apparaîtront ici. Utilisez la page de suivi
-            avec votre référence de commande pour voir l'état actuel.
+            Vos commandes récentes apparaîtront ici. Le suivi sécurisé sera disponible lorsque les commandes seront activées.
           </p>
           <Link className="button button-primary" to="/suivi">
             Suivre une commande
