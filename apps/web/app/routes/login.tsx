@@ -121,7 +121,7 @@ export default function LoginPage() {
               type="password"
               name="password"
               required
-              minLength={6}
+              minLength={8}
               autoComplete="current-password"
             />
           </div>
