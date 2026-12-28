@@ -24,7 +24,12 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const catalogue = await loadCatalogue(env);
-  return { ...catalogue, env };
+  // Only the public Supabase client configuration may cross the server/client boundary.
+  const publicSupabaseConfig = {
+    SUPABASE_URL: typeof env.SUPABASE_URL === "string" ? env.SUPABASE_URL : "",
+    SUPABASE_ANON_KEY: typeof env.SUPABASE_ANON_KEY === "string" ? env.SUPABASE_ANON_KEY : "",
+  };
+  return { ...catalogue, publicSupabaseConfig };
 }
 
 const originLabels: Record<string, string> = {
@@ -49,7 +54,7 @@ function ratingStars(rating: number): string {
 
 
 export default function ProductDetailPage() {
-  const { products, configured, env } = useLoaderData<typeof loader>();
+  const { products, configured, publicSupabaseConfig } = useLoaderData<typeof loader>();
   const params = useParams();
   const slug = params.slug || "";
   const product = products.find((p) => p.slug === slug);
@@ -68,7 +73,7 @@ export default function ProductDetailPage() {
     if (product) {
       setInWishlistState(isInWishlist(product.id));
       // Fetch reviews
-      getReviews(env, product.id).then(setReviews).catch(() => setReviews([]));
+      getReviews(publicSupabaseConfig, product.id).then(setReviews).catch(() => setReviews([]));
     }
   }, [product?.id]);
 
@@ -123,7 +128,7 @@ export default function ProductDetailPage() {
       return;
     }
 
-    const result = await submitReview(env, {
+    const result = await submitReview(publicSupabaseConfig, {
       productId: product.id,
       userId: null,
       userName: reviewUserName,
