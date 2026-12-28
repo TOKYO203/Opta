@@ -19,10 +19,6 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { accessToken } = getAuthCookies(request);
-  if (accessToken) {
-    return redirect("/compte");
-  }
   const config = getSupabaseAuthConfig(env);
   return { configured: !!config };
 }
