@@ -27,7 +27,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return { error: "Adresse email invalide." };
   }
 
