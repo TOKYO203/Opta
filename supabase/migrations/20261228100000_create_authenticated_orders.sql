@@ -98,7 +98,7 @@ begin
   end if;
 
   v_order_id := gen_random_uuid();
-  v_reference := 'OPTA-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  v_reference := 'OPTA-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16));
 
   insert into public.orders (
     id, user_id, idempotency_key, reference, customer_name,
