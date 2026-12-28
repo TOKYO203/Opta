@@ -10,14 +10,62 @@ export type CartItem = {
 };
 
 const CART_KEY = "opta_cart";
+const MAX_QUANTITY = 99;
+const MAX_ITEMS = 50;
+
+function normalizeCartItem(value: unknown): CartItem | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Partial<CartItem>;
+  if (typeof item.productId !== "string" || !item.productId.trim() || item.productId.length > 128) return null;
+  if (typeof item.name !== "string" || !item.name.trim() || item.name.length > 200) return null;
+  if (!Number.isInteger(item.quantity) || (item.quantity as number) < 1) return null;
+
+  let coverImageUrl: string | null = null;
+  if (typeof item.coverImageUrl === "string") {
+    try {
+      const url = new URL(item.coverImageUrl);
+      if (url.protocol === "https:" || url.protocol === "http:") coverImageUrl = url.href;
+    } catch { /* Ignore invalid image URLs from browser storage. */ }
+  }
+
+  const price = item.priceMga;
+  const priceMga = price === null || price === undefined
+    ? null
+    : Number.isSafeInteger(price) && (price as number) >= 0 ? price as number : null;
+
+  return {
+    productId: item.productId.trim(),
+    name: item.name.trim(),
+    priceMga,
+    currency: typeof item.currency === "string" && item.currency.length <= 8 ? item.currency : "MGA",
+    quantity: Math.min(item.quantity as number, MAX_QUANTITY),
+    coverImageUrl,
+    origin: typeof item.origin === "string" ? item.origin.slice(0, 120) : "",
+    productType: typeof item.productType === "string" ? item.productType.slice(0, 80) : "",
+  };
+}
+
+function normalizeCart(values: unknown): CartItem[] {
+  if (!Array.isArray(values)) return [];
+  const result: CartItem[] = [];
+  for (const value of values.slice(0, MAX_ITEMS)) {
+    const item = normalizeCartItem(value);
+    if (!item) continue;
+    const existing = result.find((entry) => entry.productId === item.productId);
+    if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + item.quantity);
+    else result.push(item);
+  }
+  return result;
+}
 
 export function getCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(CART_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const cart = normalizeCart(JSON.parse(raw));
+    saveCart(cart);
+    return cart;
   } catch {
     return [];
   }
@@ -26,38 +74,35 @@ export function getCart(): CartItem[] {
 export function saveCart(items: CartItem[]): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(CART_KEY, JSON.stringify(items));
+    window.localStorage.setItem(CART_KEY, JSON.stringify(normalizeCart(items)));
   } catch {
-    // ignore
+    // Storage may be unavailable or full; cart remains non-authoritative.
   }
 }
 
 export function addToCart(item: CartItem): CartItem[] {
+  const normalized = normalizeCartItem(item);
+  if (!normalized) return getCart();
   const cart = getCart();
-  const existing = cart.find((c) => c.productId === item.productId);
-  if (existing) {
-    existing.quantity += item.quantity;
-  } else {
-    cart.push(item);
-  }
+  const existing = cart.find((entry) => entry.productId === normalized.productId);
+  if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + normalized.quantity);
+  else if (cart.length < MAX_ITEMS) cart.push(normalized);
   saveCart(cart);
   return cart;
 }
 
 export function removeFromCart(productId: string): CartItem[] {
-  const cart = getCart().filter((c) => c.productId !== productId);
+  const cart = getCart().filter((item) => item.productId !== productId);
   saveCart(cart);
   return cart;
 }
 
 export function updateQuantity(productId: string, quantity: number): CartItem[] {
   const cart = getCart();
-  const item = cart.find((c) => c.productId === productId);
+  const item = cart.find((entry) => entry.productId === productId);
   if (item) {
-    if (quantity <= 0) {
-      return removeFromCart(productId);
-    }
-    item.quantity = quantity;
+    if (!Number.isInteger(quantity) || quantity <= 0) return removeFromCart(productId);
+    item.quantity = Math.min(quantity, MAX_QUANTITY);
     saveCart(cart);
   }
   return cart;
@@ -68,14 +113,18 @@ export function clearCart(): void {
   try {
     window.localStorage.removeItem(CART_KEY);
   } catch {
-    // ignore
+    // Ignore unavailable storage.
   }
 }
 
 export function cartTotal(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + (item.priceMga ?? 0) * item.quantity, 0);
+  return items.reduce((sum, item) => {
+    if (item.priceMga === null || !Number.isSafeInteger(item.priceMga) || !Number.isInteger(item.quantity)) return sum;
+    const lineTotal = item.priceMga * item.quantity;
+    return Number.isSafeInteger(lineTotal) && Number.isSafeInteger(sum + lineTotal) ? sum + lineTotal : sum;
+  }, 0);
 }
 
 export function cartCount(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + item.quantity, 0);
+  return items.reduce((sum, item) => sum + (Number.isInteger(item.quantity) && item.quantity > 0 ? item.quantity : 0), 0);
 }
