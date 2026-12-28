@@ -246,3 +246,18 @@ Further audit findings / remaining work:
 - No production migration, production data mutation, secret change, Worker deployment, merge, or product publication occurred.
 
 Next steps: (1) integrate the two main commits with an actual branch update/rebase workflow, inspect conflicts and resulting diff; (2) implement refresh-aware session helper with response cookie propagation for account/admin/seller loaders and logout; (3) add reset completion route and security tests; (4) implement isolated DB/RLS tests and transactional order RPC/API; (5) only then consider merge after full human/security review.
+
+
+## 15. 10-minute quality sprint — 2026-12-28
+
+Verified changes on PR #9 branch:
+- `apps/web/app/lib/reviews.ts` (`1583ab4d...`): public review query no longer selects or returns internal `user_id`; response rows are shape/rating/date validated, comments and display names bounded, maximum 100 reviews fetched, and aggregate rating ignores invalid values.
+- `apps/web/app/lib/wishlist.ts` (`848cf371...`): browser wishlist is normalized, malformed values rejected, duplicate IDs removed, URL schemes limited to HTTP(S), strings/prices bounded, and list capped at 100 entries.
+- `apps/web/app/routes/product-detail.tsx` (`1929b240...`, `eac6e1a9...`): removed duplicate unsafe wishlist storage code and reused shared normalizers; loader now returns only `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the browser instead of the entire Worker env object. The anon key is public by design; no other Worker bindings/secrets are serialized.
+- `supabase/migrations/20261227163000_add_partner_applications_and_operations.sql` (`de639c1c...`): enabled RLS on all ten operational tables, not only the two public application tables. Eight backend-only tables have no client policies and remain inaccessible to anon/authenticated; service/backend operations only. This intentionally may produce Supabase Security Advisor `rls_enabled_no_policy` notices for backend-only tables; document intent rather than adding permissive policies.
+
+Supabase docs checked 2026-12-28: exposed-schema tables need both grants and RLS; RLS without policies blocks anon/authenticated. No production SQL executed and no migration applied.
+
+At time of this update, PR #9 head is `de639c1c927e6b0fdb890947202350bab4f413f2`, 58 commits ahead / 2 behind `main`, still diverged and draft. GitHub Actions run for this exact head must be awaited and checked. No merge/deployment.
+
+Important remaining gaps: no dedicated unit/E2E test runner in web package; auth refresh is not integrated into loader response cookie lifecycle; reset completion absent; transactional order API and server-side vendor/admin mutations absent. Do not claim 80% launch readiness. Maintain current operational fail-closed behavior.
