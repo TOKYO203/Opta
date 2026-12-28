@@ -49,8 +49,8 @@ Primary integration PR:
 - PR #9: https://github.com/TOKYO203/Opta/pull/9
 - Head branch: `freebuff/61a76d6dd2bdf0c6f6bb8263`
 - Base: `main`
-- Last verified head commit in the previous handoff: `246dcaf9a8428b1c2eda38cd5fdc05c658be972d` (`fix: align disabled checkout result type`).
-- Last verified comparison: 24 commits ahead and 2 behind `main`; branch is diverged.
+- Last verified head commit: `dd4dd6128bfbe17b202678d1bcba8da928f52d09` (`docs: update verified launch status after cart hardening`). The immediately preceding code commit is `3916000452a16ef18e4b3479340365e2a6155036`.
+- Last verified comparison: 33 commits ahead and 2 behind `main`; branch is diverged.
 - PR was open and draft. Re-check its current state before continuing.
 
 Audit record:
@@ -82,7 +82,7 @@ Important: fail-closed means the feature is intentionally unavailable, not compl
 ### P0 — establish the exact current state
 1. Fetch PR #9 metadata, current head SHA, base SHA, changed files, reviews and checks.
 2. Compare the current head with `main`; identify the two missing base commits (or updated count) and inspect conflicts.
-3. Fetch workflow runs for the exact current PR head SHA. The previously observed CI run `52261456225` failed typecheck before the return-type fix; it is stale and does not validate commit `246dcaf9...`.
+3. Fetch workflow runs for the exact current PR head SHA. Run `52265677908` passed install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test for commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`. This does not validate the later code commits `3916000...` or documentation head `dd4dd61...`; obtain CI for the exact latest head.
 4. Obtain a successful current run for the actual head. If no workflow is triggered, inspect workflow configuration and use an available supported rerun/dispatch path. Never report green based on a run for an older SHA.
 
 ### P1 — complete the security/code audit
@@ -164,3 +164,26 @@ A feature is not complete merely because its UI exists. It is complete only when
 - no protected-resource or approval boundary was crossed.
 
 The marketplace is not launch-ready while checkout/order creation, secure tracking, seller operations, reviews or admin operations are disabled or untested. The first commercial product must remain unpublished until the owner gives final approval.
+
+## 11. Session update — 2026-12-28
+
+Verified PR #9 head after this session: `dd4dd6128bfbe17b202678d1bcba8da928f52d09`; code changes are through `3916000452a16ef18e4b3479340365e2a6155036`. Current compare: 33 ahead / 2 behind `main`. PR #9 remains open and draft. No merge, deployment, production migration, production data mutation or secret change occurred.
+
+Changes on the branch:
+- `apps/web/app/routes/forgot-password.tsx`: recovery request now executes in a server action; the Worker environment is no longer returned to the browser; public response is generic. The password-reset completion route/flow and end-to-end verification remain outstanding.
+- `apps/web/app/routes/cart.tsx`: browser localStorage is read after client hydration; cart state now rerenders after quantity, remove and clear operations.
+- `apps/web/app/routes/checkout.tsx`: browser cart hydration was corrected, then checkout was made explicitly unavailable while secure order creation remains disabled; no customer/payment form is displayed.
+- `apps/web/app/lib/cart.ts`: localStorage payload is normalized and bounded; invalid item fields, excessive quantities, unsafe prices and non-HTTP(S) image URLs are rejected/normalized. Browser cart remains untrusted and must never determine authoritative order totals.
+- `docs/LAUNCH_STATUS.md`: rewritten to reflect verified functional status and outstanding blockers.
+
+CI evidence:
+- Run `52265677908` succeeded for commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`: install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test.
+- This run predates the final checkout screen change (`3916000...`) and subsequent documentation update (`dd4dd61...`). CI for the latest head is not yet confirmed.
+- Do not describe the latest head as green until a run for its exact SHA completes successfully.
+
+Next 30-minute work block:
+1. Obtain CI on exact latest head; fix any failures and re-run.
+2. Integrate/review the two commits missing from `main`; inspect diffs before rebase/cherry-pick.
+3. Continue auth hardening: refresh lifecycle, CSRF/Origin checks, reset completion and regression tests.
+4. Add cart unit tests for malformed localStorage, duplicate IDs, quantity caps, invalid prices and update/remove/clear behavior.
+5. Do not re-enable checkout before server-side price/stock validation, atomic transaction and idempotency are implemented and tested.
