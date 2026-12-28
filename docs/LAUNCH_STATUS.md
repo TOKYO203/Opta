@@ -81,3 +81,15 @@ Date de mise à jour : 28 décembre 2026
 ## Correctifs auth complémentaires — 28 décembre 2026
 
 Les actions POST de connexion, inscription, déconnexion et récupération de mot de passe vérifient désormais l'origine de la requête via `sameOrigin` avant toute action. Les POST cross-origin ou sans Origin échouent en mode fermé. Correctifs commits `d6c479ca`, `9af3d02a`, `baa90c46`, `10ef76d0`, `606c73d3`. Le cycle de renouvellement de session, le parcours de réinitialisation complet, le rate limiting et les tests automatisés CSRF/session restent à faire. CI à revalider sur le dernier head.
+
+
+## Mise à jour de session — 28 décembre 2026
+
+- PR #9 head : `88f3077a8d322fbe85535d56338033ab629f8384`, toujours draft. Comparaison : 51 commits ahead / 2 behind de `main`; divergence non résolue.
+- CI run `52270623487` (#142) réussie sur ce head exact : installation, advisories, typecheck/build/dry-run, smoke SSR et artefact audit.
+- Compte client : retrait de la promesse de suivi par référence tant que le suivi public reste désactivé.
+- Inscription : minimum mot de passe aligné à 8 caractères côté UI/client et validation serveur.
+- Connexion : suppression de la redirection basée uniquement sur la présence d'un cookie access-token potentiellement expiré.
+- Fusion toujours suspendue : les deux commits manquants de `main` contiennent la refonte PR #6 et touchent plusieurs fichiers également modifiés dans PR #9 (CSS, header, catalogue, routes, workflow). Ils doivent être intégrés et revus dans un vrai workflow Git. Aucun outil sûr de mise à jour/rebase de branche n'était disponible dans cette session ; aucune fusion artificielle ni force update effectuée.
+- Session refresh pas encore branchée aux loaders ; reset password completion absent ; pas de tests unitaires/E2E dédiés. Checkout, commandes, writes vendeur/avis et tracking par référence restent fail-closed.
+- Aucun merge, déploiement Worker, migration ou mutation de données de production, changement de secret ou publication produit.
