@@ -116,3 +116,12 @@ Les actions POST de connexion, inscription, déconnexion et récupération de mo
 ### Vérification CI — correctif en attente
 
 Le run #151 (`52271653767`) a échoué au typecheck dans `product-detail.tsx` : types des bindings Supabase non déclarés dans `Env` et une référence résiduelle à `env`. Logs consultés. Correctif appliqué dans `9b0dd324...` : narrowing local des bindings et usage de la configuration publique allowlistée. **Pas encore validé par une nouvelle CI** à cette heure. Le run a confirmé `npm ci` et `npm audit` sans vulnérabilité avant l'échec TypeScript.
+
+
+## Fondations du moteur de commandes — 28 décembre 2026
+
+- Nouvelle migration non appliquée : `20261228100000_create_authenticated_orders.sql`. Elle ajoute une RPC réservée aux utilisateurs authentifiés, avec prix/stock lus depuis `products`, verrouillage des lignes, décrément atomique du stock, snapshots de commande, contrôle quantités/panier, idempotence par utilisateur et événement d'audit.
+- Nouveau client typé `createAuthenticatedOrder` dans `orders.ts`, qui transmet uniquement IDs produits/quantités et données client, jamais les prix ou totaux du navigateur.
+- Le checkout reste désactivé et `createOrder` reste fail-closed. Le nouveau client RPC n'est pas encore branché à une route.
+- SQL non exécuté sur PostgreSQL/Supabase et migration non appliquée. Avant activation : tests SQL concurrence/rollback/stock/idempotence/payload, tests RLS/grants, rate limiting, intégration refresh session et E2E. CI TypeScript ne valide pas la sémantique SQL.
+- Aucun changement de production, migration ou déploiement.
