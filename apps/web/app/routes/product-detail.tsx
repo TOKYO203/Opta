@@ -3,7 +3,7 @@ import { Link, useLoaderData, useParams } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { addToCart, cartCount, getCart } from "../lib/cart";
-import { type WishlistItem } from "../lib/wishlist";
+import { addToWishlist, isInWishlist, removeFromWishlist } from "../lib/wishlist";
 import { getReviews, submitReview, averageRating } from "../lib/reviews";
 import type { Review } from "../lib/reviews";
 import { SiteHeader } from "../components/site-header";
@@ -47,42 +47,6 @@ function ratingStars(rating: number): string {
   return "★".repeat(rating) + "☆".repeat(5 - rating);
 }
 
-function getWishlist(): WishlistItem[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem("opta_wishlist");
-    if (!raw) return [];
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
-}
-
-function saveWishlist(items: WishlistItem[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem("opta_wishlist", JSON.stringify(items));
-  } catch {
-    // ignore
-  }
-}
-
-function isInWishlist(productId: string): boolean {
-  return getWishlist().some((w) => w.productId === productId);
-}
-
-function addToWishlist(item: WishlistItem): void {
-  const list = getWishlist();
-  if (!list.find((w) => w.productId === item.productId)) {
-    list.push(item);
-    saveWishlist(list);
-  }
-}
-
-function removeFromWishlist(productId: string): void {
-  const list = getWishlist().filter((w) => w.productId !== productId);
-  saveWishlist(list);
-}
 
 export default function ProductDetailPage() {
   const { products, configured, env } = useLoaderData<typeof loader>();
