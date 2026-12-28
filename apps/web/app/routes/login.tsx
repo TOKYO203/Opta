@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig } from "../lib/auth";
+import { signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/login";
@@ -28,6 +28,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
+  if (!sameOrigin(request)) return Response.json({ error: "Requête refusée." }, { status: 403 });
   const { env } = context.get(cloudflareContext);
   const formData = await request.formData();
   const email = (formData.get("email") as string)?.trim() || "";
