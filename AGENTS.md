@@ -306,3 +306,16 @@ Updated `.github/workflows/opta-web-validation.yml` to trigger for `supabase/mig
 Read-only production inspection (project `qnozqojflnbrbzphcbvb`): public schema currently contains only `categories` and `products`; applied migration ledger contains only the four catalogue migrations. Security issue scan returned no warning-level findings. This confirms the operations/orders migrations have not been applied in production. Do not apply them during this sprint.
 
 PR #9 remains draft and diverged from main (77 ahead / 2 behind at the latest code review); no merge, production migration or deployment.
+
+
+## 20. Session refresh integration and CI correction — 2026-12-28
+
+Added `resolveAuthUser(env, request)` to `apps/web/app/lib/auth.ts`: it verifies the access token, rotates a refresh token when necessary, verifies the rotated access token, returns both HttpOnly cookie headers, and clears stale cookies when resolution fails. Integrated into account, admin, seller dashboard, seller product submission and order-history loaders. Role checks remain based on server-controlled `app_metadata`. Login UI minimum password length now matches server policy (8 characters).
+
+CI run #168 on commit `263e233...` failed in type generation because a raw `Response.json` return made React Router infer `useLoaderData` as `never`. Corrected account loader to use the router `data()` helper with a `Headers` object, preserving both Set-Cookie headers and typed loader data. Removed duplicate role-check lines introduced during protected-route migration.
+
+CI run #173 is running for commit `ef852c1...` and includes the auth refresh changes. Await completion before treating these changes as verified. If it fails, inspect logs and fix before further integration.
+
+Still not implemented: refresh-aware sessions on every possible authenticated action, rate limiting, password-reset completion route, PostgreSQL runtime execution of pgTAP, and checkout wiring. The order RPC remains in public schema as a restricted authenticated endpoint; review with Supabase advisors and consider moving privileged implementation to a non-exposed schema/Edge Function before production. SECURITY DEFINER is a privileged boundary and requires explicit review.
+
+PR #9 remains draft, unmerged; no review submissions, no production migrations, no deployment. Current PR head before this documentation update: `ef852c1bd668e456259f3ef5876c1d05c515e6cf`.
