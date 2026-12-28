@@ -137,6 +137,9 @@ jobs:
           check_route "/catalogue/kit-test" /tmp/opta-missing-product.html "Produit non trouvé"
           check_route "/commande/OPTA-TEST" /tmp/opta-order-info.html "OPTA-TEST"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/route-inexistante)" = "404"
+          for admin_path in /admin /admin/produits /admin/commandes /admin/utilisateurs /admin/vendeurs /admin/livreurs /admin/categories /admin/demandes /admin/historique; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:4173$admin_path")" = "302"
+          done
           test "$(curl -fsS http://127.0.0.1:4173/healthz)" = "ok"
           curl -fsSI http://127.0.0.1:4173/healthz -o /tmp/opta-health-headers.txt
           grep -qi "^x-content-type-options: nosniff" /tmp/opta-health-headers.txt

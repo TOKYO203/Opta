@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { signUp, signIn, getAuthCookies, setAuthCookies, getSupabaseAuthConfig, sameOrigin, getUser } from "../lib/auth";
+import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/register";
 
 export function meta({}: Route.MetaArgs) {
@@ -50,7 +51,8 @@ export async function action({ context, request }: Route.ActionArgs) {
   // Auto-sign in after registration
   const signInResult = await signIn(env, email, password);
   if (signInResult.ok) {
-    const cookies = setAuthCookies(signInResult.session);
+    const profile = await getProfile(env, signInResult.session.accessToken, signInResult.session.user.id);
+    const cookies = setAuthCookies(signInResult.session, profile?.role);
     const headers: [string, string][] = cookies.map((c) => ["Set-Cookie", c]);
     return redirect("/compte", { headers });
   }

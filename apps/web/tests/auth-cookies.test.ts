@@ -39,6 +39,18 @@ test("setAuthCookies lowers unknown roles to a generic user hint", () => {
   assert.match(cookies[2], /^opta_session_hint=user;/);
 });
 
+test("setAuthCookies can use the trusted profile role supplied at login", () => {
+  const cookies = setAuthCookies(
+    {
+      ...session,
+      user: { ...session.user, appMetadata: { role: "customer" } },
+    },
+    "admin",
+  );
+
+  assert.match(cookies[2], /^opta_session_hint=admin;/);
+});
+
 test("clearAuthCookies expires tokens and clears the UI hint", () => {
   const cookies = clearAuthCookies();
 

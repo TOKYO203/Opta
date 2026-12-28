@@ -2,6 +2,8 @@
 
 Date de mise à jour : 28 décembre 2026
 
+> **Back-office administrateur — branche `feat/admin-backoffice` :** espace d'administration complet ajouté avec profils, RLS admin, RPC auditées et 9 sections. La migration `20261228130000_admin_backoffice.sql` est **non appliquée** et aucun déploiement n'a été effectué. Voir [ADMIN_BACKOFFICE.md](ADMIN_BACKOFFICE.md). Les sections historiques ci-dessous décrivent la PR #9 avant ce lot.
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.

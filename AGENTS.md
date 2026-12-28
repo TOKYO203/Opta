@@ -354,3 +354,35 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 **Production :** aucune migration, aucun changement de secret, aucun déploiement, aucun merge vers `main`.
 
 **Suite :** pousser/faire relire la branche d'intégration si le propriétaire le souhaite, puis objectif 04 (authentification/session complète) et objectif 05 (RBAC/RLS). Voir `docs/OBJECTIF_03_INTEGRATION.md`.
+
+## 22. Back-office administrateur — 28 décembre 2026
+
+**Branche locale :** `feat/admin-backoffice`, créée depuis `integration/pr9-main` (`d083222`).
+**Migration :** `supabase/migrations/20261228130000_admin_backoffice.sql` (non appliquée).
+**Documentation :** `docs/ADMIN_BACKOFFICE.md`.
+
+**Implémenté :**
+- profils `public.profiles` liés à `auth.users`, trigger d'inscription et reprise des utilisateurs existants ;
+- rôle administrateur vérifié côté serveur via le profil (pas `user_metadata`, pas de rôle navigateur) ;
+- RLS admin en lecture sur les tables opérationnelles, RLS propriétaire sur les profils ;
+- RPC de mutation `security definer` avec permissions explicites et journalisation `audit_events` ;
+- back-office `/admin` avec navigation latérale et sections : tableau de bord, produits, commandes, utilisateurs, vendeurs, livreurs, catégories, demandes en attente, historique ;
+- publication/suspension de produits, CRUD de catégories, gestion des rôles, décisions sur candidatures ;
+- routes protégées par `requireAdmin` ; mutations protégées par `requireAdminAction` (même origine) ;
+- session : le hint `opta_session_hint` est mis à jour depuis le profil au login, mais reste purement cosmétique ;
+- tests SQL statiques et smoke SSR des redirections admin.
+
+**Vérifications observées :**
+- `npm test` : 13 tests, 13 réussites ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : les 8 migrations SQL sont syntaxiquement valides ;
+- smoke SSR manuel : les 9 sections `/admin` redirigent en 302 vers `/connexion` sans session ; les routes publiques restent en 200.
+
+**Limites :**
+- la migration n'a pas été exécutée sur une instance PostgreSQL complète ; les tests RLS/RPC réels restent à faire avant production ;
+- la première nomination d'admin doit être faite hors interface ;
+- produits : liste et publication/suspension seulement, pas de création/édition complète ;
+- commandes, demandes en attente et historique sont en lecture ; les candidatures se traitent dans Vendeurs/Livreurs ;
+- pas encore de décision qualité, stock, images ou fournisseurs dans ce back-office.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

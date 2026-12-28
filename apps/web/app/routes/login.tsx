@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { signIn, setAuthCookies, getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
+import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/login";
 
 export function meta({}: Route.MetaArgs) {
@@ -37,7 +38,8 @@ export async function action({ context, request }: Route.ActionArgs) {
     return { error: result.error, configured: true };
   }
 
-  const cookies = setAuthCookies(result.session);
+  const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
+  const cookies = setAuthCookies(result.session, profile?.role);
   const headers: [string, string][] = cookies.map((c) => ["Set-Cookie", c]);
   return redirect("/compte", { headers });
 }

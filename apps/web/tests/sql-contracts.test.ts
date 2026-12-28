@@ -15,6 +15,11 @@ const operationsMigration = readFileSync(
   "utf8",
 );
 
+const adminMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228130000_admin_backoffice.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -49,4 +54,39 @@ test("all operational tables have RLS enabled", () => {
       `Missing RLS for ${table}`,
     );
   }
+});
+
+test("the admin back-office creates profiles with owner and admin-only reads", () => {
+  assert.match(adminMigration, /create table if not exists public\.profiles/i);
+  assert.match(adminMigration, /alter table public\.profiles enable row level security/i);
+  assert.match(adminMigration, /Users can read their own profile/i);
+  assert.match(adminMigration, /Admins can read every profile/i);
+  assert.match(adminMigration, /grant select \(id, email, display_name, role, seller_profile_id, courier_application_id, created_at, updated_at\)/i);
+});
+
+test("every admin mutation checks a permission and writes an audit event", () => {
+  const mutations = [
+    "admin_set_product_status",
+    "admin_upsert_category",
+    "admin_update_user_profile",
+    "admin_update_partner_application",
+  ];
+
+  for (const name of mutations) {
+    const start = adminMigration.indexOf(`create or replace function public.${name}(`);
+    assert.notEqual(start, -1, `Missing admin mutation ${name}`);
+    const end = adminMigration.indexOf("$$;", start);
+    assert.notEqual(end, -1, `Unterminated admin mutation ${name}`);
+    const body = adminMigration.slice(start, end);
+    assert.match(body, /has_admin_permission\(/, `${name} must check a permission`);
+    assert.match(body, /admin_log_event\(/, `${name} must write an audit event`);
+  }
+});
+
+test("the admin server helper never references a service-role key", () => {
+  const source = readFileSync(
+    new URL("../app/lib/admin.server.ts", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(source, /service_role|SERVICE_ROLE/i);
 });

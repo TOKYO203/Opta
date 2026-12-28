@@ -127,18 +127,18 @@ export function getAuthCookies(request: Request): { accessToken?: string; refres
  * but it is never used for authorization. All protected loaders and actions
  * continue to verify the HttpOnly session cookies on the server.
  */
-function sessionHintCookie(session: AuthSession): string {
-  const role = session.user.appMetadata?.role;
+function sessionHintCookie(session: AuthSession, roleOverride?: string | null): string {
+  const role = roleOverride === undefined ? session.user.appMetadata?.role : roleOverride;
   const hint = role === "admin" || role === "seller" ? role : "user";
   return `opta_session_hint=${hint}; Path=/; SameSite=Lax; Max-Age=2592000; Secure`;
 }
 
-export function setAuthCookies(session: AuthSession): [string, string, string] {
+export function setAuthCookies(session: AuthSession, roleOverride?: string | null): [string, string, string] {
   const secure = "; Secure";
   return [
     `opta_access_token=${encodeURIComponent(session.accessToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.min(Math.max(session.expiresIn, 60), 3600)}${secure}`,
     `opta_refresh_token=${encodeURIComponent(session.refreshToken)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000${secure}`,
-    sessionHintCookie(session),
+    sessionHintCookie(session, roleOverride),
   ];
 }
 
@@ -154,6 +154,7 @@ export function clearAuthCookies(): [string, string, string] {
 export type ResolvedAuth = {
   user: AuthUser | null;
   setCookieHeaders: string[];
+  accessToken: string | null;
 };
 
 /**
@@ -165,19 +166,20 @@ export async function resolveAuthUser(env: unknown, request: Request): Promise<R
   const tokens = getAuthCookies(request);
   if (tokens.accessToken) {
     const user = await getUser(env, tokens.accessToken);
-    if (user) return { user, setCookieHeaders: [] };
+    if (user) return { user, setCookieHeaders: [], accessToken: tokens.accessToken };
   }
 
   if (tokens.refreshToken) {
     const session = await refreshSession(env, tokens.refreshToken);
     if (session) {
       const user = await getUser(env, session.accessToken);
-      if (user) return { user, setCookieHeaders: setAuthCookies(session) };
+      if (user) return { user, setCookieHeaders: setAuthCookies(session), accessToken: session.accessToken };
     }
   }
 
   return {
     user: null,
     setCookieHeaders: tokens.accessToken || tokens.refreshToken ? clearAuthCookies() : [],
+    accessToken: null,
   };
 }

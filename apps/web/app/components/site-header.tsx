@@ -58,7 +58,7 @@ export function SiteHeader({
                 <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
               ) : null}
               {sessionHint === "admin" ? (
-                <NavLink to="/admin/tableau-de-bord">Administration</NavLink>
+                <NavLink to="/admin">Administration</NavLink>
               ) : null}
             </>
           ) : (
@@ -92,7 +92,7 @@ export function SiteHeader({
                   <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
                 ) : null}
                 {sessionHint === "admin" ? (
-                  <Link to="/admin/tableau-de-bord" onClick={closeMobileMenu}>Administration</Link>
+                  <Link to="/admin" onClick={closeMobileMenu}>Administration</Link>
                 ) : null}
               </>
             ) : (

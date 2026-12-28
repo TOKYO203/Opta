@@ -1,6 +1,7 @@
 import { Link, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { resolveAuthUser } from "../lib/auth";
+import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/seller-product-submission";
 
 export function meta({}: Route.MetaArgs) {
@@ -9,15 +10,16 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
-  if (!user) {
-    const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
-    return redirect("/connexion", { headers });
-  }
-  if (user.appMetadata?.role !== "seller" || !user.appMetadata?.seller_profile_id) return redirect("/compte");
+  const { user, accessToken, setCookieHeaders } = await resolveAuthUser(env, request);
   const headers = new Headers();
   for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
-  return data({ sellerProfileId: user.appMetadata.seller_profile_id }, { headers });
+  if (!user || !accessToken) return redirect("/connexion", { headers });
+
+  const profile = await getProfile(env, accessToken, user.id);
+  const role = profile?.role ?? user.appMetadata?.role;
+  const sellerProfileId = profile?.seller_profile_id ?? user.appMetadata?.seller_profile_id;
+  if (role !== "seller" || !sellerProfileId) return redirect("/compte", { headers });
+  return data({ sellerProfileId }, { headers });
 }
 
 export default function SellerProductSubmissionPage() {
