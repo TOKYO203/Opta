@@ -104,3 +104,10 @@ Les actions POST de connexion, inscription, déconnexion et récupération de mo
 - Ces changements sont uniquement dans la branche PR ; aucune migration de production ni déploiement effectué.
 - Head avant documentation : `de639c1c...`, 58 ahead / 2 behind `main`, divergence non résolue. CI à vérifier sur le head final.
 - Limites majeures : pas de tests unitaires/E2E dédiés, refresh token non intégré au cycle loader/cookies, parcours reset complet absent, API de commande transactionnelle et mutations serveur vendeur/admin absentes. Statut commercial toujours NO-GO.
+
+
+### Correctifs complémentaires
+
+- Inscription : le loader vérifie désormais le cookie via Supabase avant de rediriger ; un cookie expiré ne bloque plus l'accès à l'inscription. Validation client alignée à 8 caractères.
+- Wishlist : un prix de 0 MGA valide s'affiche correctement.
+- Head courant avant docs : `1042ff536...`; CI PR run `52271653767` (#151) en file d'attente au moment du contrôle. Branche toujours divergente (62 ahead / 2 behind), PR draft, pas de merge.
