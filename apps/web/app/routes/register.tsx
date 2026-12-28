@@ -39,8 +39,8 @@ export async function action({ context, request }: Route.ActionArgs) {
     return { error: "Email et mot de passe requis.", configured: true };
   }
 
-  if (password.length < 6) {
-    return { error: "Le mot de passe doit contenir au moins 6 caractères.", configured: true };
+  if (password.length < 8) {
+    return { error: "Le mot de passe doit contenir au moins 8 caractères.", configured: true };
   }
 
   const result = await signUp(env, email, password, displayName);
@@ -154,7 +154,7 @@ export default function RegisterPage() {
               type="password"
               name="password"
               required
-              minLength={6}
+              minLength={8}
               autoComplete="new-password"
             />
           </div>
