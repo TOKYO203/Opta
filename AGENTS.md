@@ -187,3 +187,20 @@ Next 30-minute work block:
 3. Continue auth hardening: refresh lifecycle, CSRF/Origin checks, reset completion and regression tests.
 4. Add cart unit tests for malformed localStorage, duplicate IDs, quantity caps, invalid prices and update/remove/clear behavior.
 5. Do not re-enable checkout before server-side price/stock validation, atomic transaction and idempotency are implemented and tested.
+
+## 12. Merge-readiness review — 2026-12-28
+
+PR #9 was rechecked: open, draft, GitHub reports mergeable=true, current branch was 37 commits ahead / 2 behind main before the latest review fix. No submitted PR reviews or inline review threads were returned. CI run `52266203630` passed for head `84278002b86ab0f9908e0a71265174b01842b089`.
+
+A further security issue was found in `supabase/migrations/20261227170000_add_reviews_and_wishlist.sql`: authenticated users had direct INSERT privilege and an RLS policy requiring only `auth.uid() = user_id`, allowing a signed-in user to create an unverified review without a completed purchase. The app's disabled UI was not sufficient protection because direct REST requests could bypass it.
+
+Fix committed as `f58fa56d0620ec1a69b70a3a950e190306f2dbcb`: removed direct INSERT grant and insert policy. Review reads remain public; review writes stay closed until a server-side verified-purchase/moderation endpoint exists. No CI run was returned yet for this new head at handoff.
+
+**Merge decision: HOLD.** Do not merge PR #9 yet. Required before merge:
+1. CI green for exact head `f58fa56...`.
+2. Resolve the 2-commit divergence from main and inspect resulting merge/rebase diff.
+3. Complete independent security review of all 28 changed files, especially auth/session lifecycle, admin/seller mutation authorization, SQL/RLS, route actions, and privacy.
+4. Obtain human review/approval; currently no review submissions or inline threads are recorded.
+5. Keep checkout, order creation, review writes, seller submission, and reference-only tracking fail-closed.
+
+GitHub's `mergeable=true` means only that GitHub sees no immediate merge conflict; it is not security approval or evidence that the PR is ready.
