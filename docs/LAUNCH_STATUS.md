@@ -1,77 +1,69 @@
 # OPTA — État du lancement
 
-Date de mise à jour : 27 décembre 2026
+Date de mise à jour : 28 décembre 2026
 
-## Adresse et coût
-- Adresse publique conservée : https://opta.carabin.workers.dev
-- Aucun domaine personnalisé acheté ou configuré.
-- Le sous-domaine global Cloudflare reste inchangé afin de ne pas affecter les autres Workers du compte, notamment Optimus.
-- Objectif : rester sur les offres gratuites disponibles. Aucun service payant ne sera activé sans validation explicite.
+## État exécutif
 
-## Production actuellement déployée
-- Worker Cloudflare `opta` : https://opta.carabin.workers.dev
-- Dernier déploiement : commit `411d112b0f472b255781aaab2e61ba63daa5c887`, le 27 décembre 2026.
-- Le workflow `OPTA production deploy` a réussi : installation, validation TypeScript, build, dry-run Wrangler, déploiement et smoke tests.
-- Ce déploiement contient la vitrine de lancement (accueil, catalogue, `/healthz`) ; il ne contient pas encore les pages vendeurs, livreurs et confidentialité, fusionnées ensuite sur `main` (commit `3aa8fe3`), ni la refonte visuelle premium en cours.
-- Le déploiement des pages candidatures reste à faire après validation des secrets et de la migration Supabase.
-- Le workflow de production reste manuel et requiert une approbation explicite.
+**Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
 
-## Application web
-- React Router SSR, TypeScript et Vite dans `apps/web/`.
-- Entrée Worker dédiée : `apps/web/workers/app.ts`.
-- Pages publiques : accueil, catalogue, détail produit, panier, passage en caisse, confirmation, suivi de commande, wishlist, connexion, inscription, mot de passe oublié, vendeurs et livreurs.
-- Infrastructure marketplace : cart (localStorage), commandes (Supabase), suivi par référence, wishlist, authentification, soumission vendeur, avis produits.
-- Pages vendeur : tableau de bord, soumission de produits.
-- Page admin : panneau d'administration.
-- Formulaires vendeur et livreur fusionnés dans `main` (commit `3aa8fe3`) ; leur enregistrement Supabase et leur déploiement restent à valider avant de les annoncer actifs.
-- Refonte visuelle premium de la vitrine en cours sur une branche de travail : en-tête et pied de page communs, menu mobile, liens React Router et styles optimisés.
-- Le workflow CI de la branche `feat/opta-premium-site` utilise `npm ci`, effectue le typecheck, le build, le dry-run Wrangler et les smoke tests SSR.
-- Le dernier workflow de production sur `main` a réussi après la fusion de la PR #2.
+- URL publique à conserver : https://opta.carabin.workers.dev
+- Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
+- Dépôt : `TOKYO203/Opta`.
+- PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft.
+- Head vérifié : `3916000452a16ef18e4b3479340365e2a6155036`.
+- Comparaison au dernier contrôle : 33 commits ahead et 2 behind de `main`. Branche divergente ; intégration de `main` toujours requise.
+- CI : run `52265677908` (commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`) terminé avec succès : installation, audit des dépendances, typecheck/build/dry-run et smoke test SSR. Ce run ne porte pas sur le dernier head `3916000...`; aucun run n'était encore retourné pour ce SHA lors de la mise à jour.
+- Aucun merge, déploiement, changement de secret ou migration de production réalisé pendant cette session.
 
-## Supabase
-- Projet Supabase OPTA indépendant : `qnozqojflnbrbzphcbvb`, région `ap-south-1`.
-- Tables actuelles : `categories` et `products`.
-- Migrations appliquées : schéma catalogue initial, index de catégorie, restriction des droits publics à la lecture et limitation des colonnes publiques.
-- Tables supplémentaires (via migrations) : `orders`, `order_items`, `refunds`, `delivery_missions` - infrastructure commandes.
-- Fonctions côté serveur : création de commandes, lecture de commandes par référence, gestion des missions de livraison.
-- Une migration de travail pour les candidatures, contrôles qualité, commandes COD, remboursements et missions de livraison est versionnée dans la branche vendeurs ; elle n'est pas encore appliquée au projet.
-- Aucune Edge Function n'est actuellement déployée.
-- Les routes de candidature requièrent `SUPABASE_URL` et `SUPABASE_ANON_KEY` côté Worker. Vérifier leur configuration et le RLS par un test d'enregistrement contrôlé avant de les annoncer actives.
-- Les candidatures doivent être traitées via un processus administratif contrôlé ; aucun panneau d'administration n'est livré à ce stade.
+## Fonctions et état réel
 
-## Fonctions disponibles (infrastructure marketplace)
-- Authentification complète : connexion, inscription, mot de passe oublié.
-- Pages publique : panier, passage en caisse, confirmation et suivi de commande.
-- Catalogue connecté à Supabase avec recherche, filtres et ajout au panier.
-- Page détail produit avec description, avis et notation.
-- Wishlist avec ajout et suppression de produits.
-- Création de commande dans Supabase (statut brouillon).
-- Suivi de commande par référence.
-- Paiement COD disponible, Mobile Money et virement en étude.
-- Soumission de produits par les vendeurs.
-- Avis et notation produits (1-5 étoiles + commentaire).
-- Tableau de bord vendeur et admin.
+| Domaine | État vérifié |
+|---|---|
+| Vitrine, catalogue et détail produit | Présents ; contenu commercial réel à valider avant publication |
+| Authentification | Inscription, connexion et déconnexion présentes ; cycle de refresh, CSRF et récupération complète à finaliser |
+| Panier | LocalStorage côté navigateur ; lecture/hydratation et synchronisation d'interface corrigées ; données client non fiables pour le calcul d'une commande |
+| Checkout | Suspendu explicitement ; aucune commande ni aucun paiement effectués |
+| Commandes, historique et suivi | Suspendus ; aucun accès public par référence/téléphone |
+| Avis | Lecture présente ; écriture suspendue en attendant achat vérifié et modération |
+| Wishlist | Interface présente ; migration renforcée versionnée mais non appliquée en production |
+| Vendeur | Interface présente ; soumission directe suspendue, opérations serveur à construire |
+| Administration | Interface présente ; contrôle de rôle sur loader, mais actions métier et autorisation serveur à compléter |
+| Logistique, remboursements et COD | Schéma et migrations de travail à tester ; pas de service opérationnel prêt pour production |
 
-## Fonctions non disponibles
-- Téléversement des images vers Storage (preuve de paiement, photos produits).
-- Application mobile native.
-- Notifications push.
-- Chat en direct client-vendeur.
-- Intégration paiement Mobile Money réelle (en étude).
+## Changements récents sur PR #9
 
-La vitrine reste une pré-lancement, pas une boutique transactionnelle. Le schéma COD ne signifie pas que les commandes ou les livraisons sont opérationnelles.
+- `45c4fbcd` : récupération de mot de passe déplacée côté serveur ; la page ne reçoit plus l'objet d'environnement du Worker ; réponse générique pour limiter l'énumération de comptes.
+- `48a8a88e` : panier lu depuis le navigateur après hydratation React, avec état d'interface synchronisé après changement de quantité, suppression et vidage.
+- `bef764a7` : checkout lit le panier côté navigateur après hydratation au lieu d'attendre un loader SSR qui ne peut pas lire localStorage.
+- `c1348974` : validation/normalisation des données localStorage, bornes sur quantité et nombre d'articles, contrôle des prix et URLs d'images.
+- `42fb5a4c` : variables d'environnement retirées des données retournées au navigateur dans le loader checkout ; message de suspension rendu explicite.
+- `39160004` : checkout remplacé par un écran d'indisponibilité explicite ; aucun formulaire de données personnelles ou paiement n'est présenté tant que la création de commande reste fail-closed.
 
-## Blocages et contrôles restants
-- Le secret GitHub Actions `CLOUDFLARE_API_TOKEN` appartient à l'environnement `production`. L'API GitHub disponible dans cette connexion ne permet pas de lire les secrets ni même de vérifier leur présence ; sa configuration reste donc non vérifiée.
-- Le dernier déploiement a validé uniquement les routes présentes sur `main` ; les nouvelles routes candidature doivent être ajoutées aux smoke tests après leur fusion.
-- Le secret doit être contrôlé dans Settings → Environments → production → Environment secrets. Ne jamais copier sa valeur dans le dépôt ou dans une conversation.
-- L'accès Supabase disponible dans la session ne permet pas d'appliquer ni de vérifier la nouvelle migration ; vérifier les migrations appliquées dans le projet OPTA.
-- Les pages candidatures fusionnées doivent être déployées et vérifiées en production après configuration des secrets Cloudflare et application de la migration Supabase.
-- Revue humaine de l'accessibilité, du responsive design, de la performance réelle et de l'ergonomie mobile encore à effectuer.
+## Infrastructure et base de données
 
-## Garde-fous
-- Aucun merge sans validation explicite.
-- Aucun déploiement de production sans approbation explicite.
-- Aucun domaine ni service payant sans accord explicite.
-- Ne jamais exposer une clé Supabase service role ou un secret Cloudflare côté navigateur.
-- Le Worker Cloudflare `optimus` et le projet Supabase `optimus` sont hors périmètre et ne doivent pas être modifiés.
+- Supabase OPTA : projet `qnozqojflnbrbzphcbvb`, région `ap-south-1`.
+- Tables production précédemment vérifiées : `categories`, `products`.
+- Migrations catalogue précédemment appliquées : schéma initial, index catégorie, restriction SELECT public et limitation des colonnes publiques.
+- Migrations métier (candidatures, vendeurs, commandes, qualité, remboursements, missions, audit) et migration avis/wishlist restent des migrations de travail ; ne pas supposer qu'elles sont appliquées.
+- Variables Cloudflare `SUPABASE_URL` et `SUPABASE_ANON_KEY` avaient été configurées sur le Worker `opta`. Ne jamais afficher leurs valeurs ; leur présence ne prouve pas qu'un déploiement récent les consomme.
+- Dernier déploiement de production connu : commit `411d112b0f472b255781aaab2e61ba63daa5c887`, le 27 décembre 2026. Aucun nouveau déploiement pendant la présente session.
+
+## Blocages avant lancement
+
+1. Rebaser/intégrer les 2 commits manquants de `main`, examiner les conflits et préserver les garde-fous.
+2. Terminer audit auth : refresh token, expiration, logout, Origin/CSRF, récupération/reset password et autorisation serveur.
+3. Implémenter APIs serveur transactionnelles pour commandes, vendeurs, avis, admin et logistique.
+4. Recalculer les prix depuis la base, contrôler stocks/statuts, idempotence et transitions métier.
+5. Ajouter tests isolés Supabase/RLS et tests E2E couvrant les rôles et cas négatifs.
+6. Vérifier CI sur le head exact après les derniers commits.
+7. Revue humaine UX, responsive, accessibilité, données et processus opérationnels.
+
+## Garde-fous obligatoires
+
+- Aucun merge/déploiement sans checks et revue satisfaisants.
+- Aucune migration SQL, mutation de données ou import production sans autorisation explicite.
+- Aucun secret dans Git ou côté navigateur ; jamais de clé `service_role` dans le client.
+- Aucun fournisseur réel de paiement/livraison sans autorisation.
+- Aucun domaine ou service payant sans autorisation ; rester sur les offres gratuites.
+- Ne pas modifier Worker `optimus`, projet Supabase `optimus` ni sous-domaine global `carabin`.
+- Ne publier aucun produit et ne pas ouvrir commercialement OPTA avant validation humaine finale.
