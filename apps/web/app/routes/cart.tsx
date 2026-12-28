@@ -1,9 +1,8 @@
-import { Link, useLoaderData, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getCart, saveCart, cartTotal, cartCount, clearCart, removeFromCart as removeCartItem, updateQuantity as updateCartQuantity } from "../lib/cart";
+import { getCart, saveCart, cartTotal, cartCount, clearCart, removeFromCart as removeCartItem, updateQuantity as updateCartQuantity, type CartItem } from "../lib/cart";
 import { getSupabaseConfig } from "../lib/supabase";
-import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/cart";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,34 +18,40 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const config = getSupabaseConfig(env);
-  return { cart: getCart(), configured: !!config };
+  return { configured: !!getSupabaseConfig(env) };
 }
 
 function formatPrice(price: number | null): string {
   if (price === null) return "Prix à confirmer";
-  try {
-    return new Intl.NumberFormat("fr-FR").format(price) + " MGA";
-  } catch {
-    return `${price} MGA`;
-  }
+  return new Intl.NumberFormat("fr-FR").format(price) + " MGA";
 }
 
 export default function CartPage() {
-  const { cart, configured } = useLoaderData<typeof loader>();
+  const { configured } = useLoaderData<typeof loader>();
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setCart(getCart());
+    setHydrated(true);
+  }, []);
 
   function updateQuantity(productId: string, quantity: number): void {
-    const newCart = window !== undefined ? (updateCartQuantity(productId, quantity) || []) : (cart || []);
-    if (typeof window !== "undefined") saveCart(newCart);
+    const next = updateCartQuantity(productId, quantity);
+    setCart(next);
   }
 
   function removeFromCart(productId: string): void {
-    const newCart = window !== undefined ? (removeCartItem(productId) || []) : (cart || []);
-    if (typeof window !== "undefined") saveCart(newCart);
+    setCart(removeCartItem(productId));
   }
 
   function clearCartFn(): void {
-    if (typeof window !== "undefined") clearCart();
+    clearCart();
+    setCart([]);
+  }
+
+  if (!hydrated) {
+    return <section className="cart-page" aria-label="Panier" aria-busy="true"><h1>Mon panier</h1><p>Chargement du panier…</p></section>;
   }
 
   const itemCount = cartCount(cart);
@@ -66,21 +71,15 @@ export default function CartPage() {
   return (
     <section className="cart-page" aria-label="Panier">
       <header className="cart-header">
-        <h1>Mon panier</h1>
-        <button className="button button-light" onClick={clearCartFn}>
-          Vider le panier
-        </button>
+        <h1>Mon panier <span className="cart-count">({itemCount})</span></h1>
+        <button type="button" className="button button-light" onClick={clearCartFn}>Vider le panier</button>
       </header>
 
       <div className="cart-items">
         {cart.map((item) => (
           <article className="cart-item" key={item.productId}>
             <div className="cart-item-media">
-              {item.coverImageUrl ? (
-                <img src={item.coverImageUrl} alt={item.name} loading="lazy" />
-              ) : (
-                <span className="product-card-placeholder">OPTA</span>
-              )}
+              {item.coverImageUrl ? <img src={item.coverImageUrl} alt={item.name} loading="lazy" /> : <span className="product-card-placeholder">OPTA</span>}
             </div>
             <div className="cart-item-details">
               <h3>{item.name}</h3>
@@ -88,53 +87,22 @@ export default function CartPage() {
               <div className="cart-item-quantity">
                 <label>Quantité</label>
                 <div className="quantity-control">
-                  <button
-                    type="button"
-                    className="quantity-btn-minus"
-                    onClick={() => updateQuantity(item.productId, Math.max(1, item.quantity - 1))}
-                  >
-                    -
-                  </button>
-                  <span className="quantity-value">{item.quantity}</span>
-                  <button
-                    type="button"
-                    className="quantity-btn-plus"
-                    onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                  >
-                    +
-                  </button>
+                  <button type="button" className="quantity-btn-minus" aria-label={`Diminuer la quantité de ${item.name}`} onClick={() => updateQuantity(item.productId, Math.max(1, item.quantity - 1))}>-</button>
+                  <span className="quantity-value" aria-live="polite">{item.quantity}</span>
+                  <button type="button" className="quantity-btn-plus" aria-label={`Augmenter la quantité de ${item.name}`} onClick={() => updateQuantity(item.productId, item.quantity + 1)}>+</button>
                 </div>
               </div>
             </div>
-            <div className="cart-item-price">
-              {formatPrice(item.priceMga)}
-            </div>
-            <button
-              type="button"
-              className="button button-danger"
-              onClick={() => removeFromCart(item.productId)}
-            >
-              Retirer
-            </button>
+            <div className="cart-item-price">{formatPrice(item.priceMga)}</div>
+            <button type="button" className="button button-danger" onClick={() => removeFromCart(item.productId)}>Retirer</button>
           </article>
         ))}
       </div>
 
       <div className="cart-footer">
-        <div className="cart-summary">
-          <p>Total</p>
-          <strong>{formatPrice(total)}</strong>
-        </div>
+        <div className="cart-summary"><p>Total</p><strong>{formatPrice(total)}</strong></div>
         <div className="cart-actions">
-          {configured ? (
-            <Link className="button button-primary" to="/checkout">
-              Passer la commande
-            </Link>
-          ) : (
-            <p className="application-note">
-              Service commande non encore configuré. Les produits restent en sélection.
-            </p>
-          )}
+          {configured ? <Link className="button button-primary" to="/checkout">Passer la commande</Link> : <p className="application-note">Service commande non encore configuré. Les produits restent en sélection.</p>}
         </div>
       </div>
     </section>
