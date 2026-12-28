@@ -28,7 +28,7 @@ export function getSupabaseAuthConfig(env: unknown): { url: string; anonKey: str
   }
 }
 
-function sameOrigin(request: Request): boolean {
+export function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return request.method === "GET" || request.method === "HEAD";
   try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
