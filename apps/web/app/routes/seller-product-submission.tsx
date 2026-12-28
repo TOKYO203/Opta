@@ -1,6 +1,6 @@
-import { Link, redirect } from "react-router";
+import { Link, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getUser, getAuthCookies } from "../lib/auth";
+import { resolveAuthUser } from "../lib/auth";
 import type { Route } from "./+types/seller-product-submission";
 
 export function meta({}: Route.MetaArgs) {
@@ -9,12 +9,16 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { accessToken } = getAuthCookies(request);
-  if (!accessToken) return redirect("/connexion");
-  const user = await getUser(env, accessToken);
-  if (!user) return redirect("/connexion");
+  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
+  if (!user) {
+    const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
+    return redirect("/connexion", { headers });
+  }
   if (user.appMetadata?.role !== "seller" || !user.appMetadata?.seller_profile_id) return redirect("/compte");
-  return { sellerProfileId: user.appMetadata.seller_profile_id };
+  if (user.appMetadata?.role !== "seller" || !user.appMetadata?.seller_profile_id) return redirect("/compte");
+  const headers = new Headers();
+  for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
+  return data({ sellerProfileId: user.appMetadata.seller_profile_id }, { headers });
 }
 
 export default function SellerProductSubmissionPage() {
