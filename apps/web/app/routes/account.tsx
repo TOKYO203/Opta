@@ -1,7 +1,6 @@
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
-import { getSupabaseAuthConfig } from "../lib/auth";
+import { resolveAuthUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/account";
@@ -19,17 +18,14 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { accessToken } = getAuthCookies(request);
-  if (!accessToken) {
-    return redirect("/connexion");
-  }
-
-  const user = await getUser(env, accessToken);
+  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
   if (!user) {
-    return redirect("/connexion");
+    const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
+    return redirect("/connexion", { headers });
   }
 
-  return { user, configured: true };
+  const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
+  return Response.json({ user, configured: true }, { headers: Object.fromEntries(headers) });
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
