@@ -134,3 +134,16 @@ Le run #151 (`52271653767`) a échoué au typecheck dans `product-detail.tsx` : 
 - CI étendue aux migrations/tests Supabase et contrôle statique du contrat SQL. Run #163 (`52274940203`) vert sur le commit précédant le seul ajustement d'entropie de la référence. Nouveau run à confirmer sur le head le plus récent.
 - Inspection en lecture seule de la production : seulement `categories` et `products`, quatre migrations catalogue appliquées ; aucune migration opérationnelle/commande en production. Scan sécurité sans finding warning. Aucune mutation effectuée.
 - PR #9 draft, divergente : 77 ahead / 2 behind. Aucun merge, migration ou déploiement.
+
+
+## Authentification : renouvellement des sessions — 28 décembre 2026
+
+- Ajout de `resolveAuthUser` : vérifie l'access token, renouvelle le refresh token si nécessaire, vérifie le nouveau token et renouvelle les deux cookies HttpOnly. Les cookies expirés/invalides sont effacés.
+- Intégration dans compte, admin, espace vendeur, soumission vendeur et historique commandes. Les rôles continuent d'être vérifiés depuis `app_metadata` côté serveur.
+- Longueur minimale du mot de passe à la connexion alignée sur la règle serveur : 8 caractères.
+- Run CI #168 a échoué : le retour `Response.json` du loader compte entraînait un type `never`. Correction par le helper React Router `data()` et objet Headers pour conserver les deux cookies. Doublons de contrôles de rôle supprimés.
+- Run CI #173 lancé sur le code corrigé ; résultat en attente au moment de la note.
+
+**Reste à faire avant activation** : étendre le renouvellement aux autres actions authentifiées, limiter les abus (rate limiting), finir le parcours de réinitialisation, exécuter pgTAP sur PostgreSQL isolé, revue Supabase Advisors et audit de la fonction SECURITY DEFINER exposée comme RPC restreinte. Le checkout reste désactivé.
+
+PR #9 draft et non fusionnée. Aucun changement de production.
