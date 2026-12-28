@@ -49,8 +49,8 @@ Primary integration PR:
 - PR #9: https://github.com/TOKYO203/Opta/pull/9
 - Head branch: `freebuff/61a76d6dd2bdf0c6f6bb8263`
 - Base: `main`
-- Last verified head commit: `dd4dd6128bfbe17b202678d1bcba8da928f52d09` (`docs: update verified launch status after cart hardening`). The immediately preceding code commit is `3916000452a16ef18e4b3479340365e2a6155036`.
-- Last verified comparison: 33 commits ahead and 2 behind `main`; branch is diverged.
+- Last verified head commit before this handoff update: `1597813abb57bb55ed3bd891392610b8cb341a47` (`docs: record successful validation of current code state`). Last code commit: `3916000452a16ef18e4b3479340365e2a6155036`.
+- Last verified comparison: 35 commits ahead and 2 behind `main`; branch is diverged.
 - PR was open and draft. Re-check its current state before continuing.
 
 Audit record:
@@ -82,7 +82,7 @@ Important: fail-closed means the feature is intentionally unavailable, not compl
 ### P0 — establish the exact current state
 1. Fetch PR #9 metadata, current head SHA, base SHA, changed files, reviews and checks.
 2. Compare the current head with `main`; identify the two missing base commits (or updated count) and inspect conflicts.
-3. Fetch workflow runs for the exact current PR head SHA. Run `52265677908` passed install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test for commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`. This does not validate the later code commits `3916000...` or documentation head `dd4dd61...`; obtain CI for the exact latest head.
+3. Fetch workflow runs for the exact current PR head SHA. Run `52265977986` passed install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test for documentation head `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`, which includes the latest code commit `3916000452a16ef18e4b3479340365e2a6155036`. The subsequent change `1597813...` is documentation-only; no code changed after the successful run.
 4. Obtain a successful current run for the actual head. If no workflow is triggered, inspect workflow configuration and use an available supported rerun/dispatch path. Never report green based on a run for an older SHA.
 
 ### P1 — complete the security/code audit
@@ -177,8 +177,8 @@ Changes on the branch:
 - `docs/LAUNCH_STATUS.md`: rewritten to reflect verified functional status and outstanding blockers.
 
 CI evidence:
-- Run `52265677908` succeeded for commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`: install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test.
-- This run predates the final checkout screen change (`3916000...`) and subsequent documentation update (`dd4dd61...`). CI for the latest head is not yet confirmed.
+- Run `52265977986` succeeded for head `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`, including the code changes through `3916000452a16ef18e4b3479340365e2a6155036`: install, dependency advisory reporting, typecheck/build/dry-run and SSR smoke test.
+- The later commit `1597813...` only updates launch documentation; no application code changed after the successful run.
 - Do not describe the latest head as green until a run for its exact SHA completes successfully.
 
 Next 30-minute work block:
