@@ -85,7 +85,7 @@ export default function WishlistPage() {
               <h3>{item.name}</h3>
               <div className="product-card-footer">
                 <strong>
-                  {item.priceMga
+                  {item.priceMga !== null
                     ? new Intl.NumberFormat("fr-FR").format(item.priceMga) + " " + item.currency
                     : "Prix à confirmer"}
                 </strong>
