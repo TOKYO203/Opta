@@ -1,6 +1,6 @@
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getUser, getAuthCookies, clearAuthCookies, signOut } from "../lib/auth";
+import { getUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
 import { getSupabaseAuthConfig } from "../lib/auth";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
@@ -33,6 +33,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
+  if (!sameOrigin(request)) return Response.redirect(new URL("/compte", request.url), 303);
   const { env } = context.get(cloudflareContext);
   const formData = await request.formData();
   const action = formData.get("action");
