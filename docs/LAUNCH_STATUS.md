@@ -76,3 +76,8 @@ Date de mise à jour : 28 décembre 2026
 - Aucun domaine ou service payant sans autorisation ; rester sur les offres gratuites.
 - Ne pas modifier Worker `optimus`, projet Supabase `optimus` ni sous-domaine global `carabin`.
 - Ne publier aucun produit et ne pas ouvrir commercialement OPTA avant validation humaine finale.
+
+
+## Correctifs auth complémentaires — 28 décembre 2026
+
+Les actions POST de connexion, inscription, déconnexion et récupération de mot de passe vérifient désormais l'origine de la requête via `sameOrigin` avant toute action. Les POST cross-origin ou sans Origin échouent en mode fermé. Correctifs commits `d6c479ca`, `9af3d02a`, `baa90c46`, `10ef76d0`, `606c73d3`. Le cycle de renouvellement de session, le parcours de réinitialisation complet, le rate limiting et les tests automatisés CSRF/session restent à faire. CI à revalider sur le dernier head.
