@@ -2,6 +2,8 @@
 
 La progression est organisée par jalons vérifiables. Le lancement doit pouvoir fonctionner avec les produits et le stock d'OPTA, sans dépendre du recrutement de vendeurs tiers.
 
+> **Mise à jour du 28 décembre 2026 :** cette feuille conserve la vision produit. L'audit de l'objectif 01 est dans [AUDIT_OBJECTIF_01.md](AUDIT_OBJECTIF_01.md), l'état vérifié dans [ANALYSE_2026-12-28.md](ANALYSE_2026-12-28.md) et le plan séquencé de livraison dans [PLAN_DE_LIVRAISON.md](PLAN_DE_LIVRAISON.md).
+
 ## Phase 0 — Cadrage et fondations
 - [x] Confirmer Madagascar et la diaspora comme marchés cibles.
 - [x] Identifier les kits scolaires et les kits pour étudiants en médecine et filières paramédicales comme premières gammes envisagées.
