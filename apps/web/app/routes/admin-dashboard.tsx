@@ -15,7 +15,6 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     return redirect("/connexion", { headers });
   }
   // Authorization data must be server-controlled app_metadata, never user_metadata.
-  if (user.appMetadata?.role !== "admin") return redirect("/");
   // Authorization data must be server-controlled app_metadata, never user_metadata.
   if (user.appMetadata?.role !== "admin") return redirect("/");
   const headers = new Headers();
