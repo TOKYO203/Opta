@@ -33,13 +33,14 @@ export async function action({ context, request }: Route.ActionArgs) {
   }
 
   try {
+    const redirectTo = `${new URL(request.url).origin}/definir-mot-de-passe`;
     await fetch(`${config.url}/auth/v1/recover`, {
       method: "POST",
       headers: {
         apikey: config.anonKey,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, redirect_to: redirectTo }),
     });
   } catch {
     // Keep the public response generic to avoid account enumeration.

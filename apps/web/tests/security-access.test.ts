@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { resolveAuthUser, revokeCurrentSession } from "../app/lib/auth.ts";
+import {
+  resolveAuthUser,
+  revokeCurrentSession,
+  setPasswordWithSession,
+} from "../app/lib/auth.ts";
 import { requireAdmin, requireAdminAction } from "../app/lib/admin.server.ts";
 
 const env = {
@@ -233,4 +237,50 @@ test("every route mutation checks origin or calls a guarded action helper", () =
       `${route.file} action lacks an origin/authorization guard`,
     );
   }
+});
+
+test("a verified invite or recovery session can set a new password", async (t) => {
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    assert.equal(String(input), `${env.SUPABASE_URL}/auth/v1/user`);
+    assert.equal(init?.method, "PUT");
+    assert.equal(
+      new Headers(init?.headers).get("Authorization"),
+      "Bearer invite-access-token",
+    );
+    const body = JSON.parse(String(init?.body ?? "{}")) as { password?: string };
+    assert.equal(body.password, "long-enough-password");
+    return jsonResponse({
+      ...administrator,
+      email: "invited@opta.test",
+    });
+  });
+
+  const result = await setPasswordWithSession(
+    env,
+    "invite-access-token",
+    "invite-refresh-token",
+    "long-enough-password",
+  );
+  assert.ok(result.ok);
+  assert.equal(result.session.user.id, administrator.id);
+  assert.equal(result.session.accessToken, "invite-access-token");
+  assert.equal(result.session.refreshToken, "invite-refresh-token");
+});
+
+test("an incomplete or weak password link is refused before calling Auth", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => jsonResponse({}));
+  const incomplete = await setPasswordWithSession(env, "access-token", "", "long-enough-password");
+  const weak = await setPasswordWithSession(env, "access-token", "refresh-token", "short");
+  assert.equal(incomplete.ok, false);
+  assert.equal(weak.ok, false);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("the invite and recovery password route is wired and clears tokens from the URL", () => {
+  const routes = readFileSync(new URL("../app/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /route\("definir-mot-de-passe", "routes\/set-password\.tsx"\)/);
+  const page = readFileSync(new URL("../app/routes/set-password.tsx", import.meta.url), "utf8");
+  assert.match(page, /window\.location\.hash/);
+  assert.match(page, /window\.history\.replaceState/);
+  assert.match(page, /sameOrigin/);
 });

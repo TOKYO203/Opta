@@ -14,6 +14,7 @@ export default [
   route("historique-commandes", "routes/order-history.tsx"),
   route("commande/:reference", "routes/order-confirmation.tsx"),
   route("connexion", "routes/login.tsx"),
+  route("definir-mot-de-passe", "routes/set-password.tsx"),
   route("mot-de-passe-oublie", "routes/forgot-password.tsx"),
   route("inscription", "routes/register.tsx"),
   route("compte", "routes/account.tsx"),
