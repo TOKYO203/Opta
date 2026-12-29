@@ -2,37 +2,19 @@
 
 Date de mise à jour : 28 décembre 2026
 
-> **Back-office administrateur — branche `feat/admin-backoffice` :** espace d'administration complet ajouté avec profils, RLS admin, RPC auditées et 9 sections. La migration `20261228130000_admin_backoffice.sql` est **non appliquée** et aucun déploiement n'a été effectué. Voir [ADMIN_BACKOFFICE.md](ADMIN_BACKOFFICE.md). Les sections historiques ci-dessous décrivent la PR #9 avant ce lot.
-
-> **Publication de produits — branche `feat/product-publishing` :** éditeur complet avec photos multiples, remise, variantes, aperçu en direct, brouillon, publication, dépublication, archivage et suppression confirmée. La migration `20261228140000_product_publishing.sql` et le bucket `product-images` sont **non appliqués**. Un test PostgreSQL embarqué (PGlite) valide les migrations, RLS, RPC et la persistance publique. Voir [PRODUCT_PUBLISHING.md](PRODUCT_PUBLISHING.md).
-
-> **Gestion des images — branche `feat/product-image-management` :** bucket `product-images` rendu privé avec politiques RLS, lecture publique via `/media/:id`, lecture admin via `/media-admin/:id`, image principale, réorganisation, remise à zéro, nettoyage Storage et validation MIME/taille. La migration reste **non appliquée** et aucune configuration de production n'a été créée. Voir [PRODUCT_IMAGE_MANAGEMENT.md](PRODUCT_IMAGE_MANAGEMENT.md).
-
-> **Fil d'actualité — branche `feat/home-feed` :** la page d'accueil est devenue un fil marketplace alimenté par Supabase (recherche, catégorie, tri, pagination, cartes, états de chargement/erreur/vide). La migration `20261228150000_home_feed_publication.sql` reste **non appliquée** ; aucun déploiement n'a été effectué. Voir [HOME_FEED.md](HOME_FEED.md).
-
-> **Fiche produit — branche `feat/product-detail` :** la fiche `/catalogue/:slug` charge un produit publié par slug, avec galerie, description complète, prix/promotion, stock, variantes, quantité validée, ajout au panier et produits similaires. Un produit absent ou non publié répond 404 sans révéler ses données. La migration `20261228160000_public_variant_stock.sql` reste **non appliquée** ; aucun déploiement. Voir [PRODUCT_DETAIL.md](PRODUCT_DETAIL.md).
-
-> **Panier et commandes — branche `feat/checkout-orders` :** panier finalisé, checkout derrière `OPTA_CHECKOUT_ENABLED` (absent), RPC transactionnelle avec prix/stock serveur, idempotence et verrous, historique propriétaire via RLS. Une commande test a été créée et relue par son propriétaire dans PGlite. Les migrations `20261227163000`, `20261228100000` et `20261228170000` restent **non appliquées** ; le checkout reste volontairement désactivé, sans rate limiting ni validation Supabase hébergée. Voir [CART_AND_ORDERS.md](CART_AND_ORDERS.md).
-
-> **Espace vendeur — branche `feat/seller-space` :** candidature liée au compte, validation administratrice avec activation du rôle vendeur, profil vendeur, brouillons produits avec photos privées, validation/refus motivés, publication catalogue après validation et commandes vendeur limitées aux lignes autorisées. Les migrations `20261228180000_seller_space.sql` et `20261228181000_seller_publication_orders.sql` restent **non appliquées**. Le cycle complet passe en PGlite. Voir [SELLER_SPACE.md](SELLER_SPACE.md).
-
-> **Livraisons et opérations — branche `feat/delivery-operations` :** candidature livreur liée au compte, activation administrative, espace livreur et missions propres, attribution d'un livreur depuis le détail de commande, transitions contrôlées et historique des statuts. La migration `20261228190000_delivery_operations.sql` reste **non appliquée**. Aucun tarif de livraison ni paiement n'est simulé. Voir [DELIVERY_OPERATIONS.md](DELIVERY_OPERATIONS.md).
-
-> **Audit de sécurité — branche `feat/security-audit` :** audit des cinq rôles et des scénarios obligatoires, correction de l'accès aux images produits vendeur, durcissement de la suppression Storage vendeur après suspension (migration `20261228200000_security_hardening.sql`), renouvellement de session avant déconnexion et ajout de tests de non-régression. Aucune vulnérabilité critique ou haute non traitée confirmée. Voir [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
-
-> **Revue produit finale — branche locale `feat/final-polish` :** revue responsive/accessibilité et finitions des pages publiques, formulaires, navigation et états vides/indisponibles. Les champs de recherche mobile, le panier dans la navigation, le catalogue en rupture, la wishlist, le compte, le suivi, les labels d'authentification et les actions désactivées ont été corrigés. Les états remplis du panier et de la wishlist sont reliés aux fiches produit. **80 tests**, `pglast` sur **16 migrations**, `npm audit` à 0 vulnérabilité. Commit initial `5351fc2`, complément panier/wishlist `7a97c1b`. Branche locale non poussée ; aucune migration, aucun merge, aucun déploiement. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
+> **Mise en production — 28 décembre 2026 :** la PR [#10](https://github.com/TOKYO203/Opta/pull/10) a été fusionnée dans `main` (merge `9f029d7f6602cd53428818275ae508f43cb285a2`, puis `fdc663d40d5620d14e280c9c7268d40c358307c4` pour la vérification de déploiement). Les **17 migrations** Supabase sont appliquées, le Worker `opta` est déployé et le run de production `52376358784` est réussi. Le site public répond. Le lancement commercial reste **NO-GO** : 0 compte, 0 admin, 0 catégorie, 0 produit, intake pré-candidatures inactif faute de `OPTA_PRIVACY_CONTACT`, checkout désactivé. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
 
 ## État exécutif
 
-**Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
+**Statut : site déployé / lancement commercial NO-GO.** Le Worker `opta` sert le nouveau code et la base est migrée. Il reste à créer le premier compte administrateur, configurer le contact confidentialité, créer les catégories et produits, puis valider le parcours commercial. Le checkout et le suivi public restent désactivés.
 
 - URL publique à conserver : https://opta.carabin.workers.dev
 - Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
 - Dépôt : `TOKYO203/Opta`.
-- PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft. Head distant vérifié : `9054e31a6a83e66a0a92958776b40461abb53d0f`. Dernière CI vérifiée : run `52276571721`, réussie sur ce head.
-- Branche locale de revue finale : `feat/final-polish`, dernier commit de code `7a97c1bda14bd079de4e735bee7564d8263e5bb4` (complément panier/wishlist ; lot initial `5351fc2`), non poussée. Elle ne fait pas partie de la PR #9.
-- La PR #9 ne contient pas les lots O4 à O12 ; la branche locale de revue finale n'a pas été poussée.
-- Aucun merge, déploiement, changement de secret ou migration de production réalisé pendant cette session.
+- Production : PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée le 28 décembre 2026 (merge `9f029d7f6602cd53428818275ae508f43cb285a2`), puis vérification de déploiement corrigée sur `main` (`fdc663d40d5620d14e280c9c7268d40c358307c4`), run `52376358784` réussi.
+- Migrations : **17 migrations appliquées** en production ; le ledger est aligné sur les versions locales, dont la migration `20261228210000_harden_trigger_function_grants.sql`.
+- Données de production : **0 auth user, 0 profil/admin, 0 catégorie, 0 produit**. Aucune donnée commerciale n'a été inventée.
+- Ancienne PR [#9](https://github.com/TOKYO203/Opta/pull/9) : toujours ouverte et draft, non fusionnée ; elle ne correspond pas au code déployé.
 
 ## Fonctions et état réel
 
@@ -44,12 +26,12 @@ Date de mise à jour : 28 décembre 2026
 | Checkout | Désactivé par défaut ; moteur transactionnel et formulaire prêts derrière `OPTA_CHECKOUT_ENABLED`, non activés en production |
 | Commandes, historique et suivi | Historique propriétaire authentifié et workflow administrateur des statuts implémentés et testés en PGlite ; suivi public par référence/téléphone toujours suspendu |
 | Avis | Lecture présente ; écriture suspendue en attendant achat vérifié et modération |
-| Wishlist | Interface présente ; migration renforcée versionnée mais non appliquée en production |
-| Vendeur | Candidature, profil, brouillons, photos, soumission, validation administrative et commandes autorisées implémentés ; migrations non appliquées |
-| Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations non appliquées |
-| Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations non appliquées |
-| Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma de travail non appliqué en production |
-| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 80 tests de non-régression ; risques résiduels documentés |
+| Wishlist | Interface présente ; migrations appliquées en production |
+| Vendeur | Candidature, profil, brouillons, photos, soumission, validation administrative et commandes autorisées implémentés ; migrations appliquées en production |
+| Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations appliquées en production |
+| Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations appliquées en production |
+| Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma appliqué en production |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; 81 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 
@@ -77,7 +59,7 @@ Date de mise à jour : 28 décembre 2026
 4. Valider le recalcul serveur des prix/stocks, l'idempotence et les transitions métier sur un Supabase isolé puis hébergé (PGlite est déjà vert).
 5. Compléter les tests E2E couvrant les rôles, le panier, la commande, l'historique et les cas négatifs.
 6. Vérifier CI sur le head exact après les derniers commits.
-7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 80 tests, audit DOM et vérifications visuelles locales).
+7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 81 tests, audit DOM et vérifications visuelles locales).
 
 ## Revue de fusion — 28 décembre 2026
 
@@ -189,10 +171,10 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 
 **Vérifications observées :**
 
-- `npm test` : **80 tests, 80 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
+- `npm test` : **81 tests, 81 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
 - `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
 - `npm audit --audit-level=high` : **0 vulnérabilité** ;
-- `pglast` : **16 migrations** valides ;
+- `pglast` : **17 migrations** valides ;
 - smoke SSR : 20 routes vérifiées (14 en 200, 5 protégées en 302, 1 inconnue en 404) ;
 - audit de liens : 17 ancres internes sur 15 pages, toutes en 200 ;
 - audit DOM : aucun contrôle sans nom accessible, aucun champ sans label, aucune image sans `alt`, aucun identifiant dupliqué, un `main` et un `h1` par page ;
@@ -200,12 +182,12 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 
 **Limites maintenues :**
 
-- checkout désactivé par défaut ; 16 migrations non appliquées ; Supabase/Storage hébergés non validés ;
+- checkout désactivé par défaut ; 17 migrations appliquées en production ; Supabase/Storage hébergés non validés pour les parcours applicatifs ;
 - pages protégées non exercées visuellement avec de vraies sessions ; formulaires d'authentification non rendus dans la preview locale non configurée ;
 - panier local non autoritaire : des ajouts répétés peuvent dépasser le stock local, la RPC de commande restant la source de vérité ;
 - variantes informatives uniquement ; pas de framework E2E automatisé ; rate limiting, concurrence réelle et réinitialisation de mot de passe incomplète.
 
-**Production :** aucun push, merge, déploiement, changement de secret ou migration. PR #9 inchangée.
+**Production :** PR #10 fusionnée dans `main` et Worker `opta` déployé (run `52376358784`). Aucune donnée commerciale créée.
 
 
 ## Complément panier et wishlist — 28 décembre 2026
@@ -213,6 +195,42 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 - **Branche :** `feat/final-polish` ; **commit de code :** `7a97c1bda14bd079de4e735bee7564d8263e5bb4`.
 - **Revue :** états remplis du panier et de la wishlist vérifiés en 390 et 1440 px avec des données locales simulées.
 - **Corrections :** slug produit validé et rétrocompatible dans le panier et la wishlist ; titres reliés à `/catalogue/:slug` ; boutons de retrait avec `aria-label` et style de danger cohérent ; placeholder d'image du panier non tronqué ; panier vide redirigé vers `/catalogue`.
-- **Vérifications :** `npm test` 80 tests, 80 réussites, 0 échec ; `npm run check` réussi ; `npm audit --audit-level=high` 0 vulnérabilité ; smoke SSR 20 routes sans échec ; liens `/catalogue/...` vérifiés dans le DOM.
-- **Limites :** les anciens articles stockés sans slug restent sans lien ; checkout fermé, migrations non appliquées et limites précédentes inchangées.
-- **Production :** aucun push, merge, déploiement, changement de secret ou migration.
+- **Vérifications :** `npm test` 81 tests, 81 réussites, 0 échec ; `npm run check` réussi ; `npm audit --audit-level=high` 0 vulnérabilité ; smoke SSR 20 routes sans échec ; liens `/catalogue/...` vérifiés dans le DOM.
+- **Limites :** les anciens articles stockés sans slug restent sans lien ; checkout fermé, migrations appliquées et limites précédentes inchangées.
+- **Production :** opération de release réalisée ; voir la section de mise en production ci-dessous.
+
+
+## Mise en production — 28 décembre 2026
+
+**Release :**
+
+- PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée dans `main` au commit de merge `9f029d7f6602cd53428818275ae508f43cb285a2`.
+- Premier run de déploiement `52375883950` : le Worker a été déployé, mais la vérification a échoué car le workflow cherchait encore l'ancien texte « Le quotidien ».
+- Correction du contrôle dans `.github/workflows/opta-production-deploy.yml`, commit `fdc663d40d5620d14e280c9c7268d40c358307c4`.
+- Second run `52376358784` : **réussi**, incluant `npm run check`, le déploiement Wrangler et la vérification des routes publiques `/`, `/catalogue`, `/vendeurs`, formulaires de candidature, `/confidentialite` et `/healthz`.
+
+**Migrations Supabase :**
+
+- **17 migrations appliquées** ; le ledger de production est aligné sur les 17 versions locales.
+- Les 12 migrations opérationnelles auparavant en attente ont été appliquées.
+- Parité des fonctions rétablie pour les migrations appliquées manuellement ; correction du chemin `v_published_at` dans `admin_save_product`.
+- Migration `20261228210000_harden_trigger_function_grants.sql` appliquée : les fonctions trigger `SECURITY DEFINER` ne sont plus exécutables comme RPC publiques.
+- Advisors restants : 1 fonction `anon` (`is_published_product_image`, intentionnelle pour la politique Storage), 27 RPC/fonctions authentifiées contrôlées par permissions internes, 13 avertissements de politiques RLS permissives cumulées ; aucun problème de santé.
+
+**État de production :**
+
+- `auth.users` : 0 ; `public.profiles` : 0 ; administrateurs : 0.
+- `public.categories` : 0 ; `public.products` : 0.
+- Le site public répond en 200, sans erreur de fil ni de catalogue ; le catalogue affiche son état vide.
+- Les formulaires de pré-candidature vendeur/livreur sont inactifs faute de secret `OPTA_PRIVACY_CONTACT`.
+- Le checkout reste désactivé (`OPTA_CHECKOUT_ENABLED` absent) et le suivi public par référence reste suspendu.
+- Aucun secret Cloudflare n'a été modifié, aucune donnée commerciale n'a été inventée.
+
+**Actions restantes avant lancement commercial :**
+
+1. Créer le premier compte administrateur hors interface et lui attribuer le rôle `admin`.
+2. Configurer `OPTA_PRIVACY_CONTACT` pour activer le recueil des pré-candidatures.
+3. Créer les catégories et produits via le back-office, puis valider les fiches publiques avec de vraies images et de vrais comptes.
+4. Valider l'authentification, les espaces vendeur/livreur, les images Storage hébergées et les parcours réels.
+5. Tester le checkout sur un environnement isolé avec concurrence, idempotence, rate limiting et session rafraîchie avant d'activer `OPTA_CHECKOUT_ENABLED`.
+6. Finaliser la réinitialisation de mot de passe et la couverture E2E.

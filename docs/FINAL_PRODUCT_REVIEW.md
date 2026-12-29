@@ -3,7 +3,7 @@
 Date : 28 décembre 2026
 
 **Branche locale :** `feat/final-polish`, créée depuis `feat/security-audit` (`540bfed`).
-**Commits de code :** `5351fc26fe52821aee43a92c2f885b62b1384e0b` (lot initial) et `7a97c1bda14bd079de4e735bee7564d8263e5bb4` (complément panier/wishlist).
+**Commits de code :** `5351fc26fe52821aee43a92c2f885b62b1384e0b` (lot initial), `7a97c1bda14bd079de4e735bee7564d8263e5bb4` (complément panier/wishlist) et `7bdbec88599c2b7306ea68bc8d5624bf0880b6ba` (durcissement des triggers).
 **Périmètre :** revue technique et visuelle des pages publiques et des parcours disponibles, responsive mobile/tablette/desktop, cohérence des composants, navigation, états de chargement/vide/erreur, accessibilité et finitions.
 
 ## Méthode
@@ -32,10 +32,10 @@ Date : 28 décembre 2026
 
 ## Vérifications observées
 
-- `npm test` : **80 tests, 80 réussites, 0 échec**, dont 13 tests de non-régression `final-polish.test.ts`.
+- `npm test` : **81 tests, 81 réussites, 0 échec**, dont 13 tests de non-régression `final-polish.test.ts`.
 - `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis.
 - `npm audit --audit-level=high` : **0 vulnérabilité**.
-- `pglast` : **16 migrations** SQL syntaxiquement valides.
+- `pglast` : **17 migrations** SQL syntaxiquement valides.
 - Smoke SSR : **20 routes**, 14 routes publiques en 200, 5 routes protégées en 302, 1 route inconnue en 404, aucun résultat inattendu.
 - Audit de liens : 17 ancres internes découvertes sur 15 pages, toutes en 200.
 - Vérification DOM des états remplis : liens `/catalogue/kit-scolaire-complet`, `/catalogue/trousse-raphia` et `/catalogue/cahier-notes` présents dans le panier et la wishlist ; libellés de retrait explicites.
@@ -44,7 +44,7 @@ Date : 28 décembre 2026
 
 ## Limites et points restants
 
-- Le checkout reste volontairement désactivé par défaut ; les migrations restent non appliquées et le stockage Supabase/Cloudflare hébergé n'a pas été validé.
+- Le checkout reste volontairement désactivé par défaut ; les 17 migrations sont appliquées en production, mais les parcours applicatifs réels (authentification, Storage, checkout) restent à valider.
 - Les pages protégées (compte, espaces vendeur/livreur, administration) n'ont pas été exercées visuellement avec de vraies sessions ; leurs gardes et leurs parcours sont couverts par les tests statiques, PGlite et les smoke tests précédents.
 - Les formulaires d'authentification ne s'affichent pas dans la preview locale lorsque Supabase n'est pas configuré ; l'association des labels est couverte par les tests statiques.
 - Le panier reste local et non autoritaire : des ajouts unitaires répétés dans le fil ou le catalogue peuvent dépasser le stock affiché localement. La RPC de commande reste la source de vérité et rejette les quantités indisponibles.
@@ -55,7 +55,16 @@ Date : 28 décembre 2026
 
 ## État Git et production
 
-- Commits de code locaux : `5351fc26fe52821aee43a92c2f885b62b1384e0b` et `7a97c1bda14bd079de4e735bee7564d8263e5bb4`.
-- Branche locale non poussée ; aucun merge, push, déploiement, changement de secret ou migration de production.
-- PR #9 inchangée : draft, head distant `9054e31a6a83e66a0a92958776b40461abb53d0f`, CI vérifiée `52276571721` ; elle ne contient pas cette branche locale.
-- Aucune migration nouvelle ; les 16 migrations restent non appliquées en production.
+- PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée dans `main` (merge `9f029d7f6602cd53428818275ae508f43cb285a2`), puis `fdc663d40d5620d14e280c9c7268d40c358307c4` pour le contrôle de déploiement.
+- Worker `opta` déployé ; run de production `52376358784` réussi.
+- **17 migrations** appliquées en production et ledger aligné sur les versions locales.
+- PR #9 inchangée : draft, head distant `9054e31a6a83e66a0a92958776b40461abb53d0f`, CI vérifiée `52276571721` ; elle ne correspond pas au code déployé.
+- Production sans compte, admin, catégorie ni produit ; intake pré-candidatures inactif faute de `OPTA_PRIVACY_CONTACT` ; checkout désactivé.
+
+## Mise en production — 28 décembre 2026
+
+- PR #10 fusionnée dans `main` ; Worker `opta` déployé par le run `52376358784`.
+- Les 17 migrations sont appliquées et le ledger est aligné sur les versions locales.
+- La parité de `admin_save_product` a été rétablie après la migration ; les fonctions trigger `SECURITY DEFINER` ne sont plus exécutables comme RPC.
+- Le premier run de déploiement `52375883950` avait échoué uniquement sur l'ancien marqueur « Le quotidien » du contrôle de routes ; le contrôle a été mis à jour dans `fdc663d` et le run `52376358784` a réussi.
+- La production publique répond en 200. Les pré-candidatures restent inactives sans `OPTA_PRIVACY_CONTACT`, et le checkout reste désactivé.

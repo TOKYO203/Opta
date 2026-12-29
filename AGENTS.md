@@ -742,3 +742,39 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - les limites précédentes sont inchangées : checkout fermé, migrations non appliquées, panier local non autoritaire, variantes informatives, absence de framework E2E.
 
 **Production :** aucun push, merge, déploiement, changement de secret ou migration. PR #9 inchangée.
+
+## 33. Mise en production et déploiement — 28 décembre 2026
+
+**Release :**
+- PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée dans `main` au commit `9f029d7f6602cd53428818275ae508f43cb285a2` ; commit de correction du contrôle de déploiement `fdc663d40d5620d14e280c9c7268d40c358307c4`.
+- Déploiement production `52376358784` réussi sur `main` : `npm run check`, `wrangler deploy` et vérification des routes publiques.
+- Le premier run `52375883950` avait déployé le Worker mais échoué sur un ancien marqueur de la page d'accueil (« Le quotidien »), remplacé par « Le fil des nouveautés ».
+
+**Migrations Supabase :**
+- **17 migrations appliquées** ; le ledger de production est aligné sur les 17 versions locales.
+- Les 12 migrations auparavant en attente, la correction de parité de `admin_save_product` et la migration `20261228210000_harden_trigger_function_grants.sql` sont en place.
+- Advisors : 1 fonction `anon` intentionnelle (`is_published_product_image`), 27 fonctions authentifiées contrôlées par permissions, 13 politiques RLS permissives cumulées ; health sans problème.
+
+**État de production :**
+- site public en ligne et routes publiques vérifiées ;
+- 0 utilisateur Auth, 0 profil, 0 admin, 0 catégorie, 0 produit ;
+- pré-candidatures inactives faute de `OPTA_PRIVACY_CONTACT` ;
+- checkout désactivé (`OPTA_CHECKOUT_ENABLED` absent), suivi public suspendu ;
+- aucun secret Cloudflare modifié et aucune donnée commerciale inventée.
+
+**Vérifications :**
+- `npm test` : 81 tests, 81 réussites, 0 échec ;
+- `npm run check` : réussi ;
+- `npm audit --audit-level=high` : 0 vulnérabilité ;
+- `pglast` : 17 migrations valides ;
+- CI PR #10 : run `52375570066` réussi sur `7bdbec88599c2b7306ea68bc8d5624bf0880b6ba`.
+
+**Actions suivantes avant lancement commercial :**
+1. Créer le premier compte administrateur hors interface et lui attribuer le rôle `admin`.
+2. Configurer `OPTA_PRIVACY_CONTACT` pour activer les pré-candidatures.
+3. Créer les catégories et produits, puis valider le catalogue et les fiches avec des images et comptes réels.
+4. Valider l'authentification, les espaces vendeur/livreur et le Storage hébergé.
+5. Tester le checkout en environnement isolé avec concurrence, idempotence, rate limiting et session rafraîchie avant activation.
+6. Finaliser la réinitialisation de mot de passe et la couverture E2E.
+
+**Décisions humaines requises :** création du premier admin, contact confidentialité, données commerciales, activation du checkout et publication commerciale.
