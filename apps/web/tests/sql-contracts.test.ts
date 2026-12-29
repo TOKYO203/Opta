@@ -450,6 +450,28 @@ test("no mutating public function is granted to anon or public", () => {
   assert.deepEqual(grantedToAnon.sort(), ["is_published_product_image"]);
 });
 
+test("security-definer trigger functions are not exposed as RPCs", () => {
+  const hardening = allMigrations.find(
+    (migration) => migration.file === "20261228210000_harden_trigger_function_grants.sql",
+  )?.sql;
+  assert.ok(hardening, "trigger-function hardening migration must exist");
+  for (const name of [
+    "courier_applications_link_applicant",
+    "handle_auth_user_profile",
+    "orders_record_status_history",
+    "seller_profiles_fill_from_application",
+    "seller_profiles_link_applicant",
+  ]) {
+    assert.match(
+      hardening,
+      new RegExp(
+        `revoke\\s+all\\s+on\\s+function\\s+public\\.${name}\\(\\)\\s+from\\s+public,\\s*anon,\\s*authenticated`,
+        "i",
+      ),
+    );
+  }
+});
+
 test("seller image deletion protection is independent of product publication RLS", () => {
   assert.match(securityHardeningMigration, /create or replace function public\.is_any_product_image_path/i);
   assert.match(securityHardeningMigration, /security definer/i);
