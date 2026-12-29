@@ -385,8 +385,6 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - commandes, demandes en attente et historique sont en lecture ; les candidatures se traitent dans Vendeurs/Livreurs ;
 - décision qualité et fournisseurs restent hors périmètre ; le stock et les images sont couverts depuis par la section 23.
 
-**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
-
 ## 23. Publication de produits — 28 décembre 2026
 
 **Branche locale :** `feat/product-publishing`.
@@ -487,5 +485,37 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - slug de catégorie inconnu/inactif ignoré ;
 - validation avec un Supabase simulé local, pas contre le projet hébergé ;
 - paiement et livraison restent hors périmètre.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 26. Fiche produit — 28 décembre 2026
+
+**Branche locale :** `feat/product-detail`.
+**Migration associée :** `20261228160000_public_variant_stock.sql` (non appliquée).
+**Documentation :** `docs/PRODUCT_DETAIL.md`.
+
+**Implémenté :**
+- `loadProductDetail` : validation du slug, requête `status=eq.published` + `slug`, contrôle du statut, du slug et de l'UUID retournés ;
+- chargement des photos, variantes (avec stock public) et produits similaires de la même catégorie uniquement après validation ;
+- réponse 404 générique pour produit absent ou non publié, sans requête sur ses données liées ;
+- fiche complète avec en-tête/pied de page, fil d'Ariane, galerie, nom, description complète, prix et promotion, stock exact, variantes, quantité, ajout au panier, wishlist et produits similaires ;
+- quantité validée par `parseProductQuantity` (entier, minimum 1, maximum `min(stock, 99)`) et contrôle contre le panier existant ;
+- ajout au panier dans la quantité choisie ;
+- avis en lecture seule : le formulaire d'écriture, qui échouait systématiquement, est remplacé par une mention de suspension ;
+- migration accordant seulement `stock_quantity` en lecture publique sur les variantes publiées.
+
+**Vérifications observées :**
+- `npm test` : 32 tests, 32 réussites ;
+- tests produit : statut/slug filtrés, brouillon refusé, slug invalide sans appel, produit absent générique, validation des quantités ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 11 migrations syntaxiquement valides ;
+- smoke SSR local avec Supabase simulé : fiche complète, galerie 2 images, promotion, stock 8, variantes 3/5, quantité max 8, similaires, image média en 200 ; brouillon et slug absent en 404 générique ; panne backend avec **Réessayer**.
+
+**Limites :**
+- les variantes sont informatives : la sélection de variante au panier et sa déduction dans la commande restent à implémenter ;
+- similaires limités à la même catégorie, trois maximum ;
+- validation de quantité côté navigateur ; le futur RPC de commande devra rester autoritaire ;
+- formulaire d'avis retiré tant que l'écriture est fermée ;
+- validation avec backend simulé, pas avec le projet Supabase hébergé.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

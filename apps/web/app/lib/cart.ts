@@ -12,7 +12,7 @@ export type CartItem = {
 };
 
 const CART_KEY = "opta_cart";
-const MAX_QUANTITY = 99;
+export const MAX_CART_QUANTITY = 99;
 const MAX_ITEMS = 50;
 export const CART_UPDATED_EVENT = "opta:cart-updated";
 
@@ -39,7 +39,7 @@ function normalizeCartItem(value: unknown): CartItem | null {
     name: item.name.trim(),
     priceMga,
     currency: typeof item.currency === "string" && item.currency.length <= 8 ? item.currency : "MGA",
-    quantity: Math.min(item.quantity as number, MAX_QUANTITY),
+    quantity: Math.min(item.quantity as number, MAX_CART_QUANTITY),
     coverImageUrl,
     origin: typeof item.origin === "string" ? item.origin.slice(0, 120) : "",
     productType: typeof item.productType === "string" ? item.productType.slice(0, 80) : "",
@@ -53,7 +53,7 @@ function normalizeCart(values: unknown): CartItem[] {
     const item = normalizeCartItem(value);
     if (!item) continue;
     const existing = result.find((entry) => entry.productId === item.productId);
-    if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + item.quantity);
+    if (existing) existing.quantity = Math.min(MAX_CART_QUANTITY, existing.quantity + item.quantity);
     else result.push(item);
   }
   return result;
@@ -86,7 +86,7 @@ export function addToCart(item: CartItem): CartItem[] {
   if (!normalized) return getCart();
   const cart = getCart();
   const existing = cart.find((entry) => entry.productId === normalized.productId);
-  if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + normalized.quantity);
+  if (existing) existing.quantity = Math.min(MAX_CART_QUANTITY, existing.quantity + normalized.quantity);
   else if (cart.length < MAX_ITEMS) cart.push(normalized);
   saveCart(cart);
   notifyCartUpdated();
@@ -105,7 +105,7 @@ export function updateQuantity(productId: string, quantity: number): CartItem[] 
   const item = cart.find((entry) => entry.productId === productId);
   if (item) {
     if (!Number.isInteger(quantity) || quantity <= 0) return removeFromCart(productId);
-    item.quantity = Math.min(quantity, MAX_QUANTITY);
+    item.quantity = Math.min(quantity, MAX_CART_QUANTITY);
     saveCart(cart);
     notifyCartUpdated();
   }

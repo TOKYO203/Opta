@@ -50,6 +50,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Publication de produits](docs/PRODUCT_PUBLISHING.md)
 - [Gestion des images produits](docs/PRODUCT_IMAGE_MANAGEMENT.md)
 - [Fil d'actualité de la page d'accueil](docs/HOME_FEED.md)
+- [Fiche produit](docs/PRODUCT_DETAIL.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
 
 ## État du projet — 27 décembre 2026

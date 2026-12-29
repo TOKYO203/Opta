@@ -74,7 +74,8 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
       .sort();
     const publishingMigration = "20261228140000_product_publishing.sql";
     assert.ok(migrations.includes(publishingMigration));
-    for (const file of migrations.filter((name) => name !== publishingMigration)) {
+    const publishingIndex = migrations.indexOf(publishingMigration);
+    for (const file of migrations.slice(0, publishingIndex)) {
       await db.exec(readFileSync(path.join(migrationsDir, file), "utf8"));
     }
 
@@ -94,6 +95,9 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     assert.ok(legacyProductId);
 
     await db.exec(readFileSync(path.join(migrationsDir, publishingMigration), "utf8"));
+    for (const file of migrations.slice(publishingIndex + 1)) {
+      await db.exec(readFileSync(path.join(migrationsDir, file), "utf8"));
+    }
     const legacyImages = await db.query<{ url: string }>(
       "select url from public.product_images where product_id = $1",
       [legacyProductId],
@@ -225,6 +229,9 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     const publicVariants = await db.query<{ count: number }>(
       "select count(*)::int as count from public.product_variants",
     );
+    const publicVariantStock = await db.query<{ minimum: number }>(
+      "select min(stock_quantity)::int as minimum from public.product_variants",
+    );
     const publicStorageObjects = await db.query<{ count: number }>(
       "select count(*)::int as count from storage.objects where bucket_id = 'product-images'",
     );
@@ -233,6 +240,7 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     assert.ok(publicProducts.rows[0]?.published_at);
     assert.equal(publicImages.rows[0]?.count, 2);
     assert.equal(publicVariants.rows[0]?.count, 2);
+    assert.equal(publicVariantStock.rows[0]?.minimum, 3);
     assert.equal(publicStorageObjects.rows[0]?.count, 2);
     await assert.rejects(
       db.query(

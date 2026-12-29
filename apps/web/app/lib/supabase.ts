@@ -27,6 +27,9 @@ export type CatalogueProduct = {
   discount_percent: number;
   currency: string;
   cover_image_url: string | null;
+  stock_quantity: number;
+  published_at: string | null;
+  status: string;
 };
 
 export type CatalogueProductImage = {
@@ -40,6 +43,7 @@ export type CatalogueProductImage = {
 export type CatalogueProductVariant = {
   id: string;
   name: string;
+  stock_quantity: number;
   sort_order: number;
 };
 
@@ -93,9 +97,22 @@ export type HomeFeedResult = {
   error: "unavailable" | null;
 };
 
+export type ProductDetailResult = {
+  configured: boolean;
+  product: CatalogueProduct | null;
+  images: CatalogueProductImage[];
+  variants: CatalogueProductVariant[];
+  similar: CatalogueProduct[];
+  error: "unavailable" | null;
+};
+
 export type CatalogueLoadError = "unavailable" | null;
 
 const HOME_FEED_PAGE_SIZE = 9;
+const PUBLIC_PRODUCT_COLUMNS =
+  "id,category_id,name,slug,short_description,description,product_type,origin,price_mga,compare_at_price_mga,discount_percent,currency,cover_image_url,stock_quantity,published_at,status";
+const PUBLIC_UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type HomeFeedRow = Omit<HomeFeedProduct, "available"> & {
   stock_quantity: number;
@@ -179,7 +196,7 @@ export async function loadCatalogue(env: unknown): Promise<{
       selectRows<CatalogueProduct>(
         config,
         "products",
-        "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,compare_at_price_mga,discount_percent,currency,cover_image_url&status=eq.published&order=name.asc",
+        `select=${PUBLIC_PRODUCT_COLUMNS}&status=eq.published&order=name.asc`,
       ),
     ]);
 
@@ -244,7 +261,7 @@ export async function loadHomeFeed(
 
     const buildQuery = (page: number) => {
       const params = [
-        "select=id,category_id,name,slug,short_description,description,product_type,origin,price_mga,compare_at_price_mga,discount_percent,currency,cover_image_url,stock_quantity,published_at",
+        `select=${PUBLIC_PRODUCT_COLUMNS}`,
         "status=eq.published",
         `order=${order}`,
         `limit=${HOME_FEED_PAGE_SIZE}`,
@@ -334,7 +351,7 @@ export async function loadProductAssets(
       selectRows<CatalogueProductVariant>(
         config,
         "product_variants",
-        `select=id,name,sort_order&product_id=eq.${productFilter}&order=sort_order.asc`,
+        `select=id,name,stock_quantity,sort_order&product_id=eq.${productFilter}&order=sort_order.asc`,
       ),
     ]);
     return {
@@ -347,5 +364,110 @@ export async function loadProductAssets(
   } catch (error) {
     console.error("Product media load failed", error);
     return { images: [], variants: [] };
+  }
+}
+
+async function loadSimilarProducts(
+  env: unknown,
+  productId: string,
+  categoryId: string | null,
+): Promise<CatalogueProduct[]> {
+  if (!categoryId) return [];
+  const config = getSupabaseConfig(env);
+  if (!config) return [];
+  try {
+    return await selectRows<CatalogueProduct>(
+      config,
+      "products",
+      `select=${PUBLIC_PRODUCT_COLUMNS}&status=eq.published&category_id=eq.${encodeURIComponent(categoryId)}&id=neq.${encodeURIComponent(productId)}&order=published_at.desc.nullslast,id.desc&limit=3`,
+    );
+  } catch (error) {
+    console.error("Similar products load failed", error);
+    return [];
+  }
+}
+
+export async function loadProductDetail(
+  env: unknown,
+  slug: string,
+): Promise<ProductDetailResult> {
+  const config = getSupabaseConfig(env);
+  if (!config) {
+    return {
+      configured: false,
+      product: null,
+      images: [],
+      variants: [],
+      similar: [],
+      error: null,
+    };
+  }
+
+  const normalizedSlug = slug.trim().toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(normalizedSlug) || normalizedSlug.length > 120) {
+    return {
+      configured: true,
+      product: null,
+      images: [],
+      variants: [],
+      similar: [],
+      error: null,
+    };
+  }
+
+  try {
+    const products = await selectRows<CatalogueProduct>(
+      config,
+      "products",
+      `select=${PUBLIC_PRODUCT_COLUMNS}&status=eq.published&slug=eq.${encodeURIComponent(normalizedSlug)}&limit=1`,
+    );
+    const product = products[0] ?? null;
+    if (!product) {
+      return {
+        configured: true,
+        product: null,
+        images: [],
+        variants: [],
+        similar: [],
+        error: null,
+      };
+    }
+    if (
+      product.status !== "published"
+      || product.slug !== normalizedSlug
+      || !PUBLIC_UUID_PATTERN.test(product.id)
+    ) {
+      return {
+        configured: true,
+        product: null,
+        images: [],
+        variants: [],
+        similar: [],
+        error: null,
+      };
+    }
+
+    const [assets, similar] = await Promise.all([
+      loadProductAssets(env, product.id),
+      loadSimilarProducts(env, product.id, product.category_id),
+    ]);
+    return {
+      configured: true,
+      product,
+      images: assets.images,
+      variants: assets.variants,
+      similar,
+      error: null,
+    };
+  } catch (error) {
+    console.error("Product detail load failed", error);
+    return {
+      configured: true,
+      product: null,
+      images: [],
+      variants: [],
+      similar: [],
+      error: "unavailable",
+    };
   }
 }

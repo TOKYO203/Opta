@@ -134,7 +134,7 @@ jobs:
           check_route "/connexion" /tmp/opta-login.html "Connexion"
           check_route "/inscription" /tmp/opta-register.html "Inscription"
           check_route "/mot-de-passe-oublie" /tmp/opta-forgot.html "Mot de passe oublié"
-          check_route "/catalogue/kit-test" /tmp/opta-missing-product.html "Produit non trouvé"
+          check_route "/catalogue/kit-test" /tmp/opta-product-disconnected.html "Catalogue non connecté"
           check_route "/commande/OPTA-TEST" /tmp/opta-order-info.html "OPTA-TEST"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/route-inexistante)" = "404"
           for admin_path in /admin /admin/produits /admin/produits/nouveau /admin/produits/00000000-0000-4000-8000-000000000000 /admin/commandes /admin/utilisateurs /admin/vendeurs /admin/livreurs /admin/categories /admin/demandes /admin/historique; do

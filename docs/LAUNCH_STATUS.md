@@ -10,6 +10,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Fil d'actualité — branche `feat/home-feed` :** la page d'accueil est devenue un fil marketplace alimenté par Supabase (recherche, catégorie, tri, pagination, cartes, états de chargement/erreur/vide). La migration `20261228150000_home_feed_publication.sql` reste **non appliquée** ; aucun déploiement n'a été effectué. Voir [HOME_FEED.md](HOME_FEED.md).
 
+> **Fiche produit — branche `feat/product-detail` :** la fiche `/catalogue/:slug` charge un produit publié par slug, avec galerie, description complète, prix/promotion, stock, variantes, quantité validée, ajout au panier et produits similaires. Un produit absent ou non publié répond 404 sans révéler ses données. La migration `20261228160000_public_variant_stock.sql` reste **non appliquée** ; aucun déploiement. Voir [PRODUCT_DETAIL.md](PRODUCT_DETAIL.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.

@@ -1,43 +1,50 @@
-import { useState, useEffect } from "react";
-import { Link, useLoaderData, useParams } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { data, Link, useLoaderData, useLocation } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { loadCatalogue, loadProductAssets } from "../lib/supabase";
-import { addToCart } from "../lib/cart";
+import { loadProductDetail } from "../lib/supabase";
+import { addToCart, getCart, MAX_CART_QUANTITY } from "../lib/cart";
 import { addToWishlist, isInWishlist, removeFromWishlist } from "../lib/wishlist";
-import { getReviews, submitReview, averageRating } from "../lib/reviews";
+import { averageRating, getReviews } from "../lib/reviews";
 import type { Review } from "../lib/reviews";
+import { isProductQuantityValid, parseProductQuantity } from "../lib/product-quantity";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
+import { RelatedProductCard } from "../components/related-product-card";
 import type { Route } from "./+types/product-detail";
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ loaderData }: Route.MetaArgs) {
+  const product = loaderData?.product ?? null;
+  const title = product ? `${product.name} — OPTA Madagascar` : "Produit — OPTA Madagascar";
+  const description =
+    product?.short_description
+    ?? product?.description?.slice(0, 160)
+    ?? "Découvrez les produits et kits publiés par OPTA.";
   return [
-    { title: "Produit — OPTA Madagascar" },
-    { name: "description", content: "Détails du produit OPTA." },
-    { property: "og:type", content: "website" },
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "product" },
     { property: "og:site_name", content: "OPTA Madagascar" },
-    { property: "og:title", content: "Produit — OPTA Madagascar" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
     { name: "twitter:card", content: "summary" },
   ];
 }
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const catalogue = await loadCatalogue(env);
-  const product = catalogue.products.find((candidate) => candidate.slug === params.slug);
-  const assets = product
-    ? await loadProductAssets(env, product.id)
-    : { images: [], variants: [] };
+  const detail = await loadProductDetail(env, params.slug ?? "");
   // Only the public Supabase client configuration may cross the server/client boundary.
   const runtimeEnv = env as { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
   const publicSupabaseConfig = {
     SUPABASE_URL: typeof runtimeEnv.SUPABASE_URL === "string" ? runtimeEnv.SUPABASE_URL : "",
     SUPABASE_ANON_KEY: typeof runtimeEnv.SUPABASE_ANON_KEY === "string" ? runtimeEnv.SUPABASE_ANON_KEY : "",
   };
-  return {
-    ...catalogue,
-    images: assets.images,
-    variants: assets.variants,
-    publicSupabaseConfig,
-  };
+  const payload = { ...detail, publicSupabaseConfig };
+  if (detail.configured && !detail.error && !detail.product) {
+    return data(payload, { status: 404 });
+  }
+  return data(payload);
 }
 
 const originLabels: Record<string, string> = {
@@ -50,7 +57,7 @@ const originLabels: Record<string, string> = {
 function formatPrice(price: number | null, currency: string): string {
   if (price === null) return "Prix à confirmer";
   try {
-    return new Intl.NumberFormat("fr-FR").format(price) + " " + currency;
+    return `${new Intl.NumberFormat("fr-FR").format(price)} ${currency}`;
   } catch {
     return `${price} ${currency}`;
   }
@@ -60,59 +67,143 @@ function ratingStars(rating: number): string {
   return "★".repeat(rating) + "☆".repeat(5 - rating);
 }
 
+function ProductPageShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="container" id="main-content" tabIndex={-1}>
+        {children}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
 
 export default function ProductDetailPage() {
-  const { products, images, variants, configured, publicSupabaseConfig, error } = useLoaderData<typeof loader>();
-  const params = useParams();
-  const slug = params.slug || "";
-  const product = products.find((p) => p.slug === slug);
-  const gallery = images.length > 0
-    ? images.map((image) => image.url)
-    : product?.cover_image_url
-      ? [product.cover_image_url]
-      : [];
+  const {
+    product,
+    images,
+    variants,
+    similar,
+    configured,
+    error,
+    publicSupabaseConfig,
+  } = useLoaderData<typeof loader>();
+  const location = useLocation();
 
-  const [adding, setAdding] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewUserName, setReviewUserName] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState("");
-  const [reviewError, setReviewError] = useState<string | null>(null);
-  const [submittingReview, setSubmittingReview] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [quantityError, setQuantityError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [inWishlistState, setInWishlistState] = useState(false);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const addTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const selectedImageUrl = gallery[selectedImage] ?? gallery[0] ?? null;
+  const gallery = useMemo(() => {
+    if (!product) return [];
+    if (images.length > 0) {
+      return images.map((image) => ({
+        url: image.url,
+        alt: image.alt_text?.trim() || product.name,
+      }));
+    }
+    return product.cover_image_url
+      ? [{ url: product.cover_image_url, alt: product.name }]
+      : [];
+  }, [product?.id, images]);
+
+  const selectedImageData = gallery[selectedImage] ?? gallery[0] ?? null;
   const hasDiscount = Boolean(
     product
     && product.discount_percent > 0
     && product.compare_at_price_mga !== null
     && product.compare_at_price_mga > (product.price_mga ?? 0),
   );
+  const stockQuantity = product ? Math.max(0, product.stock_quantity) : 0;
+  const selectableMaximum = Math.min(Math.max(1, stockQuantity), MAX_CART_QUANTITY);
+  const isAvailable = Boolean(product && stockQuantity > 0);
+  const canAddToCart = Boolean(product && isAvailable && product.price_mga !== null);
+
+  const descriptionParagraphs = useMemo(
+    () =>
+      product?.description
+        ?.split(/\n{2,}/)
+        .map((paragraph) => paragraph.trim())
+        .filter(Boolean) ?? [],
+    [product?.description],
+  );
 
   useEffect(() => {
-    if (product) {
-      setInWishlistState(isInWishlist(product.id));
-      // Fetch reviews
-      getReviews(publicSupabaseConfig, product.id).then(setReviews).catch(() => setReviews([]));
+    if (!product) {
+      setReviews([]);
+      setInWishlistState(false);
+      return;
     }
+    setSelectedImage(0);
+    setQuantity(1);
+    setQuantityError(null);
+    setAdding(false);
+    setInWishlistState(isInWishlist(product.id));
+    getReviews(publicSupabaseConfig, product.id).then(setReviews).catch(() => setReviews([]));
   }, [product?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (addTimer.current) clearTimeout(addTimer.current);
+    };
+  }, []);
+
+  function handleQuantityChange(raw: string) {
+    const parsed = parseProductQuantity(raw, selectableMaximum);
+    setQuantity(parsed.quantity);
+    setQuantityError(parsed.error);
+  }
+
+  function adjustQuantity(delta: -1 | 1) {
+    setQuantityError(null);
+    setQuantity((current) =>
+      Math.min(selectableMaximum, Math.max(1, current + delta)),
+    );
+  }
 
   function handleAddToCart() {
     if (!product) return;
+    if (!isAvailable) {
+      setQuantityError("Ce produit n'est pas disponible actuellement.");
+      return;
+    }
+    if (!isProductQuantityValid(quantity, selectableMaximum)) {
+      setQuantityError(`La quantité doit être comprise entre 1 et ${selectableMaximum}.`);
+      return;
+    }
+
+    const existingQuantity =
+      getCart().find((item) => item.productId === product.id)?.quantity ?? 0;
+    const remaining = Math.min(stockQuantity, MAX_CART_QUANTITY) - existingQuantity;
+    if (remaining <= 0) {
+      setQuantityError("La quantité disponible est déjà dans votre panier.");
+      return;
+    }
+    if (quantity > remaining) {
+      const plural = remaining > 1 ? "s" : "";
+      setQuantityError(`Vous pouvez encore ajouter ${remaining} unité${plural}.`);
+      return;
+    }
+
+    setQuantityError(null);
     setAdding(true);
     addToCart({
       productId: product.id,
       name: product.name,
       priceMga: product.price_mga,
       currency: product.currency,
-      quantity: 1,
+      quantity,
       coverImageUrl: product.cover_image_url,
       origin: product.origin,
       productType: product.product_type,
     });
-    setTimeout(() => setAdding(false), 1500);
+    if (addTimer.current) clearTimeout(addTimer.current);
+    addTimer.current = setTimeout(() => setAdding(false), 1500);
   }
 
   function handleWishlistToggle() {
@@ -134,253 +225,277 @@ export default function ProductDetailPage() {
     }
   }
 
-  async function handleSubmitReview() {
-    if (!product) return;
-    setReviewError(null);
-    setSubmittingReview(true);
-
-    if (!reviewUserName.trim()) {
-      setReviewError("Votre nom est requis.");
-      setSubmittingReview(false);
-      return;
-    }
-    if (!reviewComment.trim()) {
-      setReviewError("Votre commentaire est requis.");
-      setSubmittingReview(false);
-      return;
-    }
-
-    const result = await submitReview(publicSupabaseConfig, {
-      productId: product.id,
-      userId: null,
-      userName: reviewUserName,
-      rating: reviewRating,
-      comment: reviewComment,
-    });
-
-    if (result.ok) {
-      // Refresh reviews
-      const newReviews = await getReviews(publicSupabaseConfig, product.id);
-      setReviews(newReviews);
-      setShowReviewForm(false);
-      setReviewComment("");
-      setReviewUserName("");
-      setReviewRating(5);
-    } else {
-      setReviewError(result.error);
-    }
-    setSubmittingReview(false);
-  }
-
   if (error) {
     return (
-      <section className="product-empty" aria-label="Produit indisponible">
-        <p className="eyebrow"><span className="status-dot" /> Service indisponible</p>
-        <h1>Impossible de charger ce produit</h1>
-        <p>Le catalogue ne peut pas être vérifié pour le moment. Réessayez dans quelques instants.</p>
-        <Link className="button button-primary" to="/catalogue">
-          Retour au catalogue
-        </Link>
-      </section>
+      <ProductPageShell>
+        <section className="product-empty" aria-label="Produit indisponible">
+          <p className="eyebrow"><span className="status-dot" /> Service indisponible</p>
+          <h1>Impossible de charger ce produit</h1>
+          <p>Le catalogue ne peut pas être vérifié pour le moment. Réessayez dans quelques instants.</p>
+          <div className="product-empty-actions">
+            <a className="button button-primary" href={location.pathname}>Réessayer</a>
+            <Link className="button button-light" to="/catalogue">Retour au catalogue</Link>
+          </div>
+        </section>
+      </ProductPageShell>
+    );
+  }
+
+  if (!configured) {
+    return (
+      <ProductPageShell>
+        <section className="product-empty" aria-label="Catalogue non connecté">
+          <p className="eyebrow"><span className="status-dot" /> Catalogue non connecté</p>
+          <h1>Le catalogue n'est pas encore connecté</h1>
+          <p>La fiche produit ne peut pas être consultée tant que le catalogue n'est pas relié à sa base de données.</p>
+          <Link className="button button-primary" to="/catalogue">Retour au catalogue</Link>
+        </section>
+      </ProductPageShell>
     );
   }
 
   if (!product) {
     return (
-      <section className="product-empty" aria-label="Produit non trouvé">
-        <p className="eyebrow"><span className="status-dot" /> Produit non trouvé</p>
-        <h1>Ce produit n'existe pas</h1>
-        <p>Le produit demandé n'a pas été trouvé dans le catalogue.</p>
-        <Link className="button button-primary" to="/catalogue">
-          Retour au catalogue
-        </Link>
-      </section>
+      <ProductPageShell>
+        <section className="product-empty" aria-label="Produit non trouvé">
+          <p className="eyebrow"><span className="status-dot" /> Produit non trouvé</p>
+          <h1>Ce produit n'existe pas</h1>
+          <p>Le produit demandé n'a pas été trouvé dans le catalogue public.</p>
+          <Link className="button button-primary" to="/catalogue">Retour au catalogue</Link>
+        </section>
+      </ProductPageShell>
     );
   }
 
   return (
-    <section className="product-detail" aria-label="Détail du produit">
-      <div className="product-detail-grid">
-        <div className="product-detail-media">
-          <div className="product-detail-main-image">
-            {selectedImageUrl ? (
-              <img src={selectedImageUrl} alt={product.name} />
-            ) : (
-              <span className="product-card-placeholder">OPTA</span>
-            )}
-          </div>
-          {gallery.length > 1 ? (
-            <div className="product-detail-gallery" aria-label="Photos du produit">
-              {gallery.map((url, index) => (
-                <button
-                  type="button"
-                  key={`${url}-${index}`}
-                  className={index === selectedImage ? "product-detail-thumb product-detail-thumb-active" : "product-detail-thumb"}
-                  onClick={() => setSelectedImage(index)}
-                  aria-label={`Afficher la photo ${index + 1}`}
-                  aria-pressed={index === selectedImage}
-                >
-                  <img src={url} alt="" />
-                </button>
-              ))}
+    <ProductPageShell>
+      <section className="product-detail" aria-label="Détail du produit">
+        <nav className="product-breadcrumb" aria-label="Fil d'Ariane">
+          <Link to="/">Accueil</Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/catalogue">Catalogue</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
+
+        <div className="product-detail-grid">
+          <div className="product-detail-media">
+            <div className="product-detail-main-image">
+              {selectedImageData ? (
+                <img src={selectedImageData.url} alt={selectedImageData.alt} />
+              ) : (
+                <span className="product-card-placeholder">OPTA</span>
+              )}
+              {hasDiscount ? (
+                <span className="product-detail-promo-badge">
+                  -{product.discount_percent} %
+                </span>
+              ) : null}
             </div>
-          ) : null}
-        </div>
-
-        <div className="product-detail-info">
-          <p className="product-card-origin">{originLabels[product.origin] ?? product.origin}</p>
-          <h1>{product.name}</h1>
-          {product.short_description ? <p className="product-detail-short">{product.short_description}</p> : null}
-
-          <div className="product-detail-price">
-            {hasDiscount ? (
-              <s>{formatPrice(product.compare_at_price_mga ?? product.price_mga, product.currency)}</s>
-            ) : null}
-            <strong>{formatPrice(product.price_mga, product.currency)}</strong>
-            {hasDiscount ? (
-              <span className="product-discount-badge">-{product.discount_percent} %</span>
-            ) : null}
-            <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
-          </div>
-
-          {variants.length > 0 ? (
-            <div className="product-detail-variants">
-              <h2>Variantes disponibles</h2>
-              <ul>
-                {variants.map((variant) => (
-                  <li key={variant.id}>{variant.name}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {product.description ? (
-            <div className="product-detail-description">
-              <h2>Description</h2>
-              <p>{product.description}</p>
-            </div>
-          ) : null}
-
-          <div className="product-detail-actions">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={handleAddToCart}
-              disabled={adding}
-            >
-              {adding ? "Ajouté ✓" : "Ajouter au panier"}
-            </button>
-            <button
-              type="button"
-              className="button button-light"
-              onClick={handleWishlistToggle}
-            >
-              {inWishlistState ? "Retiré de la wishlist" : "Ajouter à la wishlist"}
-            </button>
-            <Link className="button button-light" to="/panier">
-              Voir le panier
-            </Link>
-          </div>
-
-          {!configured ? (
-            <p className="application-note">
-              Le catalogue n'est pas encore relié à la base de données.
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      {configured && reviews.length > 0 ? (
-        <div className="product-detail-reviews">
-          <h3>Commentaires ({reviews.length})</h3>
-          <p className="product-detail-average">{averageRating(reviews)} / 5 étoiles</p>
-          <div className="product-detail-reviews-list">
-            {reviews.map((review) => (
-              <div className="product-detail-review-item" key={review.id}>
-                <p><strong>{review.userName}</strong> {ratingStars(review.rating)}</p>
-                {review.comment && <p>{review.comment}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {configured && reviews.length === 0 ? (
-        <p className="application-note">
-          Soyez le premier à commenter ce produit.
-        </p>
-      ) : null}
-
-      {configured ? (
-        <div className="product-review-form-container">
-          {!showReviewForm ? (
-            <button
-              type="button"
-              className="button button-light"
-              onClick={() => setShowReviewForm(true)}
-            >
-              Laisser un commentaire
-            </button>
-          ) : (
-            <div className="product-review-form">
-              <h4>Laisser un commentaire</h4>
-              <p>Votre nom</p>
-              <input
-                type="text"
-                placeholder="Votre nom"
-                value={reviewUserName}
-                onChange={(e) => setReviewUserName(e.target.value)}
-                required
-              />
-              <p>Note sur 5</p>
-              <div className="product-review-rating">
-                {[1, 2, 3, 4, 5].map((star) => (
+            {gallery.length > 1 ? (
+              <div className="product-detail-gallery" aria-label="Photos du produit">
+                {gallery.map((image, index) => (
                   <button
-                    key={star}
                     type="button"
-                    className={star <= reviewRating ? "button button-primary" : "button button-light"}
-                    onClick={() => setReviewRating(star)}
+                    key={`${image.url}-${index}`}
+                    className={index === selectedImage ? "product-detail-thumb product-detail-thumb-active" : "product-detail-thumb"}
+                    onClick={() => setSelectedImage(index)}
+                    aria-label={`Afficher la photo ${index + 1}`}
+                    aria-pressed={index === selectedImage}
                   >
-                    ⭐
+                    <img src={image.url} alt="" />
                   </button>
                 ))}
               </div>
-              <p>Votre commentaire</p>
-              <textarea
-                placeholder="Votre commentaire..."
-                value={reviewComment}
-                onChange={(e) => setReviewComment(e.target.value)}
-                required
-                rows={3}
-              />
-              {reviewError ? (
-                <p className="application-error">{reviewError}</p>
+            ) : null}
+          </div>
+
+          <div className="product-detail-info">
+            <p className="product-card-origin">
+              {originLabels[product.origin] ?? product.origin}
+              {" · "}
+              {product.product_type === "kit" ? "Kit" : "Article"}
+            </p>
+            <h1>{product.name}</h1>
+            {product.short_description ? (
+              <p className="product-detail-short">{product.short_description}</p>
+            ) : null}
+
+            <div className="product-detail-price">
+              {hasDiscount ? (
+                <span className="product-detail-price-label">Prix promotionnel</span>
               ) : null}
-              <div className="product-review-form-actions">
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={handleSubmitReview}
-                  disabled={submittingReview}
-                >
-                  {submittingReview ? "Envoi..." : "Publier"}
-                </button>
-                <button
-                  type="button"
-                  className="button button-light"
-                  onClick={() => setShowReviewForm(false)}
-                >
-                  Annuler
-                </button>
+              <div className="product-detail-price-values">
+                {hasDiscount ? (
+                  <s>{formatPrice(product.compare_at_price_mga ?? product.price_mga, product.currency)}</s>
+                ) : null}
+                <strong>{formatPrice(product.price_mga, product.currency)}</strong>
+                {hasDiscount ? (
+                  <span className="product-discount-badge">-{product.discount_percent} %</span>
+                ) : null}
               </div>
             </div>
-          )}
-        </div>
-      ) : null}
 
-      <Link className="button button-light" to="/catalogue">
-        Retour au catalogue
-      </Link>
-    </section>
+            <div className={`product-detail-availability${isAvailable ? " is-available" : " is-unavailable"}`}>
+              <span className="product-detail-availability-dot" aria-hidden="true" />
+              <strong>{isAvailable ? "En stock" : "Rupture de stock"}</strong>
+              <span>
+                {isAvailable
+                  ? `${stockQuantity} unité${stockQuantity > 1 ? "s" : ""} disponible${stockQuantity > 1 ? "s" : ""}`
+                  : "Ce produit n'est pas disponible actuellement."}
+              </span>
+            </div>
+
+            {variants.length > 0 ? (
+              <div className="product-detail-variants">
+                <h2>Variantes</h2>
+                <ul>
+                  {variants.map((variant) => (
+                    <li
+                      key={variant.id}
+                      className={variant.stock_quantity > 0 ? "is-available" : "is-unavailable"}
+                    >
+                      <span>{variant.name}</span>
+                      <small>
+                        {variant.stock_quantity > 0
+                          ? `${variant.stock_quantity} en stock`
+                          : "Rupture"}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="product-detail-purchase">
+              <div className="product-quantity-field">
+                <label htmlFor="product-quantity">Quantité</label>
+                <div className="product-quantity-control">
+                  <button
+                    type="button"
+                    onClick={() => adjustQuantity(-1)}
+                    disabled={!canAddToCart || quantity <= 1}
+                    aria-label="Diminuer la quantité"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="product-quantity"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={selectableMaximum}
+                    step={1}
+                    value={quantity}
+                    onChange={(event) => handleQuantityChange(event.target.value)}
+                    disabled={!canAddToCart}
+                    aria-invalid={quantityError ? true : undefined}
+                    aria-describedby={
+                      quantityError
+                        ? "product-quantity-help product-quantity-error"
+                        : "product-quantity-help"
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustQuantity(1)}
+                    disabled={!canAddToCart || quantity >= selectableMaximum}
+                    aria-label="Augmenter la quantité"
+                  >
+                    +
+                  </button>
+                </div>
+                <span id="product-quantity-help" className="product-quantity-help">
+                  {isAvailable
+                    ? `Maximum ${Math.min(stockQuantity, MAX_CART_QUANTITY)} par commande`
+                    : "Produit indisponible"}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="button button-primary product-detail-add"
+                onClick={handleAddToCart}
+                disabled={!canAddToCart || adding}
+              >
+                {adding ? "Ajouté ✓" : "Ajouter au panier"}
+              </button>
+            </div>
+
+            {quantityError ? (
+              <p id="product-quantity-error" className="product-quantity-error" role="alert">
+                {quantityError}
+              </p>
+            ) : null}
+
+            <div className="product-detail-actions">
+              <button
+                type="button"
+                className="button button-light"
+                onClick={handleWishlistToggle}
+              >
+                {inWishlistState ? "Retiré de la wishlist" : "Ajouter à la wishlist"}
+              </button>
+              <Link className="button button-light" to="/panier">
+                Voir le panier
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {descriptionParagraphs.length > 0 ? (
+          <section className="product-detail-description" aria-labelledby="product-description-title">
+            <h2 id="product-description-title">Description</h2>
+            {descriptionParagraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </section>
+        ) : null}
+
+        {similar.length > 0 ? (
+          <section className="product-related" aria-labelledby="product-related-title">
+            <div className="product-related-heading">
+              <div>
+                <p className="section-kicker">À découvrir</p>
+                <h2 id="product-related-title">Produits similaires</h2>
+              </div>
+              <Link className="text-link" to="/catalogue">Tout le catalogue</Link>
+            </div>
+            <div className="related-grid">
+              {similar.map((related) => (
+                <RelatedProductCard key={related.id} product={related} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <div className="product-detail-reviews">
+          <h2>Avis clients</h2>
+          {reviews.length > 0 ? (
+            <>
+              <p className="product-detail-average">{averageRating(reviews)} / 5 étoiles</p>
+              <div className="product-detail-reviews-list">
+                {reviews.map((review) => (
+                  <div className="product-detail-review-item" key={review.id}>
+                    <p><strong>{review.userName}</strong> {ratingStars(review.rating)}</p>
+                    {review.comment ? <p>{review.comment}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="application-note">Aucun avis client pour le moment.</p>
+          )}
+          <p className="application-note">
+            La publication des avis est temporairement suspendue jusqu'à
+            l'activation de la vérification d'achat.
+          </p>
+        </div>
+
+        <Link className="button button-light" to="/catalogue">
+          Retour au catalogue
+        </Link>
+      </section>
+    </ProductPageShell>
   );
 }

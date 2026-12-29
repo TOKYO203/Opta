@@ -72,11 +72,11 @@ Le panier reste local au navigateur ; le paiement et la livraison ne sont pas ou
 
 ## 6. Vérifications
 
-- `npm test` : **26 tests, 26 réussites** ;
+- `npm test` : **32 tests, 32 réussites** ;
 - `apps/web/tests/home-feed.test.ts` vérifie l'absence de configuration, la requête `status=eq.published`, la recherche, le filtre catégorie, l'ordre, la pagination, le compteur et l'état d'erreur ;
 - le test PostgreSQL/PGlite vérifie la lecture publique de `stock_quantity` et `published_at` ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler ;
-- `pglast` : les 10 migrations sont syntaxiquement valides ;
+- `pglast` : les 11 migrations sont syntaxiquement valides ;
 - smoke SSR local avec un Supabase simulé : 12 publications, 9 cartes sur la première page, pagination vers 3 cartes, filtre catégorie, tri prix, images servies en 200 par `/media/:id`, état d'erreur avec **Réessayer** ;
 - seuls des produits publiés sont renvoyés par la requête et la RLS publique.
 

@@ -30,6 +30,11 @@ const homeFeedMigration = readFileSync(
   "utf8",
 );
 
+const productDetailMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228160000_public_variant_stock.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -172,4 +177,13 @@ test("home feed migration exposes only the public publication metadata", () => {
   );
   assert.match(homeFeedMigration, /products_public_feed_idx/i);
   assert.doesNotMatch(homeFeedMigration, /grant select on table public\.products/i);
+});
+
+test("product detail migration exposes only public variant availability", () => {
+  assert.match(
+    productDetailMigration,
+    /grant select \(stock_quantity\)\s+on public\.product_variants to anon, authenticated/i,
+  );
+  assert.doesNotMatch(productDetailMigration, /grant select .*sku/i);
+  assert.doesNotMatch(productDetailMigration, /grant select on table public\.product_variants/i);
 });

@@ -49,6 +49,9 @@ test("loadCatalogue loads public rows without requesting ungranted columns", asy
             discount_percent: 0,
             currency: "MGA",
             cover_image_url: null,
+            stock_quantity: 4,
+            published_at: "2026-12-28T10:00:00Z",
+            status: "published",
           },
         ]),
         { status: 200, headers: { "content-type": "application/json" } },
@@ -64,10 +67,12 @@ test("loadCatalogue loads public rows without requesting ungranted columns", asy
   assert.equal(result.categories.length, 1);
   assert.equal(result.products.length, 1);
   assert.equal(result.products[0]?.name, "Kit scolaire");
-  assert.equal(requestedUrls.some((url) => url.includes("published_at")), false);
   const productsQuery = requestedUrls.find((url) => url.includes("/rest/v1/products?"));
   assert.match(productsQuery ?? "", /discount_percent/);
   assert.match(productsQuery ?? "", /compare_at_price_mga/);
+  assert.match(productsQuery ?? "", /stock_quantity/);
+  assert.match(productsQuery ?? "", /published_at/);
+  assert.match(productsQuery ?? "", /status=eq\.published/);
 });
 
 test("loadProductAssets uses the public image and variant grants", async (t) => {
@@ -91,7 +96,7 @@ test("loadProductAssets uses the public image and variant grants", async (t) => 
     }
     if (url.includes("/rest/v1/product_variants?")) {
       return new Response(
-        JSON.stringify([{ id: "variant-1", name: "Taille M", sort_order: 0 }]),
+        JSON.stringify([{ id: "variant-1", name: "Taille M", stock_quantity: 2, sort_order: 0 }]),
         { status: 200, headers: { "content-type": "application/json" } },
       );
     }
@@ -103,7 +108,9 @@ test("loadProductAssets uses the public image and variant grants", async (t) => 
   assert.equal(result.images.length, 1);
   assert.equal(result.images[0]?.url, "/media/img-1");
   assert.equal(result.variants.length, 1);
-  assert.equal(requestedUrls.every((url) => !url.includes("stock_quantity")), true);
+  const variantsQuery = requestedUrls.find((url) => url.includes("/rest/v1/product_variants?"));
+  assert.match(variantsQuery ?? "", /stock_quantity/);
+  assert.doesNotMatch(variantsQuery ?? "", /sku/);
 });
 
 test("loadCatalogue returns an observable error when Supabase rejects a request", async (t) => {

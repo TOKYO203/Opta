@@ -88,7 +88,7 @@ Le serveur renvoie des messages d'erreur lisibles ; l'éditeur les affiche au-de
 
 ## 6. Vérifications
 
-- `npm test` : **26 tests, 26 réussites** ;
+- `npm test` : **32 tests, 32 réussites** ;
 - le test PGlite applique toutes les migrations et vérifie notamment le bucket privé, la sélection publique des images, la lecture Storage limitée aux images publiées, l'image principale, la conservation des identifiants, le refus de rattacher un fichier déjà utilisé, la dépublication et la suppression ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler ;
 - `pglast` : les 9 migrations sont syntaxiquement valides ;
