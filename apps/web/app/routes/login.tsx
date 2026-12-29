@@ -35,12 +35,12 @@ export async function action({ context, request }: Route.ActionArgs) {
   const redirectTo = safeInternalRedirect(formData.get("redirectTo"));
 
   if (!email || !password) {
-    return { error: "Email et mot de passe requis.", configured: true };
+    return Response.json({ error: "Email et mot de passe requis." }, { status: 400 });
   }
 
   const result = await signIn(env, email, password);
   if (!result.ok) {
-    return { error: result.error, configured: true };
+    return Response.json({ error: result.error }, { status: 401 });
   }
 
   const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
@@ -72,7 +72,7 @@ export default function LoginPage() {
       return;
     }
 
-    const result = await fetch("/login", {
+    const result = await fetch("/connexion", {
       method: "POST",
       body: formData,
     });

@@ -36,17 +36,26 @@ export async function action({ context, request }: Route.ActionArgs) {
   const confirmPassword = String(formData.get("confirm_password") ?? "");
 
   if (!accessToken || !refreshToken) {
-    return { error: "Le lien est invalide ou expiré. Demandez un nouveau lien." };
+    return Response.json(
+      { error: "Le lien est invalide ou expiré. Demandez un nouveau lien." },
+      { status: 400 },
+    );
   }
   if (password.length < 8 || password.length > 128) {
-    return { error: "Le mot de passe doit contenir entre 8 et 128 caractères." };
+    return Response.json(
+      { error: "Le mot de passe doit contenir entre 8 et 128 caractères." },
+      { status: 400 },
+    );
   }
   if (password !== confirmPassword) {
-    return { error: "Les deux mots de passe ne correspondent pas." };
+    return Response.json(
+      { error: "Les deux mots de passe ne correspondent pas." },
+      { status: 400 },
+    );
   }
 
   const result = await setPasswordWithSession(env, accessToken, refreshToken, password);
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
 
   const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
   const role = profile?.role;

@@ -284,3 +284,19 @@ test("the invite and recovery password route is wired and clears tokens from the
   assert.match(page, /window\.history\.replaceState/);
   assert.match(page, /sameOrigin/);
 });
+
+test("auth forms post to their actual route paths and return JSON errors", () => {
+  const expectations: [string, RegExp][] = [
+    ["login.tsx", /fetch\("\/connexion"/],
+    ["register.tsx", /fetch\("\/inscription"/],
+    ["forgot-password.tsx", /fetch\("\/mot-de-passe-oublie"/],
+    ["set-password.tsx", /fetch\("\/definir-mot-de-passe"/],
+  ];
+  for (const [file, expectedFetch] of expectations) {
+    const source = readFileSync(new URL(`../app/routes/${file}`, import.meta.url), "utf8");
+    assert.match(source, expectedFetch, `${file} must post to its registered route`);
+    assert.match(source, /Response\.json/, `${file} must return JSON errors`);
+  }
+  const login = readFileSync(new URL("../app/routes/login.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(login, /fetch\("\/login"/);
+});

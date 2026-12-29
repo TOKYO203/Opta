@@ -36,16 +36,19 @@ export async function action({ context, request }: Route.ActionArgs) {
   const displayName = (formData.get("display_name") as string)?.trim() || "";
 
   if (!email || !password) {
-    return { error: "Email et mot de passe requis.", configured: true };
+    return Response.json({ error: "Email et mot de passe requis." }, { status: 400 });
   }
 
   if (password.length < 8) {
-    return { error: "Le mot de passe doit contenir au moins 8 caractères.", configured: true };
+    return Response.json(
+      { error: "Le mot de passe doit contenir au moins 8 caractères." },
+      { status: 400 },
+    );
   }
 
   const result = await signUp(env, email, password, displayName);
   if (!result.ok) {
-    return { error: result.error, configured: true };
+    return Response.json({ error: result.error }, { status: 400 });
   }
 
   // Auto-sign in after registration
@@ -57,7 +60,10 @@ export async function action({ context, request }: Route.ActionArgs) {
     return redirect("/compte", { headers });
   }
 
-  return { error: "Compte créé. Veuillez vous connecter.", configured: true };
+  return Response.json(
+    { error: "Compte créé. Veuillez vous connecter." },
+    { status: 400 },
+  );
 }
 
 export default function RegisterPage() {

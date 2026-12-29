@@ -24,12 +24,17 @@ export async function action({ context, request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return Response.json({ error: "Requête refusée." }, { status: 403 });
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
-  if (!config) return { error: "Service de réinitialisation non configuré." };
+  if (!config) {
+    return Response.json(
+      { error: "Service de réinitialisation non configuré." },
+      { status: 503 },
+    );
+  }
 
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return { error: "Adresse email invalide." };
+    return Response.json({ error: "Adresse email invalide." }, { status: 400 });
   }
 
   try {
@@ -47,7 +52,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   }
 
   // Do not disclose whether the address exists in Supabase.
-  return { success: true };
+  return Response.json({ success: true });
 }
 
 export default function ForgotPasswordPage() {
