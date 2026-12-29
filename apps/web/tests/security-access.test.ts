@@ -2,10 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import {
+  requestPasswordRecovery,
   resolveAuthUser,
   revokeCurrentSession,
   setPasswordWithSession,
 } from "../app/lib/auth.ts";
+import {
+  readAuthHashParams,
+  recoveryErrorMessage,
+  recoveryRedirectTarget,
+} from "../app/lib/recovery.ts";
 import { requireAdmin, requireAdminAction } from "../app/lib/admin.server.ts";
 
 const env = {
@@ -283,6 +289,110 @@ test("the invite and recovery password route is wired and clears tokens from the
   assert.match(page, /window\.location\.hash/);
   assert.match(page, /window\.history\.replaceState/);
   assert.match(page, /sameOrigin/);
+});
+
+test("password recovery requests target the dedicated reset route", async (t) => {
+  const forgot = readFileSync(
+    new URL("../app/routes/forgot-password.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(forgot, /new URL\(request\.url\)\.origin\}\/definir-mot-de-passe/);
+  assert.match(forgot, /requestPasswordRecovery\(env, email, redirectTo\)/);
+
+  const fetchMock = t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    assert.equal(String(input), `${env.SUPABASE_URL}/auth/v1/recover`);
+    const headers = new Headers(init?.headers);
+    assert.equal(headers.get("apikey"), env.SUPABASE_ANON_KEY);
+    assert.equal(headers.get("Authorization"), `Bearer ${env.SUPABASE_ANON_KEY}`);
+    const body = JSON.parse(String(init?.body ?? "{}")) as {
+      email?: string;
+      redirect_to?: string;
+    };
+    assert.equal(body.email, "test@example.com");
+    assert.equal(
+      body.redirect_to,
+      "https://opta.carabin.workers.dev/definir-mot-de-passe",
+    );
+    return jsonResponse({});
+  });
+
+  await requestPasswordRecovery(
+    env,
+    "test@example.com",
+    "https://opta.carabin.workers.dev/definir-mot-de-passe",
+  );
+  assert.equal(fetchMock.mock.callCount(), 1);
+});
+
+test("a recovery fragment landing on the site root is routed to the reset form", () => {
+  const recoveryHash = "#access_token=access&refresh_token=refresh&type=recovery";
+  assert.equal(
+    recoveryRedirectTarget("/", "", recoveryHash),
+    `/definir-mot-de-passe${recoveryHash}`,
+  );
+  assert.equal(
+    recoveryRedirectTarget("/catalogue", "?q=casque", recoveryHash),
+    `/definir-mot-de-passe?q=casque${recoveryHash}`,
+  );
+  assert.equal(
+    recoveryRedirectTarget("/", "", "#access_token=a&refresh_token=b&type=invite"),
+    "/definir-mot-de-passe#access_token=a&refresh_token=b&type=invite",
+  );
+  assert.equal(
+    recoveryRedirectTarget("/definir-mot-de-passe", "", recoveryHash),
+    null,
+  );
+  assert.equal(recoveryRedirectTarget("/", "", ""), null);
+  assert.equal(recoveryRedirectTarget("/", "", "#error=unexpected"), null);
+
+  const expiredHash =
+    "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired";
+  assert.equal(
+    recoveryRedirectTarget("/", "", expiredHash),
+    `/definir-mot-de-passe${expiredHash}`,
+  );
+});
+
+test("expired recovery links get an explicit message without leaking the token", () => {
+  const expired = readAuthHashParams(
+    "",
+    "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
+  );
+  const message = recoveryErrorMessage(expired);
+  assert.match(message ?? "", /expiré ou a déjà été utilisé/);
+  assert.match(message ?? "", /Demandez un nouveau lien/);
+  assert.doesNotMatch(message ?? "", /access_token|refresh_token|token=/i);
+  assert.equal(recoveryErrorMessage({ accessToken: "", refreshToken: "", type: "recovery", error: "", errorCode: "", errorDescription: "" }), null);
+
+  const query = readAuthHashParams("?access_token=query-access&refresh_token=query-refresh&type=recovery", "");
+  assert.equal(query.accessToken, "query-access");
+  assert.equal(query.refreshToken, "query-refresh");
+});
+
+test("the root layout catches recovery fragments and the reset page handles errors", () => {
+  const root = readFileSync(new URL("../app/root.tsx", import.meta.url), "utf8");
+  const redirect = readFileSync(
+    new URL("../app/components/auth-recovery-redirect.tsx", import.meta.url),
+    "utf8",
+  );
+  const page = readFileSync(new URL("../app/routes/set-password.tsx", import.meta.url), "utf8");
+  assert.match(root, /<AuthRecoveryRedirect \/>/);
+  assert.match(redirect, /recoveryRedirectTarget\(location\.pathname, location\.search, location\.hash\)/);
+  assert.match(redirect, /window\.location\.replace\(target\)/);
+  assert.match(page, /readAuthHashParams\(window\.location\.search, window\.location\.hash\)/);
+  assert.match(page, /recoveryErrorMessage\(params\)/);
+  assert.match(page, /Demander un nouveau lien/);
+});
+
+test("recovery completion returns to login with a success message instead of auto-signing in", () => {
+  const page = readFileSync(new URL("../app/routes/set-password.tsx", import.meta.url), "utf8");
+  const login = readFileSync(new URL("../app/routes/login.tsx", import.meta.url), "utf8");
+  assert.match(page, /if \(flow !== "invite"\)/);
+  assert.match(page, /redirect\("\/connexion\?reset=success"\)/);
+  assert.match(page, /name="flow" value=\{flow\}/);
+  assert.match(login, /resetSuccess: url\.searchParams\.get\("reset"\) === "success"/);
+  assert.match(login, /Votre mot de passe a été défini/);
+  assert.match(login, /className="auth-success" role="status"/);
 });
 
 test("auth forms submit through React Router to their actual routes", () => {

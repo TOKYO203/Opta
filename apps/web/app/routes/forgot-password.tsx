@@ -1,6 +1,6 @@
 import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
+import { getSupabaseAuthConfig, requestPasswordRecovery, sameOrigin } from "../lib/auth";
 import type { Route } from "./+types/forgot-password";
 
 export function meta({}: Route.MetaArgs) {
@@ -33,19 +33,8 @@ export async function action({ context, request }: Route.ActionArgs) {
     return { error: "Adresse email invalide." };
   }
 
-  try {
-    const redirectTo = `${new URL(request.url).origin}/definir-mot-de-passe`;
-    await fetch(`${config.url}/auth/v1/recover`, {
-      method: "POST",
-      headers: {
-        apikey: config.anonKey,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({ email, redirect_to: redirectTo }),
-    });
-  } catch {
-    // Keep the public response generic to avoid account enumeration.
-  }
+  const redirectTo = `${new URL(request.url).origin}/definir-mot-de-passe`;
+  await requestPasswordRecovery(env, email, redirectTo);
 
   // Do not disclose whether the address exists in Supabase.
   return { success: true };

@@ -22,6 +22,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   return {
     configured: !!config,
     redirectTo: safeInternalRedirect(url.searchParams.get("redirect")),
+    resetSuccess: url.searchParams.get("reset") === "success",
   };
 }
 
@@ -49,7 +50,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 }
 
 export default function LoginPage() {
-  const { configured, redirectTo } = useLoaderData<typeof loader>();
+  const { configured, redirectTo, resetSuccess } = useLoaderData<typeof loader>();
   const actionData = useActionData() as { error?: string } | undefined;
   const navigation = useNavigation();
   const error = actionData?.error ?? null;
@@ -67,6 +68,11 @@ export default function LoginPage() {
 
       {error ? (
         <p className="application-error" role="alert">{error}</p>
+      ) : null}
+      {resetSuccess ? (
+        <p className="auth-success" role="status">
+          Votre mot de passe a été défini. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.
+        </p>
       ) : null}
 
       {!configured ? (

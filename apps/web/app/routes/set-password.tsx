@@ -7,13 +7,14 @@ import {
   setAuthCookies,
   setPasswordWithSession,
 } from "../lib/auth";
+import { hasAuthTokens, readAuthHashParams, recoveryErrorMessage } from "../lib/recovery";
 import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/set-password";
 
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Définir le mot de passe — OPTA Madagascar" },
-    { name: "description", content: "Finalisez la création de votre compte OPTA." },
+    { name: "description", content: "Définissez un nouveau mot de passe pour votre compte OPTA." },
     { name: "robots", content: "noindex" },
   ];
 }
@@ -34,6 +35,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const refreshToken = String(formData.get("refresh_token") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
+  const flow = String(formData.get("flow") ?? "recovery");
 
   if (!accessToken || !refreshToken) {
     return { error: "Le lien est invalide ou expiré. Demandez un nouveau lien." };
@@ -47,6 +49,12 @@ export async function action({ context, request }: Route.ActionArgs) {
 
   const result = await setPasswordWithSession(env, accessToken, refreshToken, password);
   if (!result.ok) return { error: result.error };
+
+  if (flow !== "invite") {
+    // The password has been changed. Do not keep a recovery session signed in:
+    // the user explicitly authenticates with the new password.
+    return redirect("/connexion?reset=success");
+  }
 
   const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
   const role = profile?.role;
@@ -68,27 +76,24 @@ export default function SetPasswordPage() {
   const { configured } = useLoaderData<typeof loader>();
   const actionData = useActionData() as { error?: string } | undefined;
   const navigation = useNavigation();
-  const error = actionData?.error ?? null;
+  const actionError = actionData?.error ?? null;
   const submitting = navigation.state === "submitting";
   const [tokens, setTokens] = useState<{ accessToken: string; refreshToken: string } | null>(null);
+  const [flow, setFlow] = useState<"recovery" | "invite">("recovery");
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const queryParams = new URLSearchParams(window.location.search);
-    const accessToken =
-      hashParams.get("access_token") ||
-      queryParams.get("access_token") ||
-      "";
-    const refreshToken =
-      hashParams.get("refresh_token") ||
-      queryParams.get("refresh_token") ||
-      "";
-    if (accessToken || refreshToken) {
-      window.history.replaceState(null, "", window.location.pathname);
+    const params = readAuthHashParams(window.location.search, window.location.hash);
+    const linkMessage = recoveryErrorMessage(params);
+    if (linkMessage) {
+      setLinkError(linkMessage);
+    } else if (hasAuthTokens(params)) {
+      setTokens({ accessToken: params.accessToken, refreshToken: params.refreshToken });
+      setFlow(params.type === "invite" ? "invite" : "recovery");
     }
-    if (accessToken && refreshToken) {
-      setTokens({ accessToken, refreshToken });
+    if (params.accessToken || params.refreshToken || linkMessage) {
+      window.history.replaceState(null, "", window.location.pathname);
     }
     setChecked(true);
   }, []);
@@ -100,11 +105,18 @@ export default function SetPasswordPage() {
       </Link>
       <header className="auth-header">
         <h1>Définir le mot de passe</h1>
-        <p>Finalisez la création de votre compte OPTA.</p>
+        <p>Définissez un nouveau mot de passe pour votre compte OPTA.</p>
       </header>
 
-      {error ? (
-        <p className="application-error" role="alert">{error}</p>
+      {actionError ? (
+        <div className="application-error" role="alert">
+          <p>{actionError}</p>
+          <p>
+            <Link className="text-link" to="/mot-de-passe-oublie">
+              Demander un nouveau lien
+            </Link>
+          </p>
+        </div>
       ) : null}
 
       {!configured ? (
@@ -113,6 +125,15 @@ export default function SetPasswordPage() {
         </p>
       ) : !checked ? (
         <p className="application-note">Vérification du lien…</p>
+      ) : linkError ? (
+        <section className="application-inactive" role="status">
+          <p>{linkError}</p>
+          <p>
+            <Link className="text-link" to="/mot-de-passe-oublie">
+              Demander un nouveau lien
+            </Link>
+          </p>
+        </section>
       ) : !tokens ? (
         <section className="application-inactive" role="status">
           <p>Le lien est incomplet ou expiré.</p>
@@ -124,6 +145,7 @@ export default function SetPasswordPage() {
         </section>
       ) : (
         <Form method="post" action="/definir-mot-de-passe" className="auth-form" noValidate>
+          <input type="hidden" name="flow" value={flow} />
           <input type="hidden" name="access_token" value={tokens.accessToken} />
           <input type="hidden" name="refresh_token" value={tokens.refreshToken} />
           <div className="form-group">

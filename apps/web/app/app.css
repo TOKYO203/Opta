@@ -298,6 +298,7 @@ h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.06; margin: 0; }
 .application-note { max-width: 650px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .application-page > .application-note { margin: 16px 0 24px; }
 .application-error { margin: 0; padding: 15px 18px; border: 1px solid #dcb0a7; border-radius: 12px; background: #fdf3f0; color: #7c382c; font-size: 13px; line-height: 1.6; }
+.auth-success { margin: 0; padding: 14px 16px; border: 1px solid #c6dfb6; border-radius: 12px; background: #edf5e6; color: #36562b; font-size: 13px; line-height: 1.6; }
 .application-inactive {
   margin: 28px 0;
   padding: 16px 20px;

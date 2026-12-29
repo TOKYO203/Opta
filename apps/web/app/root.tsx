@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import type { Route } from "./+types/root";
 import { cloudflareContext } from "./lib/cloudflare-context";
 import { loadHeaderCategories } from "./lib/supabase";
+import { AuthRecoveryRedirect } from "./components/auth-recovery-redirect";
 import "./app.css";
 import "./marketplace.css";
 
@@ -48,7 +49,12 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <AuthRecoveryRedirect />
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
