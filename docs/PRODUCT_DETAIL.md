@@ -87,10 +87,10 @@ Les avis existants restent lisibles. La publication d'avis est temporairement su
 
 ## 4. Vérifications
 
-- `npm test` : **54 tests, 54 réussites** ;
+- `npm test` : **67 tests, 67 réussites** ;
 - `tests/product-detail.test.ts` : requête filtrée par statut et slug, rejet d'un brouillon même si le serveur simulé le renvoie, rejet d'un slug invalide sans appel réseau, résultat générique pour produit absent, validation des quantités ;
 - test PGlite : lecture publique de `stock_quantity` sur les variantes ;
-- `pglast` : **15 migrations syntaxiquement valides** ;
+- `pglast` : **16 migrations syntaxiquement valides** ;
 - smoke SSR local avec Supabase simulé :
   - le fil contient le lien vers la fiche du produit ;
   - la fiche affiche le nom, les deux paragraphes de description, le prix, la promotion, le stock, les deux variantes, le sélecteur de quantité, le panier, les produits similaires, la galerie et l'en-tête/pied de page ;

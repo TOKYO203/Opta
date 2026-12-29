@@ -213,5 +213,5 @@ export function friendlyCourierError(error: unknown): string {
   if (/courier profile not found/i.test(message)) {
     return "Profil livreur introuvable.";
   }
-  return message || "Une erreur est survenue.";
+  return "Une erreur est survenue. Réessayez dans quelques instants.";
 }

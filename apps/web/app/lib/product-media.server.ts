@@ -1,13 +1,13 @@
-import type { AdminContext } from "./admin.server";
-import { adminSelect } from "./admin.server";
-import { resolveAuthUser } from "./auth";
-import { getSupabaseConfig } from "./supabase";
+import type { AdminContext } from "./admin.server.ts";
+import { adminSelect } from "./admin.server.ts";
+import { resolveAuthUser } from "./auth.ts";
+import { getSupabaseConfig } from "./supabase.ts";
 import {
   isExternalProductImageSource,
-  isProductImageStoragePath,
+  isProductMediaStoragePath,
   isSubmissionImageStoragePath,
   PRODUCT_IMAGE_BUCKET,
-} from "./product-images";
+} from "./product-images.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -29,7 +29,7 @@ async function fetchStorageObject(
   storagePath: string,
   cacheControl: string,
 ): Promise<Response> {
-  if (!isProductImageStoragePath(storagePath)) return imageNotFound();
+  if (!isProductMediaStoragePath(storagePath)) return imageNotFound();
 
   const upstream = await fetch(
     `${config.url}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${storagePath}`,

@@ -278,6 +278,13 @@ test("seller cycle: application, profile, product submission, admin validation a
       [approved.rows[0]?.product_id],
     );
     assert.equal(publicProduct.rows[0]?.count, 1);
+    const publicImageObject = await db.query<{ count: number }>(
+      "select count(*)::int as count from storage.objects where bucket_id = 'product-images' and name = $1",
+      [imageOne],
+    );
+    assert.equal(publicImageObject.rows[0]?.count, 1);
+    const otherProductId = approved.rows[0]?.product_id;
+    assert.ok(otherProductId);
 
     await actAs(db, sellerId, "authenticated");
     const protectedImageDelete = await db.query<{ count: number }>(
@@ -289,6 +296,26 @@ test("seller cycle: application, profile, product submission, admin validation a
     );
     assert.equal(protectedImageDelete.rows[0]?.count, 0);
 
+    await db.exec("reset role");
+    await db.query(
+      "update public.products set status = 'suspended' where id = $1",
+      [otherProductId],
+    );
+    await actAs(db, sellerId, "authenticated");
+    const suspendedImageDelete = await db.query<{ count: number }>(
+      `with deleted as (
+         delete from storage.objects where name = $1 returning 1
+       )
+       select count(*)::int as count from deleted`,
+      [imageOne],
+    );
+    assert.equal(suspendedImageDelete.rows[0]?.count, 0);
+    await db.exec("reset role");
+    await db.query(
+      "update public.products set status = 'published' where id = $1",
+      [otherProductId],
+    );
+
     const secondApplication = await insertSellerApplication(
       db,
       secondSellerId,
@@ -298,6 +325,20 @@ test("seller cycle: application, profile, product submission, admin validation a
     );
     await approveSellerApplication(db, secondApplication);
     await actAs(db, secondSellerId, "authenticated");
+    await assert.rejects(
+      () => db.query(
+        "update public.products set price_mga = 1 where id = $1",
+        [otherProductId],
+      ),
+      /permission denied/i,
+    );
+    await assert.rejects(
+      () => db.query(
+        "update public.product_submissions set title = 'Titre modifié' where id = $1",
+        [submissionId],
+      ),
+      /permission denied/i,
+    );
     const otherSubmissions = await db.query<{ count: number }>(
       "select count(*)::int as count from public.product_submissions",
     );
@@ -318,6 +359,16 @@ test("seller cycle: application, profile, product submission, admin validation a
       ),
       /row-level security|violates/i,
     );
+    await actAs(db, buyerId, "authenticated");
+    await assert.rejects(
+      () => db.query(
+        `insert into storage.objects (bucket_id, name)
+         values ('product-images', $1)`,
+        ["products/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg"],
+      ),
+      /row-level security|violates/i,
+    );
+    await actAs(db, secondSellerId, "authenticated");
     await assert.rejects(
       () => db.query(
         `select public.seller_save_submission(

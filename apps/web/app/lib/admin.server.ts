@@ -1,8 +1,8 @@
 import { redirect } from "react-router";
-import type { AuthUser } from "./auth";
-import { resolveAuthUser, sameOrigin } from "./auth";
-import { getProfile } from "./profiles";
-import { getSupabaseConfig } from "./supabase";
+import type { AuthUser } from "./auth.ts";
+import { resolveAuthUser, sameOrigin } from "./auth.ts";
+import { getProfile } from "./profiles.ts";
+import { getSupabaseConfig } from "./supabase.ts";
 import type { UserProfile } from "./admin-types";
 
 export type AdminContext = {

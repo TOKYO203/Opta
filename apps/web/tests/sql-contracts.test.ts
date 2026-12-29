@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+
+const migrationsUrl = new URL("../../../supabase/migrations/", import.meta.url);
+const allMigrations = readdirSync(migrationsUrl)
+  .filter((file) => file.endsWith(".sql"))
+  .sort()
+  .map((file) => ({
+    file,
+    sql: readFileSync(new URL(file, migrationsUrl), "utf8"),
+  }));
+const allMigrationSql = allMigrations.map((migration) => migration.sql).join("\n");
 
 const reviewsMigration = readFileSync(
   new URL("../../../supabase/migrations/20261227170000_add_reviews_and_wishlist.sql", import.meta.url),
@@ -57,6 +67,11 @@ const sellerPublicationMigration = readFileSync(
 
 const deliveryMigration = readFileSync(
   new URL("../../../supabase/migrations/20261228190000_delivery_operations.sql", import.meta.url),
+  "utf8",
+);
+
+const securityHardeningMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228200000_security_hardening.sql", import.meta.url),
   "utf8",
 );
 
@@ -382,4 +397,66 @@ test("delivery operations do not invent fees or payment amounts", () => {
   assert.doesNotMatch(deliveryMigration, /delivery_fee|shipping_fee|delivery_price/i);
   assert.doesNotMatch(deliveryMigration, /cod_collected_mga\s*=/i);
   assert.doesNotMatch(deliveryMigration, /set status\s*=\s*'payment_received'/i);
+});
+
+test("every public table created by migrations has row-level security enabled", () => {
+  const tables = new Set<string>();
+  for (const migration of allMigrations) {
+    const pattern = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z0-9_]+)/gi;
+    for (const match of migration.sql.matchAll(pattern)) {
+      if (match[1]) tables.add(match[1].toLowerCase());
+    }
+  }
+  assert.ok(tables.size > 15, "the audit should find all operational tables");
+  for (const table of tables) {
+    assert.match(
+      allMigrationSql,
+      new RegExp(`alter\\s+table\\s+public\\.${table}\\s+enable\\s+row\\s+level\\s+security`, "i"),
+      `Missing RLS for public.${table}`,
+    );
+  }
+});
+
+test("every security-definer function pins an explicit search_path", () => {
+  for (const migration of allMigrations) {
+    const pattern = /create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)\s*\(/gi;
+    for (const match of migration.sql.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      const end = migration.sql.indexOf("$$;", start);
+      assert.notEqual(end, -1, `Unterminated function body in ${migration.file}`);
+      const block = migration.sql.slice(start, end + 3);
+      if (/security\s+definer/i.test(block)) {
+        assert.match(
+          block,
+          /set\s+search_path\s*=/i,
+          `${migration.file} defines security-definer ${match[1]} without search_path`,
+        );
+      }
+    }
+  }
+});
+
+test("no mutating public function is granted to anon or public", () => {
+  const grantedToAnon: string[] = [];
+  for (const migration of allMigrations) {
+    const pattern = /grant\s+execute\s+on\s+function\s+public\.([a-z0-9_]+)\s*\([^)]*\)\s+to\s+([^;]+);/gi;
+    for (const match of migration.sql.matchAll(pattern)) {
+      const grantee = (match[2] ?? "").toLowerCase();
+      if (grantee.includes("anon") || grantee.includes("public")) {
+        grantedToAnon.push((match[1] ?? "").toLowerCase());
+      }
+    }
+  }
+  assert.deepEqual(grantedToAnon.sort(), ["is_published_product_image"]);
+});
+
+test("seller image deletion protection is independent of product publication RLS", () => {
+  assert.match(securityHardeningMigration, /create or replace function public\.is_any_product_image_path/i);
+  assert.match(securityHardeningMigration, /security definer/i);
+  assert.match(securityHardeningMigration, /set search_path = ''/i);
+  assert.match(securityHardeningMigration, /not public\.is_any_product_image_path\(name\)/i);
+  assert.match(
+    securityHardeningMigration,
+    /revoke all on function public\.is_any_product_image_path\(text\) from public, anon/i,
+  );
 });

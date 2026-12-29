@@ -118,10 +118,10 @@ Aucun tarif de livraison, frais de port ou paiement n'est inventé. Les RPC de l
 
 ## 9. Vérifications
 
-- `npm test` : **54 tests, 54 réussites** ;
+- `npm test` : **67 tests, 67 réussites** ;
 - test PGlite `delivery-db.test.ts` : candidature liée, activation du compte livreur, profil, commande transactionnelle, historique initial, approbation/rejet, permissions, attribution, mission active non réattribuable, mission propre, RLS des missions/commandes/historique, transitions de mission, synchronisation des statuts de commande, motif obligatoire, annulation et remboursement, rejeu de transitions interdit ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
-- `pglast` : **15 migrations syntaxiquement valides** ;
+- `pglast` : **16 migrations syntaxiquement valides** ;
 - smoke SSR : `/livreur/tableau-de-bord` et `/admin/commandes/:id` redirigent sans session ; `/livreurs/candidature` reste accessible ; les routes publiques existantes restent en 200.
 
 ## 10. Limites et prérequis

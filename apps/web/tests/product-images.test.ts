@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   isProductImageStoragePath,
+  isProductMediaStoragePath,
   isSubmissionImageStoragePath,
   normalizePublicImageSource,
   PRODUCT_IMAGE_ACCEPT,
@@ -9,6 +10,7 @@ import {
   toAdminProductImageUrl,
   toPublicProductImageUrl,
 } from "../app/lib/product-images.ts";
+import { publicProductImageResponse } from "../app/lib/product-media.server.ts";
 
 test("product image rules reject executable formats and unsafe storage paths", () => {
   assert.deepEqual(
@@ -53,6 +55,48 @@ test("seller submission image paths require a seller-owned submission prefix", (
     isSubmissionImageStoragePath("products/11111111-1111-4111-8111-111111111111.jpg"),
     false,
   );
+});
+
+test("published product media can reference admin or seller-owned image paths", () => {
+  const adminPath = "products/11111111-1111-4111-8111-111111111111.jpg";
+  const sellerPath = "submissions/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.webp";
+  assert.equal(isProductMediaStoragePath(adminPath), true);
+  assert.equal(isProductMediaStoragePath(sellerPath), true);
+  assert.equal(isProductMediaStoragePath("submissions/../../secret.jpg"), false);
+  assert.equal(isProductMediaStoragePath("products/../../secret.jpg"), false);
+});
+
+test("the public media route serves published product images copied from seller submissions", async (t) => {
+  const env = {
+    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_ANON_KEY: "publishable-test-key",
+  };
+  const imageId = "11111111-1111-4111-8111-111111111111";
+  const sellerPath =
+    "submissions/22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333.webp";
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (url.startsWith(`${env.SUPABASE_URL}/rest/v1/product_images?`)) {
+      return new Response(JSON.stringify([{ url: sellerPath }]), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (url === `${env.SUPABASE_URL}/storage/v1/object/product-images/${sellerPath}`) {
+      const authorization = new Headers(init?.headers).get("Authorization");
+      assert.equal(authorization, `Bearer ${env.SUPABASE_ANON_KEY}`);
+      return new Response(new Uint8Array([1, 2, 3]), {
+        status: 200,
+        headers: { "content-type": "image/webp" },
+      });
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  });
+
+  const response = await publicProductImageResponse(env, imageId);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/webp");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 });
 
 test("product image sources resolve to private media routes or validated external URLs", () => {

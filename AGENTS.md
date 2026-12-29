@@ -516,8 +516,6 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - formulaire d'avis retiré tant que l'écriture est fermée ;
 - validation avec backend simulé, pas avec le projet Supabase hébergé.
 
-**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
-
 ## 27. Panier et commandes — 28 décembre 2026
 
 **Branche locale :** `feat/checkout-orders`.
@@ -630,3 +628,38 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - checkout toujours désactivé par défaut.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 30. Audit de sécurité et non-régression — 28 décembre 2026
+
+**Branche locale :** `feat/security-audit`.
+**Migration associée :** `20261228200000_security_hardening.sql` (non appliquée).
+**Documentation :** `docs/SECURITY_AUDIT.md`.
+
+**Corrections issues de l'audit :**
+- les médias produits vendeur publiés utilisent des chemins `submissions/...` ; les routes `/media/:id` et `/media-admin/:id` acceptent désormais les chemins produits `products/...` et vendeur `submissions/...` via `isProductMediaStoragePath` (les suppressions Storage admin restent limitées aux chemins `products/...`) ;
+- la suppression Storage vendeur ne peut plus cibler un objet référencé par `product_images`, y compris pour un produit suspendu/dépublié : helper `is_any_product_image_path()` en `SECURITY DEFINER` et politique remplacée par la migration de durcissement ;
+- la déconnexion résout/renouvelle une session expirée avant de révoquer le jeton serveur (`revokeCurrentSession`) ;
+- les erreurs inattendues du parcours livreur sont renvoyées de façon générique.
+
+**Tests ajoutés ou renforcés :**
+- `security-access.test.ts` : renouvellement de session, cookies tournés, jeton de rafraîchissement invalide, déconnexion après renouvellement, client refusé sur `/admin`, action admin cross-origin refusée, gardes statiques des loaders/actions admin et de toutes les actions de route ;
+- `orders-db.test.ts` : dernier article entre deux clients, rejeu idempotent, échec multi-lignes sans décrément partiel ;
+- `seller-db.test.ts` : modification directe du produit d'un autre vendeur refusée, suppression Storage refusée pour un vendeur étranger, un client, une image publiée et une image de produit suspendu ;
+- `product-images.test.ts` : chemins médias admin/vendeur et route publique `/media/:id` sur un chemin `submissions/...` ;
+- `sql-contracts.test.ts` : RLS de tous les tables publiques, `search_path` de toutes les fonctions `SECURITY DEFINER`, seules fonctions exécutables par anon/public, protection de suppression des images produits.
+
+**Vérifications observées :**
+- `npm test` : 67 tests, 67 réussites ;
+- `npm run typecheck` : réussi ;
+- `npm run build` : réussi ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `npm audit --audit-level=high` : 0 vulnérabilité ;
+- `pglast` : 16 migrations syntaxiquement valides ;
+- smoke SSR : routes protégées en 302, `/media-submission/:id` et `/media/:id` en 404 sans session, `/livreurs/candidature` accessible, `/healthz` en 200 ;
+- aucun framework E2E automatisé n'est installé ; aucun serveur PostgreSQL externe, `psql` ou Docker n'est disponible ; les tests PostgreSQL exécutés sont PGlite ; le fichier pgTAP n'a pas été exécuté.
+
+**Vulnérabilités connues non traitées :**
+- aucune vulnérabilité critique ou haute confirmée non traitée dans le périmètre audité ;
+- limites résiduelles documentées : rate limiting applicatif absent, concurrence multi-connexions non exécutée sur PostgreSQL réel, validation Supabase/Storage hébergés non effectuée, migrations non appliquées, réinitialisation de mot de passe incomplète, checkout désactivé.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement, aucun push.

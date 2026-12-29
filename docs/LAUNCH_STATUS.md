@@ -18,6 +18,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Livraisons et opérations — branche `feat/delivery-operations` :** candidature livreur liée au compte, activation administrative, espace livreur et missions propres, attribution d'un livreur depuis le détail de commande, transitions contrôlées et historique des statuts. La migration `20261228190000_delivery_operations.sql` reste **non appliquée**. Aucun tarif de livraison ni paiement n'est simulé. Voir [DELIVERY_OPERATIONS.md](DELIVERY_OPERATIONS.md).
 
+> **Audit de sécurité — branche `feat/security-audit` :** audit des cinq rôles et des scénarios obligatoires, correction de l'accès aux images produits vendeur, durcissement de la suppression Storage vendeur après suspension (migration `20261228200000_security_hardening.sql`), renouvellement de session avant déconnexion et ajout de tests de non-régression. Aucune vulnérabilité critique ou haute non traitée confirmée. Voir [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
@@ -46,6 +48,7 @@ Date de mise à jour : 28 décembre 2026
 | Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations non appliquées |
 | Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations non appliquées |
 | Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma de travail non appliqué en production |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 67 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 

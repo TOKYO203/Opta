@@ -89,9 +89,9 @@ La migration `20261228170000_order_history_owner_access.sql` ajoute :
 
 ## 6. Vérifications observées
 
-- `npm test` : **54 tests, 54 réussites** ;
+- `npm test` : **67 tests, 67 réussites** ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
-- `pglast` : **15 migrations syntaxiquement valides** ;
+- `pglast` : **16 migrations syntaxiquement valides** ;
 - test PostgreSQL embarqué `orders-db.test.ts` :
   - création d'une commande authentifiée avec deux produits ;
   - total recalculé à **22 500 MGA** à partir des prix de la base ;

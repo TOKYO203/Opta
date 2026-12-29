@@ -25,6 +25,10 @@ export function isSubmissionImageStoragePath(value: string): boolean {
   return SUBMISSION_IMAGE_STORAGE_PATH.test(value);
 }
 
+export function isProductMediaStoragePath(value: string): boolean {
+  return isProductImageStoragePath(value) || isSubmissionImageStoragePath(value);
+}
+
 export function isExternalProductImageSource(value: string): boolean {
   return /^https?:\/\//i.test(value);
 }

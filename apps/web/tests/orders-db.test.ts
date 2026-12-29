@@ -15,8 +15,11 @@ const categoryId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const productA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const productB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const draftProduct = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const lastItemProduct = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const firstKey = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const secondKey = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+const thirdKey = "11111111-1111-4111-8111-111111111112";
+const fourthKey = "11111111-1111-4111-8111-111111111113";
 
 async function actAs(db: PGlite, userId: string | null, role: "authenticated" | "anon") {
   await db.exec("reset role");
@@ -43,7 +46,7 @@ async function createOrder(
   );
 }
 
-test("orders are created transactionally and readable only by their owner", async () => {
+test("orders are created transactionally, protect the last item and remain owner-only", async () => {
   const db = new PGlite({ extensions: { pgcrypto } });
 
   try {
@@ -206,6 +209,57 @@ test("orders are created transactionally and readable only by their owner", asyn
       () => createOrder(db, secondKey, [{ product_id: productA, quantity: 0 }]),
       /Invalid cart item/i,
     );
+
+    await assert.rejects(
+      () => createOrder(db, secondKey, [
+        { product_id: productA, quantity: 1 },
+        { product_id: productB, quantity: 2 },
+      ]),
+      /Insufficient stock for a selected product/i,
+    );
+    const stockAfterFailure = await db.query<{ id: string; stock_quantity: number }>(
+      "select id, stock_quantity from public.products where id in ($1, $2) order by id",
+      [productA, productB],
+    );
+    assert.deepEqual(
+      stockAfterFailure.rows.map((row) => row.stock_quantity),
+      [3, 1],
+      "a failed multi-line order must not partially decrement stock",
+    );
+
+    await db.exec("reset role");
+    await db.query(
+      `insert into public.products
+         (id, category_id, name, slug, price_mga, stock_quantity, status, origin, product_type)
+       values ($1, $2, 'Dernier article', 'dernier-article', 5000, 1, 'published', 'made_in_madagascar', 'individual')`,
+      [lastItemProduct, categoryId],
+    );
+    await actAs(db, customerId, "authenticated");
+    const lastItem = await createOrder(db, thirdKey, [
+      { product_id: lastItemProduct, quantity: 1 },
+    ]);
+    assert.ok(lastItem.rows[0]?.order_id);
+
+    await actAs(db, otherCustomerId, "authenticated");
+    await assert.rejects(
+      () => createOrder(db, fourthKey, [
+        { product_id: lastItemProduct, quantity: 1 },
+      ]),
+      /Insufficient stock for a selected product/i,
+    );
+    await db.exec("reset role");
+    const lastItemState = await db.query<{ stock_quantity: number; order_lines: number }>(
+      `select p.stock_quantity::int as stock_quantity,
+              (select count(*)::int from public.order_items oi where oi.product_id = p.id) as order_lines
+       from public.products p where p.id = $1`,
+      [lastItemProduct],
+    );
+    assert.equal(lastItemState.rows[0]?.stock_quantity, 0);
+    assert.equal(lastItemState.rows[0]?.order_lines, 1);
+    const orderCount = await db.query<{ count: number }>(
+      "select count(*)::int as count from public.orders",
+    );
+    assert.equal(orderCount.rows[0]?.count, 2);
 
     await actAs(db, customerId, "anon");
     await assert.rejects(

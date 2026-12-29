@@ -2,11 +2,10 @@ import { Link, useLoaderData, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import {
   resolveAuthUser,
-  getAuthCookies,
   clearAuthCookies,
-  signOut,
   sameOrigin,
   sessionHintCookieForRole,
+  revokeCurrentSession,
 } from "../lib/auth";
 import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/account";
@@ -44,10 +43,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const action = formData.get("action");
 
   if (action === "logout") {
-    const { accessToken } = getAuthCookies(request);
-    if (accessToken) {
-      await signOut(env, accessToken);
-    }
+    await revokeCurrentSession(env, request);
     const headers: [string, string][] = clearAuthCookies().map((c) => ["Set-Cookie", c]);
     return redirect("/", { headers });
   }

@@ -1,4 +1,4 @@
-import { getSupabaseAuthConfig } from "./auth";
+import { getSupabaseAuthConfig } from "./auth.ts";
 import type { ProfileRole, UserProfile } from "./admin-types";
 
 const ROLES: ProfileRole[] = ["customer", "seller", "courier", "admin"];

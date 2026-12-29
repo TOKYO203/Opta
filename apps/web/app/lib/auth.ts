@@ -117,6 +117,21 @@ export async function signOut(env: unknown, accessToken: string): Promise<{ ok: 
   } catch { return { ok: false }; }
 }
 
+/**
+ * Revoke the current server-side session, rotating an expired access token
+ * first when a valid refresh token is present. Cookies are cleared by the
+ * caller after this operation returns.
+ */
+export async function revokeCurrentSession(
+  env: unknown,
+  request: Request,
+): Promise<{ revoked: boolean }> {
+  const resolved = await resolveAuthUser(env, request);
+  if (!resolved.accessToken) return { revoked: false };
+  const result = await signOut(env, resolved.accessToken);
+  return { revoked: result.ok };
+}
+
 export async function getUser(env: unknown, accessToken: string): Promise<AuthUser | null> {
   const config = getSupabaseAuthConfig(env);
   if (!config || !accessToken) return null;
