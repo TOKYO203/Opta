@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { clearAuthCookies, setAuthCookies } from "../app/lib/auth.ts";
+import { clearAuthCookies, safeInternalRedirect, setAuthCookies } from "../app/lib/auth.ts";
 
 const headerSource = readFileSync(
   new URL("../app/components/site-header.tsx", import.meta.url),
@@ -62,4 +62,14 @@ test("clearAuthCookies expires tokens and clears the UI hint", () => {
 test("the client header never tries to read the HttpOnly access token", () => {
   assert.match(headerSource, /opta_session_hint/);
   assert.doesNotMatch(headerSource, /opta_access_token/);
+});
+
+test("login redirects accept only internal paths", () => {
+  assert.equal(safeInternalRedirect("/checkout"), "/checkout");
+  assert.equal(safeInternalRedirect("/historique-commandes?tri=recent"), "/historique-commandes?tri=recent");
+  assert.equal(safeInternalRedirect("https://evil.example"), null);
+  assert.equal(safeInternalRedirect("//evil.example"), null);
+  assert.equal(safeInternalRedirect("/\\evil.example"), null);
+  assert.equal(safeInternalRedirect("/connexion"), null);
+  assert.equal(safeInternalRedirect("javascript:alert(1)"), null);
 });

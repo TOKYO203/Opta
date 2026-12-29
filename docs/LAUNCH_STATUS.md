@@ -12,6 +12,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Fiche produit — branche `feat/product-detail` :** la fiche `/catalogue/:slug` charge un produit publié par slug, avec galerie, description complète, prix/promotion, stock, variantes, quantité validée, ajout au panier et produits similaires. Un produit absent ou non publié répond 404 sans révéler ses données. La migration `20261228160000_public_variant_stock.sql` reste **non appliquée** ; aucun déploiement. Voir [PRODUCT_DETAIL.md](PRODUCT_DETAIL.md).
 
+> **Panier et commandes — branche `feat/checkout-orders` :** panier finalisé, checkout derrière `OPTA_CHECKOUT_ENABLED` (absent), RPC transactionnelle avec prix/stock serveur, idempotence et verrous, historique propriétaire via RLS. Une commande test a été créée et relue par son propriétaire dans PGlite. Les migrations `20261227163000`, `20261228100000` et `20261228170000` restent **non appliquées** ; le checkout reste volontairement désactivé, sans rate limiting ni validation Supabase hébergée. Voir [CART_AND_ORDERS.md](CART_AND_ORDERS.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
@@ -31,9 +33,9 @@ Date de mise à jour : 28 décembre 2026
 |---|---|
 | Vitrine, catalogue et détail produit | Présents ; contenu commercial réel à valider avant publication |
 | Authentification | Inscription, connexion et déconnexion présentes ; cycle de refresh, CSRF et récupération complète à finaliser |
-| Panier | LocalStorage côté navigateur ; lecture/hydratation et synchronisation d'interface corrigées ; données client non fiables pour le calcul d'une commande |
-| Checkout | Suspendu explicitement ; aucune commande ni aucun paiement effectués |
-| Commandes, historique et suivi | Suspendus ; aucun accès public par référence/téléphone |
+| Panier | LocalStorage côté navigateur, ajout/modification/retrait/vidage et persistance ; données client non fiables pour le calcul d'une commande |
+| Checkout | Désactivé par défaut ; moteur transactionnel et formulaire prêts derrière `OPTA_CHECKOUT_ENABLED`, non activés en production |
+| Commandes, historique et suivi | Historique propriétaire authentifié implémenté et testé en PGlite ; suivi public par référence/téléphone toujours suspendu |
 | Avis | Lecture présente ; écriture suspendue en attendant achat vérifié et modération |
 | Wishlist | Interface présente ; migration renforcée versionnée mais non appliquée en production |
 | Vendeur | Interface présente ; soumission directe suspendue, opérations serveur à construire |
@@ -62,9 +64,9 @@ Date de mise à jour : 28 décembre 2026
 
 1. Rebaser/intégrer les 2 commits manquants de `main`, examiner les conflits et préserver les garde-fous.
 2. Terminer audit auth : refresh token, expiration, logout, Origin/CSRF, récupération/reset password et autorisation serveur.
-3. Implémenter APIs serveur transactionnelles pour commandes, vendeurs, avis, admin et logistique.
-4. Recalculer les prix depuis la base, contrôler stocks/statuts, idempotence et transitions métier.
-5. Ajouter tests isolés Supabase/RLS et tests E2E couvrant les rôles et cas négatifs.
+3. Activer les APIs serveur transactionnelles de commande (le moteur et l'historique sont livrés, mais le checkout reste désactivé par défaut) : appliquer les migrations, ajouter le rate limiting et valider la concurrence.
+4. Valider le recalcul serveur des prix/stocks, l'idempotence et les transitions métier sur un Supabase isolé puis hébergé (PGlite est déjà vert).
+5. Compléter les tests E2E couvrant les rôles, le panier, la commande, l'historique et les cas négatifs.
 6. Vérifier CI sur le head exact après les derniers commits.
 7. Revue humaine UX, responsive, accessibilité, données et processus opérationnels.
 

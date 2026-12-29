@@ -67,10 +67,11 @@ export default function AccountPage() {
         <section className="account-section">
           <h2>Mes commandes</h2>
           <p className="application-note">
-            Vos commandes récentes apparaîtront ici. Le suivi sécurisé sera disponible lorsque les commandes seront activées.
+            Retrouvez les commandes rattachées à votre compte, leurs articles,
+            leur montant et leur statut.
           </p>
-          <Link className="button button-primary" to="/suivi">
-            Suivre une commande
+          <Link className="button button-primary" to="/historique-commandes">
+            Voir mes commandes
           </Link>
         </section>
 

@@ -519,3 +519,41 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - validation avec backend simulé, pas avec le projet Supabase hébergé.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 27. Panier et commandes — 28 décembre 2026
+
+**Branche locale :** `feat/checkout-orders`.
+**Migrations associées :** `20261227163000_add_partner_applications_and_operations.sql`, `20261228100000_create_authenticated_orders.sql`, `20261228170000_order_history_owner_access.sql` (non appliquées).
+**Documentation :** `docs/CART_AND_ORDERS.md`.
+
+**Implémenté :**
+- panier finalisé : ajout, quantités, retrait, vidage, persistance locale, résumé, total estimé, blocage des prix inconnus et compteur d'en-tête ;
+- checkout complet derrière `OPTA_CHECKOUT_ENABLED === "true"` + configuration Supabase HTTPS ;
+- loader/action checkout avec session rafraîchie, contrôle de même origine, formulaire client, zone pilote `Antananarivo` et paiement COD ;
+- action serveur qui transmet uniquement `product_id` et `quantity` à `create_authenticated_order`, jamais les prix/totaux ;
+- clé d'idempotence UUID générée côté navigateur, panier vidé seulement après succès serveur, redirection vers `/commande/:reference` ;
+- page de confirmation qui n'affiche le détail que pour le propriétaire connecté ; sinon message générique sans fausse réussite ;
+- `/historique-commandes` authentifié, lecture des commandes et lignes via RLS propriétaire, lien depuis le compte ;
+- politique de lecture propriétaire sur `orders` et `order_items` (`20261228170000`) et `grant select` associé ;
+- redirection de connexion interne sécurisée par allowlist ;
+- pages panier/checkout/historique/confirmation avec en-tête et pied de page.
+
+**Activation :** le checkout est volontairement **désactivé par défaut**. `OPTA_CHECKOUT_ENABLED` n'est pas défini. Blocages précis : migrations de commande non appliquées, rate limiting absent, test de concurrence multi-connexions non exécuté sur PostgreSQL hébergé, validation Supabase/Cloudflare non effectuée, aucune activation de prestataire de paiement.
+
+**Vérifications observées :**
+- `npm test` : 42 tests, 42 réussites ;
+- `orders-db.test.ts` (PGlite) : commande authentifiée créée, total 22 500 MGA recalculé depuis la base, stock 5→3 et 2→1, rejeu idempotent sans double décrémentation, brouillon/stock insuffisant/quantité zéro refusés, anon refusé, propriétaire lit sa commande et ses deux lignes, autre utilisateur zéro ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 12 migrations syntaxiquement valides ;
+- smoke SSR sans configuration : `/checkout` indisponible sans bouton de confirmation, `/panier` rend les éléments de panier, `/historique-commandes` redirige vers la connexion, `/commande/OPTA-TEST` reste générique ;
+- aucune commande de test n'est simulée dans l'interface.
+
+**Limites :**
+- pas de rate limiting de création de commandes ;
+- concurrence protégée par verrous advisory et `for update`, vérifiée statiquement mais pas en exécution parallèle multi-connexions ;
+- pas de sélection de variante dans le panier ou la commande ;
+- panier local non partagé entre appareils ;
+- suivi public par référence/téléphone toujours désactivé ;
+- pas de paiement en ligne, remboursement ou logistique opérationnelle.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

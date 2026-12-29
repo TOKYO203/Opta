@@ -35,6 +35,16 @@ const productDetailMigration = readFileSync(
   "utf8",
 );
 
+const orderRpcMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228100000_create_authenticated_orders.sql", import.meta.url),
+  "utf8",
+);
+
+const orderHistoryMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228170000_order_history_owner_access.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -186,4 +196,32 @@ test("product detail migration exposes only public variant availability", () => 
   );
   assert.doesNotMatch(productDetailMigration, /grant select .*sku/i);
   assert.doesNotMatch(productDetailMigration, /grant select on table public\.product_variants/i);
+});
+
+test("the order RPC is server-authoritative, locked, idempotent and audited", () => {
+  assert.match(orderRpcMigration, /create or replace function public\.create_authenticated_order\(/i);
+  assert.match(orderRpcMigration, /security definer/i);
+  assert.match(orderRpcMigration, /set search_path = ''/i);
+  assert.match(orderRpcMigration, /auth\.uid\(\)/i);
+  assert.match(orderRpcMigration, /pg_advisory_xact_lock\(/i);
+  assert.match(orderRpcMigration, /for update/i);
+  assert.match(orderRpcMigration, /p\.status = 'published'/i);
+  assert.match(orderRpcMigration, /v_product\.price_mga::numeric \* v_item\.quantity/i);
+  assert.match(orderRpcMigration, /v_product\.stock_quantity < v_item\.quantity/i);
+  assert.match(orderRpcMigration, /update public\.products\s+set stock_quantity = stock_quantity - v_item\.quantity/i);
+  assert.match(orderRpcMigration, /insert into public\.order_items/i);
+  assert.match(orderRpcMigration, /insert into public\.audit_events/i);
+  assert.match(orderRpcMigration, /order_created/);
+  assert.doesNotMatch(orderRpcMigration, /p_(price|total|unit_price)/i);
+  assert.match(orderRpcMigration, /revoke all on function public\.create_authenticated_order\([^)]*\)\s+from public, anon/i);
+  assert.match(orderRpcMigration, /grant execute on function public\.create_authenticated_order\([^)]*\)\s+to authenticated/i);
+});
+
+test("order history policies expose only owner-scoped reads", () => {
+  assert.match(orderHistoryMigration, /grant select on table public\.orders, public\.order_items to authenticated/i);
+  assert.match(orderHistoryMigration, /Owners can read their orders/i);
+  assert.match(orderHistoryMigration, /using \(user_id = \(select auth\.uid\(\)\)\)/i);
+  assert.match(orderHistoryMigration, /Owners can read their order items/i);
+  assert.match(orderHistoryMigration, /o\.user_id = \(select auth\.uid\(\)\)/i);
+  assert.doesNotMatch(orderHistoryMigration, /for insert|for update|for delete/i);
 });

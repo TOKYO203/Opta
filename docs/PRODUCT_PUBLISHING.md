@@ -119,7 +119,7 @@ Le test d'intégration `apps/web/tests/product-publishing-db.test.ts` applique t
 
 Vérifications exécutées :
 
-- `npm test` : **32 tests, 32 réussites** ;
+- `npm test` : **42 tests, 42 réussites** ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler ;
 - `pglast` : 9 migrations syntaxiquement valides ;
 - smoke SSR : nouvelles routes `/admin/produits/nouveau` et `/admin/produits/:id` protégées en 302 sans session ;

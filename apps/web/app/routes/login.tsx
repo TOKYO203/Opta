@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Link, useLoaderData, redirect } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { signIn, setAuthCookies, getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
+import { signIn, setAuthCookies, getSupabaseAuthConfig, sameOrigin, safeInternalRedirect } from "../lib/auth";
 import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/login";
 
@@ -16,10 +16,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
-  return { configured: !!config };
+  const url = new URL(request.url);
+  return {
+    configured: !!config,
+    redirectTo: safeInternalRedirect(url.searchParams.get("redirect")),
+  };
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
@@ -28,6 +32,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const formData = await request.formData();
   const email = (formData.get("email") as string)?.trim() || "";
   const password = (formData.get("password") as string) || "";
+  const redirectTo = safeInternalRedirect(formData.get("redirectTo"));
 
   if (!email || !password) {
     return { error: "Email et mot de passe requis.", configured: true };
@@ -41,11 +46,11 @@ export async function action({ context, request }: Route.ActionArgs) {
   const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
   const cookies = setAuthCookies(result.session, profile?.role);
   const headers: [string, string][] = cookies.map((c) => ["Set-Cookie", c]);
-  return redirect("/compte", { headers });
+  return redirect(redirectTo ?? "/compte", { headers });
 }
 
 export default function LoginPage() {
-  const { configured } = useLoaderData<typeof loader>();
+  const { configured, redirectTo } = useLoaderData<typeof loader>();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -102,6 +107,7 @@ export default function LoginPage() {
         </p>
       ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <input type="hidden" name="redirectTo" value={redirectTo ?? ""} />
           <div className="form-group">
             <label>Email *</label>
             <input

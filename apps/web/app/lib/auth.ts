@@ -34,6 +34,24 @@ export function sameOrigin(request: Request): boolean {
   try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
 }
 
+export function safeInternalRedirect(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const target = value.trim();
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.includes("\\")) {
+    return null;
+  }
+  if (/[\u0000-\u001f\u007f]/.test(target)) return null;
+  try {
+    const base = "https://opta.local";
+    const url = new URL(target, base);
+    if (url.origin !== base) return null;
+    if (url.pathname === "/connexion" || url.pathname === "/inscription") return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function signUp(env: unknown, email: string, password: string, displayName?: string): Promise<{ ok: true; user: AuthUser } | { ok: false; error: string }> {
   const config = getSupabaseAuthConfig(env);
   if (!config) return { ok: false, error: "Service d'authentification non configuré." };
