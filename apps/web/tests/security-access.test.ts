@@ -285,18 +285,24 @@ test("the invite and recovery password route is wired and clears tokens from the
   assert.match(page, /sameOrigin/);
 });
 
-test("auth forms post to their actual route paths and return JSON errors", () => {
-  const expectations: [string, RegExp][] = [
-    ["login.tsx", /fetch\("\/connexion"/],
-    ["register.tsx", /fetch\("\/inscription"/],
-    ["forgot-password.tsx", /fetch\("\/mot-de-passe-oublie"/],
-    ["set-password.tsx", /fetch\("\/definir-mot-de-passe"/],
+test("auth forms submit through React Router to their actual routes", () => {
+  const expectations: [string, string][] = [
+    ["login.tsx", "/connexion"],
+    ["register.tsx", "/inscription"],
+    ["forgot-password.tsx", "/mot-de-passe-oublie"],
+    ["set-password.tsx", "/definir-mot-de-passe"],
   ];
-  for (const [file, expectedFetch] of expectations) {
+  for (const [file, actionPath] of expectations) {
     const source = readFileSync(new URL(`../app/routes/${file}`, import.meta.url), "utf8");
-    assert.match(source, expectedFetch, `${file} must post to its registered route`);
-    assert.match(source, /Response\.json/, `${file} must return JSON errors`);
+    assert.match(
+      source,
+      new RegExp(`<Form[^>]*method="post"[^>]*action="${actionPath}"`),
+      `${file} must submit through React Router to ${actionPath}`,
+    );
+    assert.doesNotMatch(
+      source,
+      /fetch\("\//,
+      `${file} must not bypass the router with a relative fetch`,
+    );
   }
-  const login = readFileSync(new URL("../app/routes/login.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(login, /fetch\("\/login"/);
 });

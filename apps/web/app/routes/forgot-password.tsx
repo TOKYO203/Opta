@@ -1,5 +1,4 @@
-import { useState, useRef } from "react";
-import { Link, useLoaderData } from "react-router";
+import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { getSupabaseAuthConfig, sameOrigin } from "../lib/auth";
 import type { Route } from "./+types/forgot-password";
@@ -25,16 +24,13 @@ export async function action({ context, request }: Route.ActionArgs) {
   const { env } = context.get(cloudflareContext);
   const config = getSupabaseAuthConfig(env);
   if (!config) {
-    return Response.json(
-      { error: "Service de réinitialisation non configuré." },
-      { status: 503 },
-    );
+    return { error: "Service de réinitialisation non configuré." };
   }
 
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return Response.json({ error: "Adresse email invalide." }, { status: 400 });
+    return { error: "Adresse email invalide." };
   }
 
   try {
@@ -52,47 +48,16 @@ export async function action({ context, request }: Route.ActionArgs) {
   }
 
   // Do not disclose whether the address exists in Supabase.
-  return Response.json({ success: true });
+  return { success: true };
 }
 
 export default function ForgotPasswordPage() {
   const { configured } = useLoaderData<typeof loader>();
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const emailRef = useRef<HTMLInputElement>(null);
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setSuccess(false);
-    setSubmitting(true);
-
-    const formData = new FormData(event.currentTarget);
-    const emailValue = String(formData.get("email") ?? "").trim();
-    if (!emailValue) {
-      setError("Email requis.");
-      setSubmitting(false);
-      return;
-    }
-
-    try {
-      const response = await fetch("/mot-de-passe-oublie", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await response.json() as { success?: boolean; error?: string };
-      if (!response.ok || data.error) {
-        setError(data.error || "Demande impossible. Réessayez.");
-      } else {
-        setSuccess(true);
-      }
-    } catch {
-      setError("Erreur réseau. Réessayez.");
-    }
-    setSubmitting(false);
-  }
+  const actionData = useActionData() as { error?: string; success?: boolean } | undefined;
+  const navigation = useNavigation();
+  const error = actionData?.error ?? null;
+  const success = Boolean(actionData?.success);
+  const submitting = navigation.state === "submitting";
 
   return (
     <main className="auth-page" id="main-content" tabIndex={-1} aria-label="Mot de passe oublié">
@@ -116,26 +81,23 @@ export default function ForgotPasswordPage() {
           Le service de réinitialisation n'est pas encore configuré.
         </p>
       ) : (
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <Form method="post" action="/mot-de-passe-oublie" className="auth-form" noValidate>
           <div className="form-group">
             <label htmlFor="recovery-email">Email *</label>
             <input
-              ref={emailRef}
               id="recovery-email"
               type="email"
               name="email"
               required
               autoComplete="email"
               placeholder="votre@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           <button type="submit" className="button button-primary" disabled={submitting}>
             {submitting ? "Envoi..." : "Réinitialiser"}
           </button>
-        </form>
+        </Form>
       )}
 
       <p className="auth-footer">

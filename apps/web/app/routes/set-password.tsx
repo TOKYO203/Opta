@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, redirect, useLoaderData } from "react-router";
+import { Form, Link, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import {
   getSupabaseAuthConfig,
@@ -36,26 +36,17 @@ export async function action({ context, request }: Route.ActionArgs) {
   const confirmPassword = String(formData.get("confirm_password") ?? "");
 
   if (!accessToken || !refreshToken) {
-    return Response.json(
-      { error: "Le lien est invalide ou expiré. Demandez un nouveau lien." },
-      { status: 400 },
-    );
+    return { error: "Le lien est invalide ou expiré. Demandez un nouveau lien." };
   }
   if (password.length < 8 || password.length > 128) {
-    return Response.json(
-      { error: "Le mot de passe doit contenir entre 8 et 128 caractères." },
-      { status: 400 },
-    );
+    return { error: "Le mot de passe doit contenir entre 8 et 128 caractères." };
   }
   if (password !== confirmPassword) {
-    return Response.json(
-      { error: "Les deux mots de passe ne correspondent pas." },
-      { status: 400 },
-    );
+    return { error: "Les deux mots de passe ne correspondent pas." };
   }
 
   const result = await setPasswordWithSession(env, accessToken, refreshToken, password);
-  if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+  if (!result.ok) return { error: result.error };
 
   const profile = await getProfile(env, result.session.accessToken, result.session.user.id);
   const role = profile?.role;
@@ -75,10 +66,12 @@ export async function action({ context, request }: Route.ActionArgs) {
 
 export default function SetPasswordPage() {
   const { configured } = useLoaderData<typeof loader>();
+  const actionData = useActionData() as { error?: string } | undefined;
+  const navigation = useNavigation();
+  const error = actionData?.error ?? null;
+  const submitting = navigation.state === "submitting";
   const [tokens, setTokens] = useState<{ accessToken: string; refreshToken: string } | null>(null);
   const [checked, setChecked] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
@@ -99,49 +92,6 @@ export default function SetPasswordPage() {
     }
     setChecked(true);
   }, []);
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    if (!tokens) {
-      setError("Le lien est invalide ou expiré. Demandez un nouveau lien.");
-      return;
-    }
-
-    const formData = new FormData(event.currentTarget);
-    const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(formData.get("confirm_password") ?? "");
-    if (password.length < 8 || password.length > 128) {
-      setError("Le mot de passe doit contenir entre 8 et 128 caractères.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError("Les deux mots de passe ne correspondent pas.");
-      return;
-    }
-
-    setSubmitting(true);
-    const body = new FormData();
-    body.append("access_token", tokens.accessToken);
-    body.append("refresh_token", tokens.refreshToken);
-    body.append("password", password);
-    body.append("confirm_password", confirmPassword);
-    try {
-      const response = await fetch("/definir-mot-de-passe", { method: "POST", body });
-      if (response.redirected) {
-        window.location.assign(response.url);
-        return;
-      }
-      const contentType = response.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? (await response.json()) as { error?: string }
-        : { error: "Réponse inattendue du serveur. Réessayez." };
-      setError(data.error || "Impossible de définir le mot de passe.");
-    } catch {
-      setError("Erreur réseau. Réessayez.");
-    }
-    setSubmitting(false);
-  }
 
   return (
     <main className="auth-page" id="main-content" tabIndex={-1} aria-label="Définir le mot de passe">
@@ -173,7 +123,9 @@ export default function SetPasswordPage() {
           </p>
         </section>
       ) : (
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <Form method="post" action="/definir-mot-de-passe" className="auth-form" noValidate>
+          <input type="hidden" name="access_token" value={tokens.accessToken} />
+          <input type="hidden" name="refresh_token" value={tokens.refreshToken} />
           <div className="form-group">
             <label htmlFor="new-password">Nouveau mot de passe *</label>
             <input
@@ -202,7 +154,7 @@ export default function SetPasswordPage() {
           <button className="button button-primary" type="submit" disabled={submitting}>
             {submitting ? "Enregistrement..." : "Définir le mot de passe"}
           </button>
-        </form>
+        </Form>
       )}
 
       <p className="auth-footer">
