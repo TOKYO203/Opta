@@ -89,13 +89,16 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <section className="auth-page" aria-label="Mot de passe oublié">
+    <main className="auth-page" id="main-content" tabIndex={-1} aria-label="Mot de passe oublié">
+      <Link className="brand auth-brand" to="/" aria-label="OPTA, accueil">
+        OPT<span>A</span>
+      </Link>
       <header className="auth-header">
         <h1>Mot de passe oublié</h1>
         <p>Entrez votre email pour réinitialiser votre mot de passe.</p>
       </header>
 
-      {error ? <p className="application-error">{error}</p> : null}
+      {error ? <p className="application-error" role="alert">{error}</p> : null}
       {success ? (
         <p className="application-success">
           Si un compte correspond à cette adresse, un email de réinitialisation sera envoyé.
@@ -133,6 +136,6 @@ export default function ForgotPasswordPage() {
         <Link to="/connexion" className="text-link">Retour à la connexion</Link>
       </p>
       <Link className="button button-light" to="/">Retour à l'accueil</Link>
-    </section>
+    </main>
   );
 }

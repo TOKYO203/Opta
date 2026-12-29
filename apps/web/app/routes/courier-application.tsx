@@ -263,7 +263,7 @@ export default function CourierApplication() {
             <a className="button button-primary" href="/">Retour à l'accueil</a>
           </section>
         ) : !intakeConfigured ? (
-          <section className="application-error" role="status">
+          <section className="application-inactive" role="status">
             Le recueil de pré-candidatures n'est pas encore activé : la base
             sécurisée et le contact confidentialité doivent être configurés.
             Aucune donnée ne sera transmise depuis cette page.
@@ -353,8 +353,10 @@ export default function CourierApplication() {
             <div className="application-consent">
               <label>
                 <input type="checkbox" name="consent" required />
-                J'accepte que mes informations soient utilisées pour examiner
-                cette pré-candidature. <a href="/confidentialite">Lire la notice de confidentialité</a>.
+                <span>
+                  J'accepte que mes informations soient utilisées pour examiner
+                  cette pré-candidature. <a href="/confidentialite">Lire la notice de confidentialité</a>.
+                </span>
               </label>
             </div>
             <button className="button button-primary" type="submit">Envoyer ma candidature</button>

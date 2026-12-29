@@ -1,10 +1,10 @@
 import { Link, useLoaderData, useSearchParams } from "react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
-import { addToCart, CART_UPDATED_EVENT, cartCount, getCart } from "../lib/cart";
+import { addToCart } from "../lib/cart";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -52,14 +52,10 @@ export default function Catalogue() {
   const query = (searchParams.get("q") ?? "").trim().toLowerCase();
   const activeCategory = searchParams.get("categorie") ?? "tous";
 
-  const [cartCountState, setCartCountState] = useState(0);
   const [addingId, setAddingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setCartCountState(cartCount(getCart()));
-  }, []);
-
   function handleAddToCart(product: any) {
+    if (product.stock_quantity <= 0 || product.price_mga === null) return;
     setAddingId(product.id);
     addToCart({
       productId: product.id,
@@ -71,19 +67,8 @@ export default function Catalogue() {
       origin: product.origin,
       productType: product.product_type,
     });
-    setCartCountState(cartCount(getCart()));
     setTimeout(() => setAddingId(null), 1500);
   }
-
-  useEffect(() => {
-    const handleStorage = () => setCartCountState(cartCount(getCart()));
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener(CART_UPDATED_EVENT, handleStorage);
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener(CART_UPDATED_EVENT, handleStorage);
-    };
-  }, []);
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
@@ -109,7 +94,6 @@ export default function Catalogue() {
 
       <main className="container catalogue-page" id="main-content" tabIndex={-1}>
         <p className="eyebrow"><span className="status-dot" /> Catalogue OPTA</p>
-    <p className="cart-indicator">{cartCountState} article{cartCountState !== 1 ? "s" : ""}</p>
         <h1>Des choix utiles.<br /><em>Pas de fausses promesses.</em></h1>
         <p className="lead">
           Les produits OPTA sont publiés après vérification. Consultez les
@@ -133,6 +117,7 @@ export default function Catalogue() {
             <button
               type="button"
               className={activeCategory === "tous" ? "filter-chip is-active" : "filter-chip"}
+              aria-pressed={activeCategory === "tous"}
               onClick={() => updateParam("categorie", "tous")}
             >
               Tous
@@ -142,6 +127,7 @@ export default function Catalogue() {
                 type="button"
                 key={category.id}
                 className={activeCategory === category.id ? "filter-chip is-active" : "filter-chip"}
+                aria-pressed={activeCategory === category.id}
                 onClick={() => updateParam("categorie", category.id)}
               >
                 {category.name}
@@ -186,6 +172,13 @@ export default function Catalogue() {
                       </Link>
                     </h3>
                     {product.short_description ? <p>{product.short_description}</p> : null}
+                    <p
+                      className={`product-card-availability${
+                        product.stock_quantity > 0 ? " is-available" : " is-unavailable"
+                      }`}
+                    >
+                      {product.stock_quantity > 0 ? "En stock" : "Rupture de stock"}
+                    </p>
                     <div className="product-card-footer">
                       <div className="product-card-price">
                         {product.compare_at_price_mga !== null
@@ -203,9 +196,19 @@ export default function Catalogue() {
                       type="button"
                       className="button button-primary product-card-add"
                       onClick={() => handleAddToCart(product)}
-                      disabled={addingId === product.id}
+                      disabled={
+                        addingId === product.id
+                        || product.stock_quantity <= 0
+                        || product.price_mga === null
+                      }
                     >
-                      {addingId === product.id ? "Ajouté ✓" : "Ajouter au panier"}
+                      {addingId === product.id
+                        ? "Ajouté ✓"
+                        : product.stock_quantity <= 0
+                          ? "Indisponible"
+                          : product.price_mga === null
+                            ? "Prix à confirmer"
+                            : "Ajouter au panier"}
                     </button>
                   </div>
                 </article>

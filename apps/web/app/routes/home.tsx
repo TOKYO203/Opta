@@ -121,7 +121,7 @@ export default function Home() {
     ? "Mise à jour…"
     : feed.configured && !feed.error
       ? `${feed.total} publication${feed.total > 1 ? "s" : ""}`
-      : "—";
+      : null;
 
   return (
     <>
@@ -204,9 +204,11 @@ export default function Home() {
                 Les produits publiés par OPTA, les plus récents en premier.
               </p>
             </div>
-            <p className="feed-result-count" aria-live="polite">
-              {resultLabel}
-            </p>
+            {resultLabel ? (
+              <p className="feed-result-count" aria-live="polite">
+                {resultLabel}
+              </p>
+            ) : null}
           </header>
 
           <Form

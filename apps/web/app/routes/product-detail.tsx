@@ -418,7 +418,13 @@ export default function ProductDetailPage() {
                 onClick={handleAddToCart}
                 disabled={!canAddToCart || adding}
               >
-                {adding ? "Ajouté ✓" : "Ajouter au panier"}
+                {!isAvailable
+                  ? "Indisponible"
+                  : product.price_mga === null
+                    ? "Prix à confirmer"
+                    : adding
+                      ? "Ajouté ✓"
+                      : "Ajouter au panier"}
               </button>
             </div>
 

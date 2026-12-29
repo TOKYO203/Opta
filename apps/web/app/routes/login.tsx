@@ -90,14 +90,17 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="auth-page" aria-label="Connexion">
+    <main className="auth-page" id="main-content" tabIndex={-1} aria-label="Connexion">
+      <Link className="brand auth-brand" to="/" aria-label="OPTA, accueil">
+        OPT<span>A</span>
+      </Link>
       <header className="auth-header">
         <h1>Connexion</h1>
         <p>Accédez à votre compte OPTA.</p>
       </header>
 
       {error ? (
-        <p className="application-error">{error}</p>
+        <p className="application-error" role="alert">{error}</p>
       ) : null}
 
       {!configured ? (
@@ -109,8 +112,9 @@ export default function LoginPage() {
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <input type="hidden" name="redirectTo" value={redirectTo ?? ""} />
           <div className="form-group">
-            <label>Email *</label>
+            <label htmlFor="login-email">Email *</label>
             <input
+              id="login-email"
               ref={emailRef}
               type="email"
               name="email"
@@ -121,8 +125,9 @@ export default function LoginPage() {
           </div>
 
           <div className="form-group">
-            <label>Mot de passe *</label>
+            <label htmlFor="login-password">Mot de passe *</label>
             <input
+              id="login-password"
               ref={passwordRef}
               type="password"
               name="password"
@@ -158,6 +163,6 @@ export default function LoginPage() {
       <Link className="button button-light" to="/">
         Retour à l'accueil
       </Link>
-    </section>
+    </main>
   );
 }

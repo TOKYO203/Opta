@@ -80,7 +80,7 @@ export function SiteHeader({
         </nav>
 
         <details className="mobile-menu">
-          <summary aria-label="Ouvrir le menu">
+          <summary aria-label="Menu de navigation">
             <span aria-hidden="true" />
             <span aria-hidden="true" />
             <span aria-hidden="true" />
@@ -90,6 +90,9 @@ export function SiteHeader({
             <Link to="/catalogue" onClick={closeMobileMenu}>Collections</Link>
             <a href="/#demarche" onClick={closeMobileMenu}>Notre démarche</a>
             <Link to="/vendeurs" onClick={closeMobileMenu}>Vendeurs</Link>
+            <Link to="/panier" onClick={closeMobileMenu}>
+              Panier{count > 0 ? ` (${count})` : ""}
+            </Link>
             {sessionHint ? (
               <>
                 <Link to="/compte" onClick={closeMobileMenu}>Mon compte</Link>

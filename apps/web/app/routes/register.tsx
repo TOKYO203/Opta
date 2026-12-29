@@ -108,14 +108,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="auth-page" aria-label="Inscription">
+    <main className="auth-page" id="main-content" tabIndex={-1} aria-label="Inscription">
+      <Link className="brand auth-brand" to="/" aria-label="OPTA, accueil">
+        OPT<span>A</span>
+      </Link>
       <header className="auth-header">
         <h1>Inscription</h1>
         <p>Créez votre compte OPTA.</p>
       </header>
 
       {error ? (
-        <p className="application-error">{error}</p>
+        <p className="application-error" role="alert">{error}</p>
       ) : null}
 
       {!configured ? (
@@ -126,8 +129,9 @@ export default function RegisterPage() {
       ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label>Nom complet</label>
+            <label htmlFor="register-name">Nom complet</label>
             <input
+              id="register-name"
               ref={nameRef}
               type="text"
               name="display_name"
@@ -137,8 +141,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="form-group">
-            <label>Email *</label>
+            <label htmlFor="register-email">Email *</label>
             <input
+              id="register-email"
               ref={emailRef}
               type="email"
               name="email"
@@ -149,8 +154,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="form-group">
-            <label>Mot de passe *</label>
+            <label htmlFor="register-password">Mot de passe *</label>
             <input
+              id="register-password"
               ref={passwordRef}
               type="password"
               name="password"
@@ -180,6 +186,6 @@ export default function RegisterPage() {
       <Link className="button button-light" to="/">
         Retour à l'accueil
       </Link>
-    </section>
+    </main>
   );
 }

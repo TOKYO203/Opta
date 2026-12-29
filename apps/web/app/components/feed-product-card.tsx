@@ -111,7 +111,13 @@ export function FeedProductCard({
             onClick={handleAddToCart}
             disabled={!canAddToCart || added}
           >
-            {added ? "Ajouté ✓" : "Ajouter au panier"}
+            {!product.available
+              ? "Indisponible"
+              : product.price_mga === null
+                ? "Prix à confirmer"
+                : added
+                  ? "Ajouté ✓"
+                  : "Ajouter au panier"}
           </button>
         </div>
       </div>
