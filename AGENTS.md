@@ -2,9 +2,9 @@
 
 > This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-29; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
 
-> **État courant — 29 décembre 2026 :** production au commit `679a078`, Worker `opta` déployé, **17 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`, user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`) a le rôle `admin` en base et son email est désormais confirmé ; **aucun mot de passe n'a encore été défini par le propriétaire** (dernier email de récupération envoyé). Le lancement commercial reste **NO-GO** (0 catégorie, 0 produit publié, checkout désactivé). Voir `docs/LAUNCH_STATUS.md`.
+> **État courant — 29 décembre 2026 :** production au commit `30cce52` (vitrine objectif 17 déployée), Worker `opta` déployé, **18 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`, user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`) a le rôle `admin` en base et son email est confirmé ; **aucun mot de passe n'a encore été défini par le propriétaire** (dernier email de récupération envoyé). La production contient **9 catégories, 58 produits de démonstration, 58 images, 5 produits mis en avant et 0 produit réel**. Le lancement commercial reste **NO-GO** : les démos doivent être retirées et le checkout reste désactivé. Voir `docs/LAUNCH_STATUS.md`.
 
-> **Objectif 17 — 29 décembre 2026 (local, non déployé) :** vitrine marketplace refondue (header/footer, accueil, catalogue filtré/trié/paginé, fiche produit, cartes produits), catalogue de démonstration de 58 produits fictifs dans 9 catégories avec 58 visuels CC0/PD, migration `20261229130000_marketplace_demo_catalogue.sql` et seed `supabase/seed/demo_catalogue.sql`. La migration et le seed **ne sont pas appliqués en production** ; aucun push, déploiement ou changement de secret n'a été effectué pour ce lot. `npm run check` est vert (89 tests), et les captures 1920/1440/1366/768/390/360 ne montrent aucun débordement horizontal. Voir `docs/DEMO_CATALOGUE.md`.
+> **Objectif 17 — 29 décembre 2026 (déployé) :** vitrine marketplace refondue (header/footer, accueil, catalogue filtré/trié/paginé, fiche produit, cartes produits), catalogue de démonstration de 58 produits fictifs dans 9 catégories avec 58 visuels CC0/PD, migration `20261229130000_marketplace_demo_catalogue.sql` et seed `supabase/seed/demo_catalogue.sql`. La migration et le seed sont appliqués en production et le Worker a été déployé par le run `52433973543` (commit `30cce52`). `npm run check` est vert (89 tests), les captures 1920/1440/1366/768/390/360 ne montrent aucun débordement horizontal, et les routes de production ont été vérifiées. Aucun changement de secret. Voir `docs/DEMO_CATALOGUE.md`.
 
 ## 1. Read first
 
@@ -800,7 +800,7 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 
 ## 35. Objectif 17 — marketplace, catalogue de démonstration et refonte vitrine — 29 décembre 2026
 
-**État de départ vérifié :** `main` au commit `679a078` (dernier déploiement production connu), 17 migrations appliquées en production, 0 catégorie et 0 produit publié. Le lot ci-dessous est **local, non poussé et non déployé**.
+**État de départ vérifié :** `main` au commit `679a078` (dernier déploiement production connu), 17 migrations appliquées en production, 0 catégorie et 0 produit publié. Le lot ci-dessous a été validé localement, puis **la migration, le seed et le déploiement ont été autorisés explicitement et exécutés le 29 décembre 2026**.
 
 **Refonte vitrine :**
 - `site-header.tsx` : header sur deux niveaux (barre utilitaire, logo, recherche centrale, compte/commandes/panier, navigation catégories dynamique depuis `loadHeaderCategories`, menu mobile).
@@ -826,11 +826,10 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - `pglast` : 18 migrations + seed syntaxiquement valides.
 - Vérification visuelle locale avec Supabase simulé : 1920/1440/1366/768/390/360, aucun débordement horizontal ; grilles 5/5/5/3/2/2 (accueil) et 4/3/2 (catalogue) ; menu mobile, ajout panier, filtre catégorie et recherche testés.
 - Captures avant/après : `.tmp-opta-screens/objectif17/`.
+- Production : migration 18 appliquée (ledger `20261229130000`), seed appliqué (9 catégories, 58 démos, 58 images), Worker déployé par le run `52433973543` (commit `30cce52`) ; validation, déploiement et vérification des routes publiques réussis. Le run initial `52433419838` avait déployé le Worker mais échoué à la vérification transitoire des routes ; le redéploiement `52433973543` est vert.
 
-**Production :** aucune migration appliquée, aucun seed appliqué, aucune donnée de production modifiée, aucun push, aucun déploiement, aucun secret modifié.
+**Production :** 18 migrations appliquées, seed de démonstration appliqué, Worker `opta` redéployé, 58 produits `is_demo = true` visibles, 0 produit réel. Aucun secret modifié.
 
 **Décisions humaines requises :**
 1. Définir le mot de passe du compte administrateur avec le lien de récupération.
-2. Autoriser l'application de la 18e migration, puis du seed de démonstration.
-3. Autoriser le déploiement du Worker et la validation visuelle des routes publiques avec les données de démonstration.
-4. Avant lancement commercial : retirer les produits et visuels de démonstration, publier des produits réels et valider le checkout séparément.
+2. Avant lancement commercial : retirer les produits et visuels de démonstration, publier des produits réels et valider le checkout séparément.

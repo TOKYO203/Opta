@@ -1,6 +1,6 @@
 # Catalogue de démonstration OPTA
 
-> État au 29 décembre 2026 : la migration et le seed décrits ici **ne sont pas appliqués en production**. Le catalogue de production reste vide (0 catégorie, 0 produit). Aucun déploiement n'a été effectué pour ce lot.
+> État au 29 décembre 2026 : la migration et le seed sont **appliqués en production** et le Worker `opta` a été déployé avec le nouveau code. La production contient 9 catégories, 58 produits de démonstration et 58 images, tous marqués `is_demo = true` ; aucun produit réel n'est publié. Le nettoyage avant lancement reste obligatoire (voir la section 6).
 
 ## 1. Objectif
 
@@ -98,7 +98,7 @@ La RPC de suppression ne supprime pas les fichiers statiques `/demo` : ils sont 
 
 ## 8. Limites connues
 
-- la migration et le seed ne sont pas appliqués en production ;
+- la migration et le seed sont appliqués en production depuis le 29 décembre 2026 ; les produits de démonstration restent à retirer avant lancement ;
 - les visuels sont des photos de stock CC0/PD et non des photos des produits fictifs ;
 - certains visuels peuvent montrer des marques réelles à titre illustratif ;
 - le seed ne crée pas de commandes, d'avis, de vendeurs ni de paiements ;
