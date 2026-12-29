@@ -2,7 +2,7 @@
 
 > This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-29; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
 
-> **État courant — 29 décembre 2026 :** production au commit `30cce52` (vitrine objectif 17 déployée), Worker `opta` déployé, **18 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`, user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`) a le rôle `admin` en base et son email est confirmé ; **aucun mot de passe n'a encore été défini par le propriétaire** (dernier email de récupération envoyé). La production contient **9 catégories, 58 produits de démonstration, 58 images, 5 produits mis en avant et 0 produit réel**. Le lancement commercial reste **NO-GO** : les démos doivent être retirées et le checkout reste désactivé. Voir `docs/LAUNCH_STATUS.md`.
+> **État courant — 29 décembre 2026 :** production au commit `37da016` (vitrine objectif 17 + correctif de récupération du mot de passe), Worker `opta` déployé, **18 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`, user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`) a le rôle `admin` en base et son email est confirmé. Le propriétaire n'a pas encore finalisé la définition d'un nouveau mot de passe : le lien de récupération du 29 décembre a créé une session implicite mais le formulaire ne s'affichait pas (cause : repli Supabase sur la racine) ; **le correctif est déployé et testé, un nouvel email peut être demandé**. La production contient **9 catégories, 58 produits de démonstration, 58 images, 5 produits mis en avant et 0 produit réel**. Le lancement commercial reste **NO-GO** : les démos doivent être retirées et le checkout reste désactivé. Voir `docs/LAUNCH_STATUS.md` et `docs/PASSWORD_RECOVERY.md`.
 
 > **Objectif 17 — 29 décembre 2026 (déployé) :** vitrine marketplace refondue (header/footer, accueil, catalogue filtré/trié/paginé, fiche produit, cartes produits), catalogue de démonstration de 58 produits fictifs dans 9 catégories avec 58 visuels CC0/PD, migration `20261229130000_marketplace_demo_catalogue.sql` et seed `supabase/seed/demo_catalogue.sql`. La migration et le seed sont appliqués en production et le Worker a été déployé par le run `52433973543` (commit `30cce52`). `npm run check` est vert (89 tests), les captures 1920/1440/1366/768/390/360 ne montrent aucun débordement horizontal, et les routes de production ont été vérifiées. Aucun changement de secret. Voir `docs/DEMO_CATALOGUE.md`.
 
@@ -833,3 +833,24 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 **Décisions humaines requises :**
 1. Définir le mot de passe du compte administrateur avec le lien de récupération.
 2. Avant lancement commercial : retirer les produits et visuels de démonstration, publier des produits réels et valider le checkout séparément.
+
+## 36. Correctif récupération du mot de passe — 29 décembre 2026
+
+**Symptôme vérifié :** le lien de récupération Supabase arrivait sur la racine du site au lieu de `/definir-mot-de-passe`. Les journaux Auth montrent que `/auth/v1/verify` a accepté le jeton (`login_method: implicit`, 29 décembre 09:30:53 UTC) avec `redirect_to=https://opta.carabin.workers.dev`, puis une seconde ouverture a échoué avec `One-time token not found`. Le fragment `type=recovery` se trouvait donc sur l'accueil, où l'ancien code ne le lisait pas.
+
+**Correctif (commit `37da016`) :**
+- `apps/web/app/lib/recovery.ts` : lecture des fragments/requêtes Auth, détection des jetons `recovery`/`invite` et des erreurs, messages explicites ;
+- `apps/web/app/components/auth-recovery-redirect.tsx`, monté dans `root.tsx` : redirige tout fragment de récupération arrivé sur une autre page vers `/definir-mot-de-passe` ;
+- `set-password.tsx` : retire le fragment de l'URL, affiche le formulaire seulement avec des jetons valides, gère les liens expirés/déjà utilisés avec un lien « Demander un nouveau lien », et renvoie une récupération réussie vers `/connexion?reset=success` sans créer de session automatique ;
+- `login.tsx` : message de succès après définition du mot de passe ;
+- `auth.ts` : `requestPasswordRecovery` centralise `/auth/v1/recover` avec le `redirect_to` dédié ; `setPasswordWithSession` reste l'appel `PUT /auth/v1/user` avec `Authorization: Bearer <access_token>`.
+
+**Validation observée :**
+- `npm run check` : **94 tests, 94 réussites, 0 échec**, typecheck, build et `wrangler deploy --dry-run` réussis.
+- Tests ajoutés dans `security-access.test.ts` : `redirect_to` dédié, redirection du fragment depuis la racine, message de lien expiré, montage racine, succès vers la connexion, absence d'auto-connexion en récupération.
+- Test de production avec un compte de test (rôle client, créé puis supprimé) : connexion → fragment de récupération sur la racine → `/definir-mot-de-passe` avec formulaire et URL sans jeton → nouveau mot de passe → `/connexion?reset=success` sans cookie de session → connexion réussie avec le nouveau mot de passe → message explicite pour un fragment `otp_expired` et lien de renouvellement. Seul le compte administrateur reste en base.
+- Validation GitHub `52503787301` et déploiement `52503825816` réussis (Worker `opta`, commit `37da016`). Aucun changement de rôle, aucun secret modifié, OPTIMUS non touché.
+
+**Note de configuration :** le correctif applicatif gère le repli de Supabase sur la racine. Pour que l'email arrive directement sur `/definir-mot-de-passe`, ajouter cette URL aux Redirect URLs Supabase Auth (procédure dans `docs/PASSWORD_RECOVERY.md`). Ce n'est pas nécessaire au fonctionnement actuel.
+
+**Décisions humaines requises :** demander un nouvel email de récupération (l'ancien lien est consommé) et définir le nouveau mot de passe ; poursuivre le nettoyage des démos et la validation du checkout avant lancement.
