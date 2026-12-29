@@ -110,7 +110,7 @@ jobs:
             cat /tmp/opta-preview.log
             exit 1
           fi
-          grep -q "Le quotidien" /tmp/opta-home.html
+          grep -q "Le fil des nouveautés" /tmp/opta-home.html
           curl -fsS http://127.0.0.1:4173/catalogue -o /tmp/opta-catalogue.html
           grep -q "Catalogue OPTA" /tmp/opta-catalogue.html
           curl -fsS http://127.0.0.1:4173/vendeurs -o /tmp/opta-sellers.html

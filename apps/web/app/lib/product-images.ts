@@ -23,6 +23,23 @@ export function isExternalProductImageSource(value: string): boolean {
   return /^https?:\/\//i.test(value);
 }
 
+const PUBLIC_MEDIA_PATH =
+  /^\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function normalizePublicImageSource(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const candidate = value.trim();
+  if (!candidate) return null;
+  if (PUBLIC_MEDIA_PATH.test(candidate)) return candidate;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {
+    // Ignore malformed browser-stored image references.
+  }
+  return null;
+}
+
 export function toPublicProductImageUrl(image: { id: string; url: string }): string {
   return isExternalProductImageSource(image.url) ? image.url : `/media/${image.id}`;
 }

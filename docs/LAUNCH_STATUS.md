@@ -8,6 +8,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Gestion des images — branche `feat/product-image-management` :** bucket `product-images` rendu privé avec politiques RLS, lecture publique via `/media/:id`, lecture admin via `/media-admin/:id`, image principale, réorganisation, remise à zéro, nettoyage Storage et validation MIME/taille. La migration reste **non appliquée** et aucune configuration de production n'a été créée. Voir [PRODUCT_IMAGE_MANAGEMENT.md](PRODUCT_IMAGE_MANAGEMENT.md).
 
+> **Fil d'actualité — branche `feat/home-feed` :** la page d'accueil est devenue un fil marketplace alimenté par Supabase (recherche, catégorie, tri, pagination, cartes, états de chargement/erreur/vide). La migration `20261228150000_home_feed_publication.sql` reste **non appliquée** ; aucun déploiement n'a été effectué. Voir [HOME_FEED.md](HOME_FEED.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.

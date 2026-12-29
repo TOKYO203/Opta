@@ -457,3 +457,35 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - appliquer la migration avant de déployer le code, car le bucket est rendu privé et de nouvelles colonnes/règles sont utilisées.
 
 **Production :** aucune migration, aucun bucket créé ou modifié en production, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 25. Fil d'actualité d'accueil — 28 décembre 2026
+
+**Branche locale :** `feat/home-feed`.
+**Migration associée :** `20261228150000_home_feed_publication.sql` (non appliquée).
+**Documentation :** `docs/HOME_FEED.md`.
+
+**Implémenté :**
+- page d'accueil transformée en fil marketplace : héros compact, recherche, catégories, fil de publications et pagination ;
+- loader Supabase `loadHomeFeed` avec `status=eq.published`, recherche `ilike`, filtre catégorie, tri nouveauté/prix, `limit/offset` et compteur via `Content-Range` ;
+- cartes produit avec image principale, catégorie, nom, description courte, prix, prix promotionnel, disponibilité, **Consulter** et **Ajouter au panier** ;
+- états de chargement (squelettes), erreur avec **Réessayer**, base non configurée et fil vide ;
+- design responsive 3/2/1 colonnes ;
+- ajout au panier depuis le fil et mise à jour du compteur d'en-tête par événement client ;
+- migration accordant `published_at` et `stock_quantity` en lecture publique et indexant le fil ;
+- conservation des images privées via `/media/:id`.
+
+**Vérifications observées :**
+- `npm test` : 26 tests, 26 réussites ;
+- `apps/web/tests/home-feed.test.ts` : recherche, catégorie, tri, pagination, compteur, erreur ;
+- smoke SSR local avec un Supabase simulé : 12 publications, 9 cartes, page 2 à 3 cartes, filtre catégorie, tri prix, image média en 200, état d'erreur avec **Réessayer** ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 10 migrations syntaxiquement valides.
+
+**Limites :**
+- recherche `ilike` non accent-insensible et sans plein texte ;
+- pagination classique plutôt que chargement infini ;
+- slug de catégorie inconnu/inactif ignoré ;
+- validation avec un Supabase simulé local, pas contre le projet hébergé ;
+- paiement et livraison restent hors périmètre.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

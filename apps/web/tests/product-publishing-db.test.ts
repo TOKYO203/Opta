@@ -212,8 +212,12 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     );
 
     await actAs(db, null, "anon");
-    const publicProducts = await db.query<{ count: number }>(
-      "select count(*)::int as count from public.products where status = 'published'",
+    const publicProducts = await db.query<{
+      count: number;
+      stock_quantity: number;
+      published_at: string | null;
+    }>(
+      "select count(*)::int as count, min(stock_quantity) as stock_quantity, min(published_at::text)::timestamptz as published_at from public.products where status = 'published'",
     );
     const publicImages = await db.query<{ count: number }>(
       "select count(*)::int as count from public.product_images",
@@ -225,6 +229,8 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
       "select count(*)::int as count from storage.objects where bucket_id = 'product-images'",
     );
     assert.equal(publicProducts.rows[0]?.count, 1);
+    assert.equal(Number(publicProducts.rows[0]?.stock_quantity), 7);
+    assert.ok(publicProducts.rows[0]?.published_at);
     assert.equal(publicImages.rows[0]?.count, 2);
     assert.equal(publicVariants.rows[0]?.count, 2);
     assert.equal(publicStorageObjects.rows[0]?.count, 2);

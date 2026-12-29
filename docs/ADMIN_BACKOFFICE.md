@@ -87,7 +87,7 @@ Les rôles vendeur et livreur sont également lus dans le profil par les routes 
 
 ## 6. Vérifications
 
-- `npm test` : **20 tests, 20 réussites** (dont le test d'intégration PostgreSQL/PGlite de la publication de produits et les tests de gestion d'images) ;
+- `npm test` : **26 tests, 26 réussites** (dont le test d'intégration PostgreSQL/PGlite et les tests de publication, d'images et de fil d'actualité) ;
 - `npm run check` : tests, typecheck, build client/SSR et dry-run Wrangler réussis ;
 - analyse syntaxique SQL avec `pglast` : les 8 migrations passent ;
 - smoke tests SSR : routes publiques en 200, routes admin non authentifiées en 302 vers `/connexion`, `/admin/tableau-de-bord` en 302 vers `/admin`, route inconnue en 404 ;

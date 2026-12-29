@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   isProductImageStoragePath,
+  normalizePublicImageSource,
   PRODUCT_IMAGE_ACCEPT,
   PRODUCT_IMAGE_EXTENSIONS,
   toAdminProductImageUrl,
@@ -38,4 +39,18 @@ test("product image sources resolve to private media routes or validated externa
   const external = { id: "img-2", url: "https://example.supabase.co/photo.jpg" };
   assert.equal(toPublicProductImageUrl(external), external.url);
   assert.equal(toAdminProductImageUrl(external), external.url);
+});
+
+test("browser image references accept only public media paths or HTTP(S) URLs", () => {
+  assert.equal(
+    normalizePublicImageSource("/media/11111111-1111-4111-8111-111111111111"),
+    "/media/11111111-1111-4111-8111-111111111111",
+  );
+  assert.equal(
+    normalizePublicImageSource("https://example.supabase.co/photo.jpg"),
+    "https://example.supabase.co/photo.jpg",
+  );
+  assert.equal(normalizePublicImageSource("/media-admin/11111111-1111-4111-8111-111111111111"), null);
+  assert.equal(normalizePublicImageSource("javascript:alert(1)"), null);
+  assert.equal(normalizePublicImageSource("/media/../../secret"), null);
 });

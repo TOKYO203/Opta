@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
-import { cartCount, getCart } from "../lib/cart";
+import { CART_UPDATED_EVENT, cartCount, getCart } from "../lib/cart";
 
 type SiteHeaderProps = {
   cta?: { to: string; label: string };
@@ -23,7 +23,11 @@ export function SiteHeader({
     const update = () => setCount(cartCount(getCart()));
     update();
     window.addEventListener("storage", update);
-    return () => window.removeEventListener("storage", update);
+    window.addEventListener(CART_UPDATED_EVENT, update);
+    return () => {
+      window.removeEventListener("storage", update);
+      window.removeEventListener(CART_UPDATED_EVENT, update);
+    };
   }, []);
 
   useEffect(() => {

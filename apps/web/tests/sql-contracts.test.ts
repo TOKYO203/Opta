@@ -25,6 +25,11 @@ const publishingMigration = readFileSync(
   "utf8",
 );
 
+const homeFeedMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228150000_home_feed_publication.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -158,4 +163,13 @@ test("product photo storage is restricted to administrators", () => {
     /array\['image\/jpeg', 'image\/png', 'image\/webp', 'image\/avif'\]/i,
   );
   assert.doesNotMatch(publishingMigration, /image\/svg|image\/html|application\/javascript/i);
+});
+
+test("home feed migration exposes only the public publication metadata", () => {
+  assert.match(
+    homeFeedMigration,
+    /grant select \(published_at, stock_quantity\)\s+on public\.products to anon, authenticated/i,
+  );
+  assert.match(homeFeedMigration, /products_public_feed_idx/i);
+  assert.doesNotMatch(homeFeedMigration, /grant select on table public\.products/i);
 });

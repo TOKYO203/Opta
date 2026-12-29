@@ -1,3 +1,5 @@
+import { normalizePublicImageSource } from "./product-images.ts";
+
 export type CartItem = {
   productId: string;
   name: string;
@@ -12,6 +14,11 @@ export type CartItem = {
 const CART_KEY = "opta_cart";
 const MAX_QUANTITY = 99;
 const MAX_ITEMS = 50;
+export const CART_UPDATED_EVENT = "opta:cart-updated";
+
+function notifyCartUpdated() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_UPDATED_EVENT));
+}
 
 function normalizeCartItem(value: unknown): CartItem | null {
   if (!value || typeof value !== "object") return null;
@@ -20,13 +27,7 @@ function normalizeCartItem(value: unknown): CartItem | null {
   if (typeof item.name !== "string" || !item.name.trim() || item.name.length > 200) return null;
   if (!Number.isInteger(item.quantity) || (item.quantity as number) < 1) return null;
 
-  let coverImageUrl: string | null = null;
-  if (typeof item.coverImageUrl === "string") {
-    try {
-      const url = new URL(item.coverImageUrl);
-      if (url.protocol === "https:" || url.protocol === "http:") coverImageUrl = url.href;
-    } catch { /* Ignore invalid image URLs from browser storage. */ }
-  }
+  const coverImageUrl = normalizePublicImageSource(item.coverImageUrl);
 
   const price = item.priceMga;
   const priceMga = price === null || price === undefined
@@ -88,12 +89,14 @@ export function addToCart(item: CartItem): CartItem[] {
   if (existing) existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + normalized.quantity);
   else if (cart.length < MAX_ITEMS) cart.push(normalized);
   saveCart(cart);
+  notifyCartUpdated();
   return cart;
 }
 
 export function removeFromCart(productId: string): CartItem[] {
   const cart = getCart().filter((item) => item.productId !== productId);
   saveCart(cart);
+  notifyCartUpdated();
   return cart;
 }
 
@@ -104,6 +107,7 @@ export function updateQuantity(productId: string, quantity: number): CartItem[] 
     if (!Number.isInteger(quantity) || quantity <= 0) return removeFromCart(productId);
     item.quantity = Math.min(quantity, MAX_QUANTITY);
     saveCart(cart);
+    notifyCartUpdated();
   }
   return cart;
 }
@@ -115,6 +119,7 @@ export function clearCart(): void {
   } catch {
     // Ignore unavailable storage.
   }
+  notifyCartUpdated();
 }
 
 export function cartTotal(items: CartItem[]): number {

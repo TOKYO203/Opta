@@ -1,3 +1,5 @@
+import { normalizePublicImageSource } from "./product-images.ts";
+
 export type WishlistItem = {
   productId: string;
   name: string;
@@ -22,13 +24,7 @@ function normalizeItem(value: unknown): WishlistItem | null {
     ? null
     : Number.isSafeInteger(price) && (price as number) >= 0 ? price as number : null;
 
-  let coverImageUrl: string | null = null;
-  if (typeof item.coverImageUrl === "string") {
-    try {
-      const url = new URL(item.coverImageUrl);
-      if (url.protocol === "https:" || url.protocol === "http:") coverImageUrl = url.href;
-    } catch { /* Ignore malformed URLs from browser storage. */ }
-  }
+  const coverImageUrl = normalizePublicImageSource(item.coverImageUrl);
 
   return {
     productId: item.productId.trim(),

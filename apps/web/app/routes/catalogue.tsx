@@ -4,7 +4,7 @@ import { cloudflareContext } from "../lib/cloudflare-context";
 import { loadCatalogue } from "../lib/supabase";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
-import { addToCart, cartCount, getCart } from "../lib/cart";
+import { addToCart, CART_UPDATED_EVENT, cartCount, getCart } from "../lib/cart";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -78,7 +78,11 @@ export default function Catalogue() {
   useEffect(() => {
     const handleStorage = () => setCartCountState(cartCount(getCart()));
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    window.addEventListener(CART_UPDATED_EVENT, handleStorage);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(CART_UPDATED_EVENT, handleStorage);
+    };
   }, []);
 
   const filteredProducts = products.filter((product) => {
