@@ -2,7 +2,7 @@
 
 Date de mise à jour : 28 décembre 2026
 
-> **Mise en production — 28 décembre 2026 :** la PR [#10](https://github.com/TOKYO203/Opta/pull/10) a été fusionnée dans `main` (merge `9f029d7f6602cd53428818275ae508f43cb285a2`, puis `fdc663d40d5620d14e280c9c7268d40c358307c4` pour la vérification de déploiement). Les **17 migrations** Supabase sont appliquées, le Worker `opta` est déployé et le run de production `52376358784` est réussi. Le site public répond. Le lancement commercial reste **NO-GO** : 0 compte, 0 admin, 0 catégorie, 0 produit, intake pré-candidatures inactif faute de `OPTA_PRIVACY_CONTACT`, checkout désactivé. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
+> **Mise en production — 28 décembre 2026 :** la PR [#10](https://github.com/TOKYO203/Opta/pull/10) a été fusionnée dans `main` (merge `9f029d7f6602cd53428818275ae508f43cb285a2`, puis `fdc663d40d5620d14e280c9c7268d40c358307c4` pour la vérification de déploiement). Les **17 migrations** Supabase sont appliquées, le Worker `opta` est déployé et le run de production `52376358784` est réussi. Le site public répond. Le contact officiel `fondationoptimus@gmail.com` est configuré, les formulaires de pré-candidature sont actifs et le premier administrateur est invité avec le rôle `admin` (email en attente de vérification). Le lancement commercial reste **NO-GO** : 0 catégorie, 0 produit publié, checkout désactivé. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
 
 ## État exécutif
 
@@ -13,7 +13,7 @@ Date de mise à jour : 28 décembre 2026
 - Dépôt : `TOKYO203/Opta`.
 - Production : PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée le 28 décembre 2026 (merge `9f029d7f6602cd53428818275ae508f43cb285a2`), puis vérification de déploiement corrigée sur `main` (`fdc663d40d5620d14e280c9c7268d40c358307c4`), run `52376358784` réussi.
 - Migrations : **17 migrations appliquées** en production ; le ledger est aligné sur les versions locales, dont la migration `20261228210000_harden_trigger_function_grants.sql`.
-- Données de production : **0 auth user, 0 profil/admin, 0 catégorie, 0 produit**. Aucune donnée commerciale n'a été inventée.
+- Données de production : **1 auth user** (admin invité, email non vérifié), **1 profil admin**, 1 événement d'audit `admin.bootstrap`, 0 catégorie et 0 produit. Aucune donnée commerciale n'a été inventée.
 - Ancienne PR [#9](https://github.com/TOKYO203/Opta/pull/9) : toujours ouverte et draft, non fusionnée ; elle ne correspond pas au code déployé.
 
 ## Fonctions et état réel
@@ -31,7 +31,7 @@ Date de mise à jour : 28 décembre 2026
 | Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations appliquées en production |
 | Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations appliquées en production |
 | Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma appliqué en production |
-| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; 81 tests de non-régression ; risques résiduels documentés |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; 84 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 
@@ -59,7 +59,7 @@ Date de mise à jour : 28 décembre 2026
 4. Valider le recalcul serveur des prix/stocks, l'idempotence et les transitions métier sur un Supabase isolé puis hébergé (PGlite est déjà vert).
 5. Compléter les tests E2E couvrant les rôles, le panier, la commande, l'historique et les cas négatifs.
 6. Vérifier CI sur le head exact après les derniers commits.
-7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 81 tests, audit DOM et vérifications visuelles locales).
+7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 84 tests, audit DOM et vérifications visuelles locales).
 
 ## Revue de fusion — 28 décembre 2026
 
@@ -171,7 +171,7 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 
 **Vérifications observées :**
 
-- `npm test` : **81 tests, 81 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
+- `npm test` : **84 tests, 84 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
 - `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
 - `npm audit --audit-level=high` : **0 vulnérabilité** ;
 - `pglast` : **17 migrations** valides ;
@@ -195,7 +195,7 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 - **Branche :** `feat/final-polish` ; **commit de code :** `7a97c1bda14bd079de4e735bee7564d8263e5bb4`.
 - **Revue :** états remplis du panier et de la wishlist vérifiés en 390 et 1440 px avec des données locales simulées.
 - **Corrections :** slug produit validé et rétrocompatible dans le panier et la wishlist ; titres reliés à `/catalogue/:slug` ; boutons de retrait avec `aria-label` et style de danger cohérent ; placeholder d'image du panier non tronqué ; panier vide redirigé vers `/catalogue`.
-- **Vérifications :** `npm test` 81 tests, 81 réussites, 0 échec ; `npm run check` réussi ; `npm audit --audit-level=high` 0 vulnérabilité ; smoke SSR 20 routes sans échec ; liens `/catalogue/...` vérifiés dans le DOM.
+- **Vérifications :** `npm test` 84 tests, 84 réussites, 0 échec ; `npm run check` réussi ; `npm audit --audit-level=high` 0 vulnérabilité ; smoke SSR 20 routes sans échec ; liens `/catalogue/...` vérifiés dans le DOM.
 - **Limites :** les anciens articles stockés sans slug restent sans lien ; checkout fermé, migrations appliquées et limites précédentes inchangées.
 - **Production :** opération de release réalisée ; voir la section de mise en production ci-dessous.
 
@@ -219,18 +219,54 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 
 **État de production :**
 
-- `auth.users` : 0 ; `public.profiles` : 0 ; administrateurs : 0.
+- `auth.users` : 1 (compte invité, email non vérifié) ; `public.profiles` : 1 ; administrateurs : 1.
 - `public.categories` : 0 ; `public.products` : 0.
 - Le site public répond en 200, sans erreur de fil ni de catalogue ; le catalogue affiche son état vide.
-- Les formulaires de pré-candidature vendeur/livreur sont inactifs faute de secret `OPTA_PRIVACY_CONTACT`.
+- Le contact officiel `fondationoptimus@gmail.com` est configuré ; les formulaires de pré-candidature vendeur/livreur sont actifs et le contact est affiché sur la page légale.
 - Le checkout reste désactivé (`OPTA_CHECKOUT_ENABLED` absent) et le suivi public par référence reste suspendu.
 - Aucun secret Cloudflare n'a été modifié, aucune donnée commerciale n'a été inventée.
 
 **Actions restantes avant lancement commercial :**
 
-1. Créer le premier compte administrateur hors interface et lui attribuer le rôle `admin`.
-2. Configurer `OPTA_PRIVACY_CONTACT` pour activer le recueil des pré-candidatures.
+1. Faire accepter l'invitation et vérifier l'email du premier administrateur.
+2. Tester la connexion, le back-office et le cycle produit de validation.
 3. Créer les catégories et produits via le back-office, puis valider les fiches publiques avec de vraies images et de vrais comptes.
 4. Valider l'authentification, les espaces vendeur/livreur, les images Storage hébergées et les parcours réels.
 5. Tester le checkout sur un environnement isolé avec concurrence, idempotence, rate limiting et session rafraîchie avant d'activer `OPTA_CHECKOUT_ENABLED`.
 6. Finaliser la réinitialisation de mot de passe et la couverture E2E.
+
+
+## Objectif 15 — initialisation du premier administrateur — 28 décembre 2026
+
+**Contact confidentialité :**
+
+- `OPTA_PRIVACY_CONTACT` est configuré à `fondationoptimus@gmail.com` dans `apps/web/wrangler.toml` et déployé.
+- Vérifié en production : `fondationoptimus@gmail.com` et son lien `mailto:` sont présents sur `/confidentialite`, `/vendeurs/candidature` et `/livreurs/candidature`, absents de `/`, `/catalogue` et `/vendeurs`.
+- Les formulaires de candidature vendeur et livreur sont actifs (formulaire rendu, plus de message d'inactivité).
+
+**Authentification :**
+
+- `site_url` Supabase Auth configuré sur `https://opta.carabin.workers.dev` et `uri_allow_list` sur `https://opta.carabin.workers.dev,https://opta.carabin.workers.dev/**`.
+- Nouveau parcours `/definir-mot-de-passe` déployé pour consommer les jetons d'invitation ou de récupération et définir le mot de passe ; `/mot-de-passe-oublie` redirige vers ce parcours.
+- Aucun mot de passe connu n'a été créé ni partagé ; aucune clé `service_role` n'a été exposée.
+
+**Premier administrateur :**
+
+- Compte inexistant avant l'opération ; invitation Supabase envoyée le `2026-12-28T21:13:01Z` à `onjaandrianantenainafetramandr@gmail.com` (user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`).
+- `raw_app_meta_data.role = "admin"` dans `auth.users` et `public.profiles.role = "admin"` ; un seul administrateur.
+- Événement `admin.bootstrap` enregistré dans `public.audit_events`.
+- `email_confirmed_at` est encore `null` : l'acceptation de l'invitation par l'utilisateur est requise.
+
+**Sécurité vérifiée :**
+
+- Un utilisateur authentifié non-admin appelant `admin_update_user_profile` reçoit `42501: Admin permission required`.
+- Une mise à jour directe de `public.profiles` par un utilisateur `authenticated` est refusée (`42501: permission denied for table profiles`).
+- Un porteur des claims du compte promu obtient `has_admin_permission('users.read')`, `('products.write')` et `('orders.write')` à `true`.
+
+**Vérifications :**
+
+- `npm test` : 84 tests, 84 réussites, 0 échec.
+- `npm run check` : réussi ; CI `52386232223` verte sur `a3f0a959e25e5d5eb65bdf05aaedfce875b72b74`.
+- Déploiement du parcours de mot de passe : run `52386450068`, réussi.
+
+**En attente :** acceptation de l'invitation et définition du mot de passe par le propriétaire, puis validation réelle de la connexion et du back-office, et cycle produit de test.

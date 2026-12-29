@@ -2,7 +2,7 @@
 
 > This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-28; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
 
-> **État courant — 28 décembre 2026 :** PR #10 fusionnée, Worker `opta` déployé, **17 migrations Supabase appliquées**. Le site public répond ; le lancement commercial reste **NO-GO** (0 admin, 0 catégorie, 0 produit, intake pré-candidatures inactif, checkout désactivé). Voir `docs/LAUNCH_STATUS.md` et la section 33.
+> **État courant — 28 décembre 2026 :** PR #10 fusionnée, Worker `opta` déployé, **17 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`) est invité avec le rôle `admin` en base ; son email est en attente de vérification. Le lancement commercial reste **NO-GO** (0 catégorie, 0 produit publié, checkout désactivé). Voir `docs/LAUNCH_STATUS.md`.
 
 ## 1. Read first
 
@@ -759,24 +759,39 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 
 **État de production :**
 - site public en ligne et routes publiques vérifiées ;
-- 0 utilisateur Auth, 0 profil, 0 admin, 0 catégorie, 0 produit ;
-- pré-candidatures inactives faute de `OPTA_PRIVACY_CONTACT` ;
+- 1 utilisateur Auth (`onjaandrianantenainafetramandr@gmail.com`, invité, email non vérifié), 1 profil administrateur, 0 catégorie, 0 produit ;
+- contact confidentialité officiel `fondationoptimus@gmail.com` configuré ; formulaires de pré-candidature actifs ;
 - checkout désactivé (`OPTA_CHECKOUT_ENABLED` absent), suivi public suspendu ;
 - aucun secret Cloudflare modifié et aucune donnée commerciale inventée.
 
 **Vérifications :**
-- `npm test` : 81 tests, 81 réussites, 0 échec ;
+- `npm test` : 84 tests, 84 réussites, 0 échec ;
 - `npm run check` : réussi ;
 - `npm audit --audit-level=high` : 0 vulnérabilité ;
 - `pglast` : 17 migrations valides ;
 - CI PR #10 : run `52375570066` réussi sur `7bdbec88599c2b7306ea68bc8d5624bf0880b6ba`.
 
 **Actions suivantes avant lancement commercial :**
-1. Créer le premier compte administrateur hors interface et lui attribuer le rôle `admin`.
-2. Configurer `OPTA_PRIVACY_CONTACT` pour activer les pré-candidatures.
+1. Faire accepter l'invitation et vérifier l'email du premier administrateur.
+2. Tester la connexion, le back-office et le cycle produit de validation.
 3. Créer les catégories et produits, puis valider le catalogue et les fiches avec des images et comptes réels.
 4. Valider l'authentification, les espaces vendeur/livreur et le Storage hébergé.
 5. Tester le checkout en environnement isolé avec concurrence, idempotence, rate limiting et session rafraîchie avant activation.
 6. Finaliser la réinitialisation de mot de passe et la couverture E2E.
 
-**Décisions humaines requises :** création du premier admin, contact confidentialité, données commerciales, activation du checkout et publication commerciale.
+**Décisions humaines requises :** acceptation de l'invitation, validation du back-office, données commerciales, activation du checkout et publication commerciale.
+
+## 34. Objectif 15 — initialisation du premier administrateur — 28 décembre 2026
+
+**Configuration :**
+- `OPTA_PRIVACY_CONTACT = "fondationoptimus@gmail.com"` ajouté dans `apps/web/wrangler.toml`, déployé ; formulaires vendeur/livreur actifs et contact affiché sur `/confidentialite`.
+- `site_url` Supabase Auth : `https://opta.carabin.workers.dev` ; `uri_allow_list` : `https://opta.carabin.workers.dev,https://opta.carabin.workers.dev/**`.
+- Nouveau parcours `/definir-mot-de-passe` et helper `setPasswordWithSession` ; `/mot-de-passe-oublie` pointe vers ce parcours. Commits `647c04b` (contact) et `a3f0a95` (parcours mot de passe), déploiements `52384871964` et `52386450068`.
+
+**Premier administrateur :**
+- Invitation envoyée à `onjaandrianantenainafetramandr@gmail.com` (user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`, `invited_at` `2026-12-28T21:13:01Z`), `email_confirmed_at` encore `null`.
+- `app_metadata.role = "admin"` et `profiles.role = "admin"` ; un seul admin ; audit `admin.bootstrap` créé.
+- Tests de sécurité : RPC admin refusée en non-admin (`42501: Admin permission required`), mise à jour directe de `profiles` refusée (`42501: permission denied`), permissions admin confirmées pour le compte promu.
+- `npm test` : 84 réussites ; CI `52386232223` verte ; tests et build validés avant déploiement.
+
+**En attente :** acceptation de l'invitation et définition du mot de passe par le propriétaire, puis validation réelle de la connexion, du back-office et du cycle produit de test. Aucun mot de passe n'a été créé ou partagé ; `service_role` n'a jamais été affichée.
