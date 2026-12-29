@@ -663,3 +663,50 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - limites résiduelles documentées : rate limiting applicatif absent, concurrence multi-connexions non exécutée sur PostgreSQL réel, validation Supabase/Storage hébergés non effectuée, migrations non appliquées, réinitialisation de mot de passe incomplète, checkout désactivé.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement, aucun push.
+
+## 31. Revue produit finale et finitions — 28 décembre 2026
+
+**Branche locale :** `feat/final-polish`, créée depuis `feat/security-audit` (`540bfed`).
+**Commit de code :** `5351fc26fe52821aee43a92c2f885b62b1384e0b`.
+**Documentation :** `docs/FINAL_PRODUCT_REVIEW.md` ; `docs/LAUNCH_STATUS.md` mis à jour.
+
+**Corrections livrées :**
+- recherche mobile du fil et du catalogue sans `flex-basis` interprété comme hauteur ;
+- actions de fiche produit sans hauteur artificielle en mobile ;
+- catalogue : rupture de stock et prix inconnu bloqués, disponibilité affichée, doublon de compteur de panier supprimé ;
+- état visuel des boutons désactivés et libellés `Indisponible` / `Prix à confirmer` sur le fil, le catalogue et la fiche produit ;
+- en-tête : panier et liens de session dans le menu mobile, menu long défilable, navigation large repliée jusqu'à 1024 px inclus ;
+- wishlist, compte et suivi dotés de l'en-tête/pied de page communs ; wishlist et suivi remis en forme ;
+- formulaires d'authentification : labels associés, erreurs annoncées ; consentement des candidatures dans un flux lisible ; message d'inactivité neutre ;
+- filtres du catalogue avec `aria-pressed`, nettoyage des anciens styles du héros d'accueil et du compteur de panier redondant.
+
+**Vérifications observées :**
+- `npm test` : 78 tests, 78 réussites, 0 échec, dont 11 tests `final-polish.test.ts` ;
+- `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
+- `npm audit --audit-level=high` : 0 vulnérabilité ;
+- `pglast` : 16 migrations syntaxiquement valides ;
+- smoke SSR : 20 routes (14 en 200, 5 protégées en 302, 1 inconnue en 404) ;
+- audit de liens : 17 ancres internes sur 15 pages, toutes en 200 ;
+- audit DOM sur 15 pages : aucun bouton/lien sans nom accessible, aucun champ sans label, aucune image sans `alt`, aucun identifiant dupliqué, un `main` et un `h1` par page ;
+- revue visuelle locale en 390, 768, 1024, 1025 et 1440 px avec données simulées, navigation longue de session administrateur et menu mobile long vérifiés.
+
+**Sécurité et limites :**
+- aucune nouvelle frontière de sécurité modifiée ; les limites documentées restent valables (rate limiting absent, concurrence multi-connexions non exécutée sur PostgreSQL réel, réinitialisation de mot de passe incomplète, un rôle applicatif principal par compte) ;
+- checkout toujours désactivé par défaut, migrations non appliquées, Supabase/Storage hébergés non validés ;
+- pages protégées non exercées visuellement avec de vraies sessions ; formulaires d'authentification non rendus dans la preview locale non configurée ;
+- panier local non autoritaire : des ajouts répétés peuvent dépasser le stock local, la RPC de commande restant la source de vérité ;
+- variantes informatives uniquement ; aucun framework E2E automatisé ; la revue visuelle CDP est ponctuelle et non versionnée.
+
+**CI et PR :**
+- PR #9 toujours ouverte et draft ; head distant `9054e31a6a83e66a0a92958776b40461abb53d0f` ; dernière CI vérifiée : run `52276571721`, réussie sur ce head ;
+- la branche locale `feat/final-polish` n'est pas poussée et ne fait pas partie de la PR #9 ; elle contient les lots O4 à O12.
+
+**Production :** aucun push, merge, déploiement, changement de secret ou migration de production.
+
+**Actions suivantes :**
+1. Pousser la branche locale et ouvrir une PR ou mettre à jour la PR cible après accord du propriétaire.
+2. Faire exécuter la CI sur le SHA exact de la branche une fois poussée.
+3. Faire relire les changements de finition et le rapport `docs/FINAL_PRODUCT_REVIEW.md`.
+4. Conserver checkout fermé, migrations non appliquées et aucune publication commerciale jusqu'aux validations et autorisations humaines.
+
+**Décisions humaines requises :** push/PR, merge, déploiement, application de migrations, activation du checkout et publication commerciale.

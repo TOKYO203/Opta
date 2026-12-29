@@ -20,6 +20,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Audit de sécurité — branche `feat/security-audit` :** audit des cinq rôles et des scénarios obligatoires, correction de l'accès aux images produits vendeur, durcissement de la suppression Storage vendeur après suspension (migration `20261228200000_security_hardening.sql`), renouvellement de session avant déconnexion et ajout de tests de non-régression. Aucune vulnérabilité critique ou haute non traitée confirmée. Voir [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
+> **Revue produit finale — branche locale `feat/final-polish` :** revue responsive/accessibilité et finitions des pages publiques, formulaires, navigation et états vides/indisponibles. Les champs de recherche mobile, le panier dans la navigation, le catalogue en rupture, la wishlist, le compte, le suivi, les labels d'authentification et les actions désactivées ont été corrigés. **78 tests**, `pglast` sur **16 migrations**, `npm audit` à 0 vulnérabilité. Commit de code `5351fc2`. Branche locale non poussée ; aucune migration, aucun merge, aucun déploiement. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
@@ -27,10 +29,9 @@ Date de mise à jour : 28 décembre 2026
 - URL publique à conserver : https://opta.carabin.workers.dev
 - Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
 - Dépôt : `TOKYO203/Opta`.
-- PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft.
-- Dernier commit de code : `3916000452a16ef18e4b3479340365e2a6155036`. Le head de documentation actuel est `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`.
-- Comparaison au dernier contrôle : 35 commits ahead et 2 behind de `main`. Branche divergente ; intégration de `main` toujours requise.
-- CI : run `52265677908` (commit `42fb5a4c91f6835285c631983bd43cf6c0e31456`) terminé avec succès : installation, audit des dépendances, typecheck/build/dry-run et smoke test SSR. Ce run ne porte pas sur le dernier head `3916000...`; Run `52265977986` (commit `1bf5ed27697d196e7f86e24d4279b222c3f18d5b`) terminé avec succès : installation, advisory report, typecheck/build/dry-run et smoke test SSR.
+- PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft. Head distant vérifié : `9054e31a6a83e66a0a92958776b40461abb53d0f`. Dernière CI vérifiée : run `52276571721`, réussie sur ce head.
+- Branche locale de revue finale : `feat/final-polish`, commit `5351fc26fe52821aee43a92c2f885b62b1384e0b`, non poussée. Elle ne fait pas partie de la PR #9.
+- La PR #9 ne contient pas les lots O4 à O12 ; la branche locale de revue finale n'a pas été poussée.
 - Aucun merge, déploiement, changement de secret ou migration de production réalisé pendant cette session.
 
 ## Fonctions et état réel
@@ -48,7 +49,7 @@ Date de mise à jour : 28 décembre 2026
 | Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations non appliquées |
 | Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations non appliquées |
 | Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma de travail non appliqué en production |
-| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 67 tests de non-régression ; risques résiduels documentés |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 78 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 
@@ -76,7 +77,7 @@ Date de mise à jour : 28 décembre 2026
 4. Valider le recalcul serveur des prix/stocks, l'idempotence et les transitions métier sur un Supabase isolé puis hébergé (PGlite est déjà vert).
 5. Compléter les tests E2E couvrant les rôles, le panier, la commande, l'historique et les cas négatifs.
 6. Vérifier CI sur le head exact après les derniers commits.
-7. Revue humaine UX, responsive, accessibilité, données et processus opérationnels.
+7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 78 tests, audit DOM et vérifications visuelles locales).
 
 ## Revue de fusion — 28 décembre 2026
 
@@ -167,3 +168,41 @@ Le run #151 (`52271653767`) a échoué au typecheck dans `product-detail.tsx` : 
 **Reste à faire avant activation** : étendre le renouvellement aux autres actions authentifiées, limiter les abus (rate limiting), finir le parcours de réinitialisation, exécuter pgTAP sur PostgreSQL isolé, revue Supabase Advisors et audit de la fonction SECURITY DEFINER exposée comme RPC restreinte. Le checkout reste désactivé.
 
 PR #9 draft et non fusionnée. Aucun changement de production.
+
+
+## Revue produit finale — 28 décembre 2026
+
+- **Branche locale :** `feat/final-polish`, créée depuis `feat/security-audit` (`540bfed`).
+- **Commit de code :** `5351fc26fe52821aee43a92c2f885b62b1384e0b`.
+- **Documentation :** [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
+
+**Corrections livrées :**
+
+- recherche mobile du fil et du catalogue sans hauteur `flex-basis` ;
+- actions de fiche produit sans hauteur artificielle en mobile ;
+- catalogue : rupture de stock et prix inconnu bloqués, état de disponibilité affiché, compteur de panier redondant supprimé ;
+- boutons désactivés réellement distinguables ; libellés `Indisponible` / `Prix à confirmer` sur le fil, le catalogue et la fiche produit ;
+- en-tête : panier et liens de session dans le menu mobile, menu long défilable, navigation large repliée jusqu'à 1024 px inclus ;
+- wishlist, compte et suivi dotés de l'en-tête/pied de page communs ; wishlist et suivi remis en forme ;
+- formulaires d'authentification : labels associés aux champs et erreurs annoncées ; consentement des candidatures dans un flux lisible ; message d'inactivité neutre ;
+- labels et états des filtres du catalogue, nettoyage des anciens styles du héros d'accueil et des compteurs inutiles.
+
+**Vérifications observées :**
+
+- `npm test` : **78 tests, 78 réussites, 0 échec**, dont 11 tests `final-polish.test.ts` ;
+- `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
+- `npm audit --audit-level=high` : **0 vulnérabilité** ;
+- `pglast` : **16 migrations** valides ;
+- smoke SSR : 20 routes vérifiées (14 en 200, 5 protégées en 302, 1 inconnue en 404) ;
+- audit de liens : 17 ancres internes sur 15 pages, toutes en 200 ;
+- audit DOM : aucun contrôle sans nom accessible, aucun champ sans label, aucune image sans `alt`, aucun identifiant dupliqué, un `main` et un `h1` par page ;
+- revue visuelle locale en 390, 768, 1024, 1025 et 1440 px, avec données simulées uniquement.
+
+**Limites maintenues :**
+
+- checkout désactivé par défaut ; 16 migrations non appliquées ; Supabase/Storage hébergés non validés ;
+- pages protégées non exercées visuellement avec de vraies sessions ; formulaires d'authentification non rendus dans la preview locale non configurée ;
+- panier local non autoritaire : des ajouts répétés peuvent dépasser le stock local, la RPC de commande restant la source de vérité ;
+- variantes informatives uniquement ; pas de framework E2E automatisé ; rate limiting, concurrence réelle et réinitialisation de mot de passe incomplète.
+
+**Production :** aucun push, merge, déploiement, changement de secret ou migration. PR #9 inchangée.

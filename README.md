@@ -55,6 +55,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Espace vendeur](docs/SELLER_SPACE.md)
 - [Livraisons et opérations de commande](docs/DELIVERY_OPERATIONS.md)
 - [Audit de sécurité et non-régression](docs/SECURITY_AUDIT.md)
+- [Revue produit finale et finitions](docs/FINAL_PRODUCT_REVIEW.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
 
 ## État du projet — 27 décembre 2026
