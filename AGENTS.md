@@ -710,3 +710,35 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 4. Conserver checkout fermé, migrations non appliquées et aucune publication commerciale jusqu'aux validations et autorisations humaines.
 
 **Décisions humaines requises :** push/PR, merge, déploiement, application de migrations, activation du checkout et publication commerciale.
+
+## 32. Complément panier et wishlist — 28 décembre 2026
+
+**Branche locale :** `feat/final-polish`.
+**Commit de code :** `7a97c1bda14bd079de4e735bee7564d8263e5bb4`.
+**Documentation :** `docs/FINAL_PRODUCT_REVIEW.md` et `docs/LAUNCH_STATUS.md` complétés.
+
+**Revue effectuée :**
+- états remplis du panier et de la wishlist vérifiés en 390 et 1440 px avec des données locales simulées ;
+- absence de débordement horizontal confirmée ;
+- liens de produit et libellés des actions de retrait vérifiés dans le DOM.
+
+**Corrections livrées :**
+- ajout d'un slug produit validé et rétrocompatible aux articles du panier local et de la wishlist ;
+- titres des articles du panier et de la wishlist reliés à `/catalogue/:slug` ;
+- boutons de retrait avec libellés accessibles (`Retirer … du panier`, `Retirer … de la wishlist`) et style de danger cohérent ;
+- placeholder d'image du panier réduit pour ne plus être tronqué en 64/80 px ;
+- bouton du panier vide redirigé vers `/catalogue` ;
+- tests de validation du slug et de câblage des liens.
+
+**Vérifications observées :**
+- `npm test` : **80 tests, 80 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
+- `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
+- `npm audit --audit-level=high` : 0 vulnérabilité ;
+- smoke SSR : 20 routes, aucun résultat inattendu ;
+- liens générés : `/catalogue/kit-scolaire-complet`, `/catalogue/trousse-raphia`, `/catalogue/cahier-notes` sur les états remplis.
+
+**Limites :**
+- les anciens articles stockés sans slug restent affichés sans lien de fiche produit ;
+- les limites précédentes sont inchangées : checkout fermé, migrations non appliquées, panier local non autoritaire, variantes informatives, absence de framework E2E.
+
+**Production :** aucun push, merge, déploiement, changement de secret ou migration. PR #9 inchangée.

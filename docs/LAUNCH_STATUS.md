@@ -20,7 +20,7 @@ Date de mise à jour : 28 décembre 2026
 
 > **Audit de sécurité — branche `feat/security-audit` :** audit des cinq rôles et des scénarios obligatoires, correction de l'accès aux images produits vendeur, durcissement de la suppression Storage vendeur après suspension (migration `20261228200000_security_hardening.sql`), renouvellement de session avant déconnexion et ajout de tests de non-régression. Aucune vulnérabilité critique ou haute non traitée confirmée. Voir [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
-> **Revue produit finale — branche locale `feat/final-polish` :** revue responsive/accessibilité et finitions des pages publiques, formulaires, navigation et états vides/indisponibles. Les champs de recherche mobile, le panier dans la navigation, le catalogue en rupture, la wishlist, le compte, le suivi, les labels d'authentification et les actions désactivées ont été corrigés. **78 tests**, `pglast` sur **16 migrations**, `npm audit` à 0 vulnérabilité. Commit de code `5351fc2`. Branche locale non poussée ; aucune migration, aucun merge, aucun déploiement. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
+> **Revue produit finale — branche locale `feat/final-polish` :** revue responsive/accessibilité et finitions des pages publiques, formulaires, navigation et états vides/indisponibles. Les champs de recherche mobile, le panier dans la navigation, le catalogue en rupture, la wishlist, le compte, le suivi, les labels d'authentification et les actions désactivées ont été corrigés. Les états remplis du panier et de la wishlist sont reliés aux fiches produit. **80 tests**, `pglast` sur **16 migrations**, `npm audit` à 0 vulnérabilité. Commit initial `5351fc2`, complément panier/wishlist `7a97c1b`. Branche locale non poussée ; aucune migration, aucun merge, aucun déploiement. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
 
 ## État exécutif
 
@@ -30,7 +30,7 @@ Date de mise à jour : 28 décembre 2026
 - Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
 - Dépôt : `TOKYO203/Opta`.
 - PR de travail : [#9](https://github.com/TOKYO203/Opta/pull/9), branche `freebuff/61a76d6dd2bdf0c6f6bb8263`, draft. Head distant vérifié : `9054e31a6a83e66a0a92958776b40461abb53d0f`. Dernière CI vérifiée : run `52276571721`, réussie sur ce head.
-- Branche locale de revue finale : `feat/final-polish`, commit `5351fc26fe52821aee43a92c2f885b62b1384e0b`, non poussée. Elle ne fait pas partie de la PR #9.
+- Branche locale de revue finale : `feat/final-polish`, dernier commit de code `7a97c1bda14bd079de4e735bee7564d8263e5bb4` (complément panier/wishlist ; lot initial `5351fc2`), non poussée. Elle ne fait pas partie de la PR #9.
 - La PR #9 ne contient pas les lots O4 à O12 ; la branche locale de revue finale n'a pas été poussée.
 - Aucun merge, déploiement, changement de secret ou migration de production réalisé pendant cette session.
 
@@ -49,7 +49,7 @@ Date de mise à jour : 28 décembre 2026
 | Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations non appliquées |
 | Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations non appliquées |
 | Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma de travail non appliqué en production |
-| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 78 tests de non-régression ; risques résiduels documentés |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; corrections et 80 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 
@@ -77,7 +77,7 @@ Date de mise à jour : 28 décembre 2026
 4. Valider le recalcul serveur des prix/stocks, l'idempotence et les transitions métier sur un Supabase isolé puis hébergé (PGlite est déjà vert).
 5. Compléter les tests E2E couvrant les rôles, le panier, la commande, l'historique et les cas négatifs.
 6. Vérifier CI sur le head exact après les derniers commits.
-7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 78 tests, audit DOM et vérifications visuelles locales).
+7. Revue humaine finale UX, responsive, accessibilité, données et processus opérationnels (revue technique interne déjà réalisée : 80 tests, audit DOM et vérifications visuelles locales).
 
 ## Revue de fusion — 28 décembre 2026
 
@@ -189,7 +189,7 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 
 **Vérifications observées :**
 
-- `npm test` : **78 tests, 78 réussites, 0 échec**, dont 11 tests `final-polish.test.ts` ;
+- `npm test` : **80 tests, 80 réussites, 0 échec**, dont 13 tests `final-polish.test.ts` ;
 - `npm run check` : tests, typecheck, build et `wrangler deploy --dry-run` réussis ;
 - `npm audit --audit-level=high` : **0 vulnérabilité** ;
 - `pglast` : **16 migrations** valides ;
@@ -206,3 +206,13 @@ PR #9 draft et non fusionnée. Aucun changement de production.
 - variantes informatives uniquement ; pas de framework E2E automatisé ; rate limiting, concurrence réelle et réinitialisation de mot de passe incomplète.
 
 **Production :** aucun push, merge, déploiement, changement de secret ou migration. PR #9 inchangée.
+
+
+## Complément panier et wishlist — 28 décembre 2026
+
+- **Branche :** `feat/final-polish` ; **commit de code :** `7a97c1bda14bd079de4e735bee7564d8263e5bb4`.
+- **Revue :** états remplis du panier et de la wishlist vérifiés en 390 et 1440 px avec des données locales simulées.
+- **Corrections :** slug produit validé et rétrocompatible dans le panier et la wishlist ; titres reliés à `/catalogue/:slug` ; boutons de retrait avec `aria-label` et style de danger cohérent ; placeholder d'image du panier non tronqué ; panier vide redirigé vers `/catalogue`.
+- **Vérifications :** `npm test` 80 tests, 80 réussites, 0 échec ; `npm run check` réussi ; `npm audit --audit-level=high` 0 vulnérabilité ; smoke SSR 20 routes sans échec ; liens `/catalogue/...` vérifiés dans le DOM.
+- **Limites :** les anciens articles stockés sans slug restent sans lien ; checkout fermé, migrations non appliquées et limites précédentes inchangées.
+- **Production :** aucun push, merge, déploiement, changement de secret ou migration.
