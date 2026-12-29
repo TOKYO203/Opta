@@ -51,6 +51,14 @@ test("setAuthCookies can use the trusted profile role supplied at login", () => 
   assert.match(cookies[2], /^opta_session_hint=admin;/);
 });
 
+test("setAuthCookies exposes the courier hint without granting server access", () => {
+  const cookies = setAuthCookies(session, "courier");
+
+  assert.match(cookies[2], /^opta_session_hint=courier;/);
+  assert.doesNotMatch(cookies[2], /HttpOnly/);
+  assert.match(cookies[0], /HttpOnly/);
+});
+
 test("clearAuthCookies expires tokens and clears the UI hint", () => {
   const cookies = clearAuthCookies();
 

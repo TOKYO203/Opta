@@ -105,9 +105,9 @@ Le nom, le téléphone et l'adresse de l'acheteur ne sont pas exposés. La lectu
 
 ## 8. Vérifications
 
-- `npm test` : **48 tests, 48 réussites** ;
+- `npm test` : **54 tests, 54 réussites** ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
-- `pglast` : **14 migrations syntaxiquement valides** ;
+- `pglast` : **15 migrations syntaxiquement valides** ;
 - test PGlite `seller-db.test.ts` : candidature liée, approbation, activation du rôle vendeur, profil complété, brouillon, photos, soumission, correction demandée, resoumission, validation administrative, produit public et images publiées, tentative de modification par un autre vendeur refusée, candidature rejetée non activée, commande du produit visible par le vendeur et non par un autre, auto-attribution du rôle admin refusée ;
 - smoke SSR : `/vendeur/tableau-de-bord` et `/vendeur/soumettre-produit` redirigent sans session ; `/media-submission/:id` reste inaccessible sans session ; la candidature publique reste disponible.
 

@@ -82,7 +82,7 @@ export default function AdminOrdersPage() {
     <>
       <PageHeader
         title="Commandes"
-        description="Vue en lecture des commandes enregistrées. Les montants et statuts proviennent directement de la base."
+        description="Consultez les commandes enregistrées, puis ouvrez leur détail pour suivre les statuts et attribuer un livreur."
       />
 
       {error ? <AdminError>{error}</AdminError> : null}
@@ -124,6 +124,7 @@ export default function AdminOrdersPage() {
                 <th>Paiement</th>
                 <th>Statut</th>
                 <th>Créée le</th>
+                <th>Détail</th>
               </tr>
             </thead>
             <tbody>
@@ -146,6 +147,11 @@ export default function AdminOrdersPage() {
                   <td>{order.payment_method === "cash_on_delivery" ? "À la livraison" : order.payment_method}</td>
                   <td><StatusBadge value={order.status} labels={ORDER_STATUS_LABELS} /></td>
                   <td>{formatDate(order.created_at)}</td>
+                  <td>
+                    <Link className="admin-text-link" to={`/admin/commandes/${order.id}`}>
+                      Ouvrir
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

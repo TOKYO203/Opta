@@ -486,8 +486,6 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - validation avec un Supabase simulé local, pas contre le projet hébergé ;
 - paiement et livraison restent hors périmètre.
 
-**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
-
 ## 26. Fiche produit — 28 décembre 2026
 
 **Branche locale :** `feat/product-detail`.
@@ -591,5 +589,44 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - le checkout de commande reste désactivé par défaut ;
 - validation en PGlite/SSR local, pas contre le Supabase hébergé ;
 - aucune migration, aucun bucket, aucune donnée de production ni déploiement modifiés.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 29. Livraisons et opérations de commande — 28 décembre 2026
+
+**Branche locale :** `feat/delivery-operations`.
+**Migration associée :** `20261228190000_delivery_operations.sql` (non appliquée).
+**Documentation :** `docs/DELIVERY_OPERATIONS.md`.
+
+**Implémenté :**
+- candidature livreur liée au compte via `applicant_user_id`, politiques anon/authenticated distinctes et lecture propriétaire ;
+- approbation administrative d'une candidature liée : rôle `courier` et `courier_application_id` rattachés par trigger, sans rétrograder un administrateur ;
+- profil livreur modifiable via `courier_update_profile` ;
+- `courier_list_missions()` limité au livreur courant, avec les détails nécessaires à la livraison et sans accès aux autres missions ;
+- `courier_update_mission_status()` avec transitions séquentielles, possession de la mission, permissions et synchronisation des statuts de commande ;
+- RLS de lecture des missions du livreur et de sa candidature ; absence d'accès direct du livreur aux commandes ;
+- `/livreur/tableau-de-bord` : profil, missions actives, mise à jour du statut et historique des missions ;
+- `/admin/commandes/:id` : détail, articles, mission, attribution de livreur, transitions de statut et historique ;
+- attribution `admin_assign_delivery_mission` réservée aux administrateurs disposant de `orders.write` et `couriers.write`, uniquement vers un livreur approuvé, lié et actif ; une mission active n'est pas réattribuable à un autre livreur ;
+- transitions administratives contrôlées : En attente (`draft`), Confirmée (`confirmed`), En préparation (`prepared`), Prête à expédier (`assigned`), En livraison (`out_for_delivery`), Livrée (`delivered`), Annulée (`cancelled`), Remboursée (`refunded`) ; motif obligatoire pour annulation/remboursement ;
+- table `order_status_history` et trigger d'historisation : statut initial, transitions, source, auteur, motif ;
+- permission `orders.write` ajoutée et labels de statut harmonisés ;
+- aucun tarif de livraison, frais ou paiement simulé ; `cod_collected_mga`, `payment_method` et `total_mga` ne sont pas modifiés par les RPC de livraison.
+
+**Vérifications observées :**
+- `npm test` : 54 tests, 54 réussites ;
+- test PGlite `delivery-db.test.ts` : candidature liée, activation, rejet, profil, commande transactionnelle, historique initial, permissions, attribution, non-réattribution d'une mission active, isolation des missions/commandes/historique, transitions de mission, synchronisation des statuts de commande, motif obligatoire, annulation et remboursement, rejeu interdit ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 15 migrations syntaxiquement valides ;
+- smoke SSR : `/livreur/tableau-de-bord` et `/admin/commandes/:id` redirigent sans session, `/livreurs/candidature` reste accessible.
+
+**Limites :**
+- migration non appliquée et aucun test contre le Supabase hébergé ;
+- pas de notifications temps réel, de suivi GPS, de preuve photo/signature ;
+- pas de tarif de livraison ni de paiement en ligne ;
+- le profil livreur reste dans `courier_applications` (pas de table `courier_profiles`) ;
+- un compte porte un rôle applicatif principal ; vendeur et livreur ne cumulent pas les deux espaces ;
+- l'historique des statuts de commande est réservé à l'administration ;
+- checkout toujours désactivé par défaut.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

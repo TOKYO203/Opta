@@ -112,6 +112,7 @@ export type AdminCourierApplication = {
   experience: string | null;
   pilot_zone: string;
   status: string;
+  applicant_user_id: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -143,6 +144,18 @@ export type AdminOrder = {
 export type AdminOrderItem = {
   order_id: string;
   quantity: number;
+};
+
+export type AdminOrderDetailItem = {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  seller_profile_id: string | null;
+  title_snapshot: string;
+  unit_price_mga: number;
+  quantity: number;
+  origin_snapshot: string;
+  created_at: string;
 };
 
 export type AdminProductSubmission = {
@@ -190,8 +203,21 @@ export type AdminDeliveryMission = {
   courier_application_id: string | null;
   status: string;
   cod_collected_mga: number | null;
+  assigned_at: string | null;
+  completed_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type AdminOrderStatusHistory = {
+  id: string;
+  order_id: string;
+  from_status: string | null;
+  to_status: string;
+  changed_by: string | null;
+  source: string;
+  reason: string | null;
+  created_at: string;
 };
 
 export type AdminAuditEvent = {
@@ -264,12 +290,12 @@ export const QUALITY_RESULT_LABELS: Record<string, string> = {
 };
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
-  draft: "Brouillon",
+  draft: "En attente",
   confirmed: "Confirmée",
   quality_control: "Contrôle qualité",
-  prepared: "Préparée",
-  assigned: "Assignée au livreur",
-  out_for_delivery: "En cours de livraison",
+  prepared: "En préparation",
+  assigned: "Prête à expédier",
+  out_for_delivery: "En livraison",
   delivered: "Livrée",
   payment_received: "Paiement reçu",
   refunded: "Remboursée",

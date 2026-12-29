@@ -55,6 +55,11 @@ const sellerPublicationMigration = readFileSync(
   "utf8",
 );
 
+const deliveryMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228190000_delivery_operations.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -300,4 +305,81 @@ test("seller order view never exposes buyer identity or address", () => {
   assert.doesNotMatch(body, /customer_name|customer_phone|delivery_address/i);
   assert.match(sellerPublicationMigration, /product_id, seller_profile_id/i);
   assert.match(sellerPublicationMigration, /v_product\.seller_profile_id/i);
+});
+
+test("courier accounts and missions are owner-scoped", () => {
+  assert.match(deliveryMigration, /add column if not exists applicant_user_id/i);
+  assert.match(deliveryMigration, /Anon can submit courier applications/i);
+  assert.match(deliveryMigration, /Authenticated can submit their courier application/i);
+  assert.match(deliveryMigration, /Users can read their courier application/i);
+  assert.match(deliveryMigration, /Couriers can read their own missions/i);
+  assert.match(deliveryMigration, /current_courier_application_id\(\)/i);
+  assert.match(deliveryMigration, /courier_applications_link_applicant/i);
+  assert.match(deliveryMigration, /p\.role = 'courier'/i);
+  assert.match(deliveryMigration, /public\.profiles\.role = 'admin'/i);
+  assert.match(deliveryMigration, /revoke all on function public\.courier_list_missions/i);
+  assert.match(deliveryMigration, /grant execute on function public\.courier_update_profile/i);
+});
+
+test("order transitions are permission-checked, constrained and persisted", () => {
+  assert.match(deliveryMigration, /'orders\.write'/i);
+  const transitionStart = deliveryMigration.indexOf(
+    "create or replace function public.admin_transition_order_status(",
+  );
+  assert.notEqual(transitionStart, -1);
+  const transitionBody = deliveryMigration.slice(
+    transitionStart,
+    deliveryMigration.indexOf("$$;", transitionStart),
+  );
+  assert.match(transitionBody, /security definer/i);
+  assert.match(transitionBody, /has_admin_permission\('orders\.write'\)/i);
+  assert.match(transitionBody, /Invalid order status transition/i);
+  assert.match(transitionBody, /A reason is required for this transition/i);
+  assert.match(transitionBody, /update public\.orders/i);
+  assert.match(transitionBody, /admin_log_event/i);
+  assert.match(deliveryMigration, /create table if not exists public\.order_status_history/i);
+  assert.match(deliveryMigration, /create trigger orders_record_status_history/i);
+  assert.match(deliveryMigration, /after insert or update of status on public\.orders/i);
+  assert.match(deliveryMigration, /Admins can read order status history/i);
+  assert.match(deliveryMigration, /revoke all on function public\.admin_transition_order_status/i);
+});
+
+test("courier missions are assigned and advanced only by authorised owners", () => {
+  const assignStart = deliveryMigration.indexOf(
+    "create or replace function public.admin_assign_delivery_mission(",
+  );
+  assert.notEqual(assignStart, -1);
+  const assignBody = deliveryMigration.slice(
+    assignStart,
+    deliveryMigration.indexOf("$$;", assignStart),
+  );
+  assert.match(assignBody, /has_admin_permission\('orders\.write'\)/i);
+  assert.match(assignBody, /has_admin_permission\('couriers\.write'\)/i);
+  assert.match(assignBody, /An approved courier application is required/i);
+  assert.match(assignBody, /Courier account is not linked/i);
+  assert.match(assignBody, /p\.role = 'courier'/i);
+  assert.match(assignBody, /active mission cannot be reassigned/i);
+  assert.match(assignBody, /admin_log_event/i);
+
+  const updateStart = deliveryMigration.indexOf(
+    "create or replace function public.courier_update_mission_status(",
+  );
+  assert.notEqual(updateStart, -1);
+  const updateBody = deliveryMigration.slice(
+    updateStart,
+    deliveryMigration.indexOf("$$;", updateStart),
+  );
+  assert.match(updateBody, /current_courier_application_id\(\)/i);
+  assert.match(updateBody, /Mission not found/i);
+  assert.match(updateBody, /Invalid mission status transition/i);
+  assert.match(updateBody, /for update/i);
+  assert.match(updateBody, /set_config\('app\.order_transition_source', 'courier'/i);
+  assert.match(deliveryMigration, /revoke all on function public\.admin_assign_delivery_mission/i);
+  assert.match(deliveryMigration, /revoke all on function public\.courier_update_mission_status/i);
+});
+
+test("delivery operations do not invent fees or payment amounts", () => {
+  assert.doesNotMatch(deliveryMigration, /delivery_fee|shipping_fee|delivery_price/i);
+  assert.doesNotMatch(deliveryMigration, /cod_collected_mga\s*=/i);
+  assert.doesNotMatch(deliveryMigration, /set status\s*=\s*'payment_received'/i);
 });

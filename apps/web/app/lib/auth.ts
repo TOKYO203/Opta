@@ -145,10 +145,14 @@ export function getAuthCookies(request: Request): { accessToken?: string; refres
  * but it is never used for authorization. All protected loaders and actions
  * continue to verify the HttpOnly session cookies on the server.
  */
+export function sessionHintCookieForRole(role: string | null | undefined): string {
+  const hint = role === "admin" || role === "seller" || role === "courier" ? role : "user";
+  return `opta_session_hint=${hint}; Path=/; SameSite=Lax; Max-Age=2592000; Secure`;
+}
+
 function sessionHintCookie(session: AuthSession, roleOverride?: string | null): string {
   const role = roleOverride === undefined ? session.user.appMetadata?.role : roleOverride;
-  const hint = role === "admin" || role === "seller" ? role : "user";
-  return `opta_session_hint=${hint}; Path=/; SameSite=Lax; Max-Age=2592000; Secure`;
+  return sessionHintCookieForRole(role);
 }
 
 export function setAuthCookies(session: AuthSession, roleOverride?: string | null): [string, string, string] {

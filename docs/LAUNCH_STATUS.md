@@ -16,6 +16,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Espace vendeur — branche `feat/seller-space` :** candidature liée au compte, validation administratrice avec activation du rôle vendeur, profil vendeur, brouillons produits avec photos privées, validation/refus motivés, publication catalogue après validation et commandes vendeur limitées aux lignes autorisées. Les migrations `20261228180000_seller_space.sql` et `20261228181000_seller_publication_orders.sql` restent **non appliquées**. Le cycle complet passe en PGlite. Voir [SELLER_SPACE.md](SELLER_SPACE.md).
 
+> **Livraisons et opérations — branche `feat/delivery-operations` :** candidature livreur liée au compte, activation administrative, espace livreur et missions propres, attribution d'un livreur depuis le détail de commande, transitions contrôlées et historique des statuts. La migration `20261228190000_delivery_operations.sql` reste **non appliquée**. Aucun tarif de livraison ni paiement n'est simulé. Voir [DELIVERY_OPERATIONS.md](DELIVERY_OPERATIONS.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
@@ -37,12 +39,13 @@ Date de mise à jour : 28 décembre 2026
 | Authentification | Inscription, connexion et déconnexion présentes ; cycle de refresh, CSRF et récupération complète à finaliser |
 | Panier | LocalStorage côté navigateur, ajout/modification/retrait/vidage et persistance ; données client non fiables pour le calcul d'une commande |
 | Checkout | Désactivé par défaut ; moteur transactionnel et formulaire prêts derrière `OPTA_CHECKOUT_ENABLED`, non activés en production |
-| Commandes, historique et suivi | Historique propriétaire authentifié implémenté et testé en PGlite ; suivi public par référence/téléphone toujours suspendu |
+| Commandes, historique et suivi | Historique propriétaire authentifié et workflow administrateur des statuts implémentés et testés en PGlite ; suivi public par référence/téléphone toujours suspendu |
 | Avis | Lecture présente ; écriture suspendue en attendant achat vérifié et modération |
 | Wishlist | Interface présente ; migration renforcée versionnée mais non appliquée en production |
 | Vendeur | Candidature, profil, brouillons, photos, soumission, validation administrative et commandes autorisées implémentés ; migrations non appliquées |
-| Administration | Interface présente ; contrôle de rôle sur loader, mais actions métier et autorisation serveur à compléter |
-| Logistique, remboursements et COD | Schéma et migrations de travail à tester ; pas de service opérationnel prêt pour production |
+| Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations non appliquées |
+| Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations non appliquées |
+| Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma de travail non appliqué en production |
 
 ## Changements récents sur PR #9
 

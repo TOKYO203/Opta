@@ -59,7 +59,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
         limit: "500",
       }),
       adminSelect<AdminCourierApplication>(auth, "courier_applications", {
-        select: "id,reference,full_name,phone,email,transport,zones,availability,experience,pilot_zone,status,created_at,updated_at",
+        select: "id,reference,full_name,phone,email,transport,zones,availability,experience,pilot_zone,status,applicant_user_id,created_at,updated_at",
         order: "created_at.desc",
         limit: "500",
       }),

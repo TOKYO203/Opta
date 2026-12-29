@@ -41,12 +41,12 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   try {
     const [applications, missions] = await Promise.all([
       adminSelect<AdminCourierApplication>(auth, "courier_applications", {
-        select: "id,reference,full_name,phone,email,transport,zones,availability,experience,pilot_zone,status,created_at,updated_at",
+        select: "id,reference,full_name,phone,email,transport,zones,availability,experience,pilot_zone,status,applicant_user_id,created_at,updated_at",
         order: "created_at.desc",
         limit: "500",
       }),
       adminSelect<AdminDeliveryMission>(auth, "delivery_missions", {
-        select: "id,order_id,courier_application_id,status,cod_collected_mga,created_at,updated_at",
+        select: "id,order_id,courier_application_id,status,cod_collected_mga,assigned_at,completed_at,created_at,updated_at",
         order: "created_at.desc",
         limit: "100",
       }),
@@ -127,7 +127,7 @@ export default function AdminCouriersPage() {
     <>
       <PageHeader
         title="Livreurs"
-        description="Examinez les candidatures livreurs et consultez les missions de livraison enregistrées. Une candidature approuvée ne crée pas automatiquement un accès au back-office."
+        description="Examinez les candidatures livreurs et consultez les missions de livraison. Une candidature approuvée active l'espace livreur du compte lié ; les missions s'attribuent depuis le détail d'une commande."
       />
 
       <ActionFeedback data={actionData} />
@@ -195,6 +195,12 @@ export default function AdminCouriersPage() {
                         <p><strong>Zones :</strong> {application.zones}</p>
                         <p><strong>Disponibilité :</strong> {application.availability}</p>
                         {application.experience ? <p><strong>Expérience :</strong> {application.experience}</p> : null}
+                        <p>
+                          <strong>Compte utilisateur :</strong>{" "}
+                          {application.applicant_user_id
+                            ? "candidature liée, activation automatique de l'espace livreur à l'approbation"
+                            : "candidature anonyme, aucun compte à activer automatiquement"}
+                        </p>
                       </details>
                     </td>
                     <td><StatusBadge value={application.status} labels={APPLICATION_STATUS_LABELS} /></td>
@@ -272,7 +278,11 @@ export default function AdminCouriersPage() {
                 {missions.map((mission) => (
                   <tr key={mission.id}>
                     <td><code>{shortId(mission.id)}</code></td>
-                    <td><code>{shortId(mission.order_id)}</code></td>
+                    <td>
+                      <Link className="admin-text-link" to={`/admin/commandes/${mission.order_id}`}>
+                        <code>{shortId(mission.order_id)}</code>
+                      </Link>
+                    </td>
                     <td><code>{shortId(mission.courier_application_id)}</code></td>
                     <td><StatusBadge value={mission.status} labels={DELIVERY_STATUS_LABELS} /></td>
                     <td>{formatMga(mission.cod_collected_mga)}</td>

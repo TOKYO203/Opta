@@ -130,6 +130,7 @@ jobs:
           check_route "/panier" /tmp/opta-cart.html "Mon panier"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/tableau-de-bord)" = "302"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/soumettre-produit)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/livreur/tableau-de-bord)" = "302"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media-submission/00000000-0000-4000-8000-000000000000)" = "404"
           check_route "/wishlist" /tmp/opta-wishlist.html "Ma wishlist"
           check_route "/checkout" /tmp/opta-checkout.html "Commande temporairement indisponible"
@@ -142,7 +143,7 @@ jobs:
           check_route "/commande/OPTA-TEST" /tmp/opta-order-info.html "OPTA-TEST"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/historique-commandes)" = "302"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/route-inexistante)" = "404"
-          for admin_path in /admin /admin/produits /admin/produits/nouveau /admin/produits/00000000-0000-4000-8000-000000000000 /admin/commandes /admin/utilisateurs /admin/vendeurs /admin/livreurs /admin/categories /admin/demandes /admin/historique; do
+          for admin_path in /admin /admin/produits /admin/produits/nouveau /admin/produits/00000000-0000-4000-8000-000000000000 /admin/commandes /admin/commandes/00000000-0000-4000-8000-000000000000 /admin/utilisateurs /admin/vendeurs /admin/livreurs /admin/categories /admin/demandes /admin/historique; do
             test "$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:4173$admin_path")" = "302"
           done
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media-admin/00000000-0000-4000-8000-000000000000)" = "302"

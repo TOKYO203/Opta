@@ -51,8 +51,8 @@ export async function getOrder(_env: unknown, _reference: string): Promise<Order
 export async function getDeliveryMission(_env: unknown, _orderId: string): Promise<DeliveryMission | null> { return null; }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  draft: "Brouillon", confirmed: "Confirmée", quality_control: "Contrôle qualité", prepared: "Préparée",
-  assigned: "Assignée au livreur", out_for_delivery: "En cours de livraison", delivered: "Livrée",
+  draft: "En attente", confirmed: "Confirmée", quality_control: "Contrôle qualité", prepared: "En préparation",
+  assigned: "Prête à expédier", out_for_delivery: "En livraison", delivered: "Livrée",
   payment_received: "Paiement reçu", refunded: "Remboursée", cancelled: "Annulée", disputed: "Litige",
 };
 export const DELIVERY_STATUS_LABELS: Record<string, string> = {

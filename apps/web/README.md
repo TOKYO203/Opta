@@ -19,6 +19,8 @@ Application web OPTA en cours de construction.
 - `/historique-commandes` : historique privé des commandes du propriétaire.
 - `/vendeur/tableau-de-bord` : profil, publications et commandes du vendeur.
 - `/vendeur/soumettre-produit` : brouillons, photos et soumission produit.
+- `/livreur/tableau-de-bord` : profil, missions attribuées et historique du livreur.
+- `/admin/commandes/:id` : détail de commande, attribution de livreur et suivi des statuts.
 - `/healthz` : vérification de disponibilité.
 
 ## Commandes
@@ -27,7 +29,7 @@ Depuis ce dossier :
 
 - `npm ci` : installer les dépendances depuis le lockfile versionné.
 - `npm install` : mettre à jour le lockfile après un changement volontaire des dépendances.
-- `npm test` : exécuter les tests de non-régression (catalogue, panier, commandes et pages produit).
+- `npm test` : exécuter les tests de non-régression (catalogue, panier, commandes, vendeur, livraison et pages produit).
 - `npm run dev` : démarrer le développement local.
 - `npm run typecheck` : générer les types React Router puis vérifier TypeScript.
 - `npm run build` : compiler l'application.
@@ -50,6 +52,7 @@ créée. Ne pas l'activer avant d'avoir appliqué et testé les migrations
 `20261227163000`, `20261228100000` et `20261228170000`.
 
 L'espace vendeur dépend des migrations `20261228180000` et `20261228181000`.
+L'espace livreur et le workflow de commande dépendent de la migration `20261228190000`.
 
 Ne jamais configurer une clé `service_role` dans les variables d'environnement publiques.
 Sans ces variables, les formulaires restent visibles mais retournent explicitement que l'enregistrement n'est pas activé.

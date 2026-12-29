@@ -53,6 +53,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Fiche produit](docs/PRODUCT_DETAIL.md)
 - [Panier et commandes](docs/CART_AND_ORDERS.md)
 - [Espace vendeur](docs/SELLER_SPACE.md)
+- [Livraisons et opérations de commande](docs/DELIVERY_OPERATIONS.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
 
 ## État du projet — 27 décembre 2026

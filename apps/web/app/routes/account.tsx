@@ -1,6 +1,13 @@
 import { Link, useLoaderData, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { resolveAuthUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
+import {
+  resolveAuthUser,
+  getAuthCookies,
+  clearAuthCookies,
+  signOut,
+  sameOrigin,
+  sessionHintCookieForRole,
+} from "../lib/auth";
 import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/account";
 
@@ -26,6 +33,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const headers = new Headers();
   for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
   const profile = accessToken ? await getProfile(env, accessToken, user.id) : null;
+  if (profile) headers.append("Set-Cookie", sessionHintCookieForRole(profile.role));
   return data({ user, profile, configured: true }, { headers });
 }
 
@@ -77,16 +85,36 @@ export default function AccountPage() {
               Ouvrir l'espace vendeur
             </Link>
           </section>
-        ) : profile?.role === "customer" ? (
+        ) : null}
+
+        {profile?.role === "courier" && profile.courier_application_id ? (
           <section className="account-section">
-            <h2>Vendre sur OPTA</h2>
+            <h2>Espace livreur</h2>
             <p className="application-note">
-              Vous souhaitez proposer des produits ? Déposez une candidature
-              vendeur depuis votre compte.
+              Consultez vos missions attribuées, préparez vos livraisons et
+              mettez à jour leur statut.
             </p>
-            <Link className="button button-light" to="/vendeurs/candidature">
-              Déposer une candidature
+            <Link className="button button-primary" to="/livreur/tableau-de-bord">
+              Ouvrir l'espace livreur
             </Link>
+          </section>
+        ) : null}
+
+        {profile?.role === "customer" ? (
+          <section className="account-section">
+            <h2>Partenariats</h2>
+            <p className="application-note">
+              Vous souhaitez proposer des produits ou effectuer des livraisons ?
+              Déposez une candidature depuis votre compte pour lier votre dossier.
+            </p>
+            <div className="account-actions">
+              <Link className="button button-light" to="/vendeurs/candidature">
+                Candidature vendeur
+              </Link>
+              <Link className="button button-light" to="/livreurs/candidature">
+                Candidature livreur
+              </Link>
+            </div>
           </section>
         ) : null}
 

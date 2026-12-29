@@ -7,7 +7,7 @@ type SiteHeaderProps = {
   cta?: { to: string; label: string };
 };
 
-type SessionHint = "user" | "seller" | "admin" | null;
+type SessionHint = "user" | "seller" | "courier" | "admin" | null;
 
 function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
   event.currentTarget.closest("details")?.removeAttribute("open");
@@ -36,7 +36,7 @@ export function SiteHeader({
       .find((c) => c.startsWith("opta_session_hint="))
       ?.slice("opta_session_hint=".length);
     setSessionHint(
-      rawHint === "user" || rawHint === "seller" || rawHint === "admin"
+      rawHint === "user" || rawHint === "seller" || rawHint === "courier" || rawHint === "admin"
         ? rawHint
         : null,
     );
@@ -60,6 +60,9 @@ export function SiteHeader({
               <NavLink to="/historique-commandes">Commandes</NavLink>
               {sessionHint === "seller" ? (
                 <NavLink to="/vendeur/tableau-de-bord">Espace vendeur</NavLink>
+              ) : null}
+              {sessionHint === "courier" ? (
+                <NavLink to="/livreur/tableau-de-bord">Espace livreur</NavLink>
               ) : null}
               {sessionHint === "admin" ? (
                 <NavLink to="/admin">Administration</NavLink>
@@ -94,6 +97,9 @@ export function SiteHeader({
                 <Link to="/historique-commandes" onClick={closeMobileMenu}>Commandes</Link>
                 {sessionHint === "seller" ? (
                   <Link to="/vendeur/tableau-de-bord" onClick={closeMobileMenu}>Espace vendeur</Link>
+                ) : null}
+                {sessionHint === "courier" ? (
+                  <Link to="/livreur/tableau-de-bord" onClick={closeMobileMenu}>Espace livreur</Link>
                 ) : null}
                 {sessionHint === "admin" ? (
                   <Link to="/admin" onClick={closeMobileMenu}>Administration</Link>

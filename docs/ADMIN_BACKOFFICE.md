@@ -19,7 +19,8 @@ Le point d'entrée est `/admin`. L'ancienne adresse `/admin/tableau-de-bord` red
 | `/admin/produits` | Liste des produits | Recherche, filtre de statut, publication/suspension et accès à l'éditeur |
 | `/admin/produits/nouveau` | Éditeur de publication | Photos multiples, prix, remise, catégorie, stock, variantes, aperçu en direct |
 | `/admin/produits/:id` | Modification d'un produit | Mise à jour, publication, dépublication, archivage et suppression confirmée |
-| `/admin/commandes` | Liste des commandes et nombre d'articles | Recherche, filtre de statut, lecture seule |
+| `/admin/commandes` | Liste des commandes et nombre d'articles | Recherche, filtre de statut, accès au détail |
+| `/admin/commandes/:id` | Détail d'une commande | Attribution d'un livreur, transitions de statut et historique |
 | `/admin/utilisateurs` | Comptes et rôles | Attribution des rôles client, vendeur, livreur ou administrateur |
 | `/admin/vendeurs` | Candidatures vendeurs et profils vendeurs | Examen, approbation, refus, demande d'information |
 | `/admin/livreurs` | Candidatures livreurs et dernières missions | Examen, approbation, refus, demande d'information |
@@ -49,6 +50,7 @@ Les rôles vendeur et livreur sont lus dans le profil serveur ; les routes vende
 - Le rôle est lu dans `public.profiles`, jamais dans un champ modifiable par l'utilisateur.
 - Chaque RPC de mutation vérifie une permission explicite :
   - `products.write`
+  - `orders.write`
   - `categories.write`
   - `users.write`
   - `sellers.write`
@@ -76,6 +78,8 @@ Les rôles vendeur et livreur sont lus dans le profil serveur ; les routes vende
 | `admin_update_user_profile` | Rôle, profil vendeur et candidature livreur |
 | `admin_update_partner_application` | Décision sur une candidature vendeur ou livreur |
 | `admin_review_product_submission` | Validation, refus ou demande de correction d'une fiche produit vendeur |
+| `admin_transition_order_status` | Transitions contrôlées du statut d'une commande |
+| `admin_assign_delivery_mission` | Attribution ou réattribution d'un livreur actif |
 
 ## 5. Interface
 
@@ -88,9 +92,9 @@ Les rôles vendeur et livreur sont lus dans le profil serveur ; les routes vende
 
 ## 6. Vérifications
 
-- `npm test` : **48 tests, 48 réussites** (dont les tests d'intégration PostgreSQL/PGlite de publication, d'images, de commandes et d'espace vendeur) ;
+- `npm test` : **54 tests, 54 réussites** (dont les tests d'intégration PostgreSQL/PGlite de publication, d'images, de commandes, d'espace vendeur et de livraison) ;
 - `npm run check` : tests, typecheck, build client/SSR et dry-run Wrangler réussis ;
-- analyse syntaxique SQL avec `pglast` : les 14 migrations passent ;
+- analyse syntaxique SQL avec `pglast` : les 15 migrations passent ;
 - smoke tests SSR : routes publiques en 200, routes admin non authentifiées en 302 vers `/connexion`, `/admin/tableau-de-bord` en 302 vers `/admin`, route inconnue en 404 ;
 - aucune erreur serveur dans les journaux du preview ;
 - aucun changement de production.
