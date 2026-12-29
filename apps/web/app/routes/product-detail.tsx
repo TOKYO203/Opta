@@ -10,7 +10,8 @@ import type { Review } from "../lib/reviews";
 import { isProductQuantityValid, parseProductQuantity } from "../lib/product-quantity";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
-import { RelatedProductCard } from "../components/related-product-card";
+import { ProductCard } from "../components/product-card";
+import { DemoNotice } from "../components/demo-notice";
 import type { Route } from "./+types/product-detail";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -71,7 +72,7 @@ function ProductPageShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main className="container" id="main-content" tabIndex={-1}>
+      <main className="container mkt-page mkt-product-page" id="main-content" tabIndex={-1}>
         {children}
       </main>
       <SiteFooter />
@@ -85,6 +86,8 @@ export default function ProductDetailPage() {
     images,
     variants,
     similar,
+    category,
+    sellerName,
     configured,
     error,
     publicSupabaseConfig,
@@ -272,13 +275,15 @@ export default function ProductDetailPage() {
   return (
     <ProductPageShell>
       <section className="product-detail" aria-label="Détail du produit">
-        <nav className="product-breadcrumb" aria-label="Fil d'Ariane">
+        <nav className="mkt-breadcrumb" aria-label="Fil d'Ariane">
           <Link to="/">Accueil</Link>
           <span aria-hidden="true">/</span>
           <Link to="/catalogue">Catalogue</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{product.name}</span>
         </nav>
+
+        {product.is_demo ? <DemoNotice /> : null}
 
         <div className="product-detail-grid">
           <div className="product-detail-media">
@@ -313,11 +318,16 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="product-detail-info">
-            <p className="product-card-origin">
-              {originLabels[product.origin] ?? product.origin}
-              {" · "}
-              {product.product_type === "kit" ? "Kit" : "Article"}
-            </p>
+            <div className="mkt-pd-meta">
+              {category ? (
+                <Link to={`/catalogue?categorie=${encodeURIComponent(category.slug)}`}>
+                  {category.name}
+                </Link>
+              ) : null}
+              <span>{originLabels[product.origin] ?? product.origin}</span>
+              <span>{product.product_type === "kit" ? "Kit" : "Article"}</span>
+              {product.is_demo ? <span className="mkt-badge mkt-badge-demo">Démo</span> : null}
+            </div>
             <h1>{product.name}</h1>
             {product.short_description ? (
               <p className="product-detail-short">{product.short_description}</p>
@@ -347,6 +357,10 @@ export default function ProductDetailPage() {
                   : "Ce produit n'est pas disponible actuellement."}
               </span>
             </div>
+
+            <p className="mkt-pd-seller">
+              Vendu par <strong>{sellerName ?? "OPTA"}</strong>
+            </p>
 
             {variants.length > 0 ? (
               <div className="product-detail-variants">
@@ -461,46 +475,38 @@ export default function ProductDetailPage() {
         ) : null}
 
         {similar.length > 0 ? (
-          <section className="product-related" aria-labelledby="product-related-title">
-            <div className="product-related-heading">
+          <section className="mkt-home-section mkt-product-similar" aria-labelledby="product-related-title">
+            <header className="mkt-section-heading">
               <div>
-                <p className="section-kicker">À découvrir</p>
+                <p className="mkt-section-kicker">À découvrir</p>
                 <h2 id="product-related-title">Produits similaires</h2>
               </div>
-              <Link className="text-link" to="/catalogue">Tout le catalogue</Link>
-            </div>
-            <div className="related-grid">
+              <Link className="mkt-section-link" to="/catalogue">Tout le catalogue <span aria-hidden="true">→</span></Link>
+            </header>
+            <div className="mkt-product-grid">
               {similar.map((related) => (
-                <RelatedProductCard key={related.id} product={related} />
+                <ProductCard key={related.id} product={related} />
               ))}
             </div>
           </section>
         ) : null}
 
-        <div className="product-detail-reviews">
-          <h2>Avis clients</h2>
-          {reviews.length > 0 ? (
-            <>
-              <p className="product-detail-average">{averageRating(reviews)} / 5 étoiles</p>
-              <div className="product-detail-reviews-list">
-                {reviews.map((review) => (
-                  <div className="product-detail-review-item" key={review.id}>
-                    <p><strong>{review.userName}</strong> {ratingStars(review.rating)}</p>
-                    {review.comment ? <p>{review.comment}</p> : null}
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="application-note">Aucun avis client pour le moment.</p>
-          )}
-          <p className="application-note">
-            La publication des avis est temporairement suspendue jusqu'à
-            l'activation de la vérification d'achat.
-          </p>
-        </div>
+        {reviews.length > 0 ? (
+          <section className="mkt-product-reviews" aria-labelledby="product-reviews-title">
+            <h2 id="product-reviews-title">Avis clients</h2>
+            <p className="product-detail-average">{averageRating(reviews)} / 5 étoiles</p>
+            <div className="product-detail-reviews-list">
+              {reviews.map((review) => (
+                <div className="product-detail-review-item" key={review.id}>
+                  <p><strong>{review.userName}</strong> {ratingStars(review.rating)}</p>
+                  {review.comment ? <p>{review.comment}</p> : null}
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
-        <Link className="button button-light" to="/catalogue">
+        <Link className="mkt-button mkt-button-secondary" to="/catalogue">
           Retour au catalogue
         </Link>
       </section>

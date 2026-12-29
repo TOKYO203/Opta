@@ -26,7 +26,7 @@ export default function Privacy() {
 
   return (
     <>
-      <SiteHeader cta={{ to: "/", label: "Accueil" }} />
+      <SiteHeader />
 
       <main className="container application-page privacy-page" id="main-content" tabIndex={-1}>
         <a className="text-link application-back" href="/vendeurs">← Retour à l'espace vendeurs</a>

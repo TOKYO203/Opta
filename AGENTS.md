@@ -1,8 +1,10 @@
 # OPTA — instructions and handoff for AI agents
 
-> This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-28; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
+> This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-29; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
 
-> **État courant — 28 décembre 2026 :** PR #10 fusionnée, Worker `opta` déployé, **17 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`) est invité avec le rôle `admin` en base ; son email est en attente de vérification. Le lancement commercial reste **NO-GO** (0 catégorie, 0 produit publié, checkout désactivé). Voir `docs/LAUNCH_STATUS.md`.
+> **État courant — 29 décembre 2026 :** production au commit `679a078`, Worker `opta` déployé, **17 migrations Supabase appliquées**, contact confidentialité officiel configuré et formulaires de pré-candidature actifs. Le premier administrateur (`onjaandrianantenainafetramandr@gmail.com`, user id `b57bc6a9-a2cc-48a9-b632-34a9551994e3`) a le rôle `admin` en base et son email est désormais confirmé ; **aucun mot de passe n'a encore été défini par le propriétaire** (dernier email de récupération envoyé). Le lancement commercial reste **NO-GO** (0 catégorie, 0 produit publié, checkout désactivé). Voir `docs/LAUNCH_STATUS.md`.
+
+> **Objectif 17 — 29 décembre 2026 (local, non déployé) :** vitrine marketplace refondue (header/footer, accueil, catalogue filtré/trié/paginé, fiche produit, cartes produits), catalogue de démonstration de 58 produits fictifs dans 9 catégories avec 58 visuels CC0/PD, migration `20261229130000_marketplace_demo_catalogue.sql` et seed `supabase/seed/demo_catalogue.sql`. La migration et le seed **ne sont pas appliqués en production** ; aucun push, déploiement ou changement de secret n'a été effectué pour ce lot. `npm run check` est vert (89 tests), et les captures 1920/1440/1366/768/390/360 ne montrent aucun débordement horizontal. Voir `docs/DEMO_CATALOGUE.md`.
 
 ## 1. Read first
 
@@ -795,3 +797,40 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - `npm test` : 84 réussites ; CI `52386232223` verte ; tests et build validés avant déploiement.
 
 **En attente :** acceptation de l'invitation et définition du mot de passe par le propriétaire, puis validation réelle de la connexion, du back-office et du cycle produit de test. Aucun mot de passe n'a été créé ou partagé ; `service_role` n'a jamais été affichée.
+
+## 35. Objectif 17 — marketplace, catalogue de démonstration et refonte vitrine — 29 décembre 2026
+
+**État de départ vérifié :** `main` au commit `679a078` (dernier déploiement production connu), 17 migrations appliquées en production, 0 catégorie et 0 produit publié. Le lot ci-dessous est **local, non poussé et non déployé**.
+
+**Refonte vitrine :**
+- `site-header.tsx` : header sur deux niveaux (barre utilitaire, logo, recherche centrale, compte/commandes/panier, navigation catégories dynamique depuis `loadHeaderCategories`, menu mobile).
+- `site-footer.tsx` : footer à quatre colonnes avec catégories dynamiques.
+- `home.tsx` : introduction discrète, recherche, notice démonstration, nouveautés, sélection, catégories, offres et catalogue général ; sections alimentées par `loadMarketplaceHome`.
+- `catalogue.tsx` : recherche serveur, filtres catégorie/prix/disponibilité, tris réels, pagination et filtres mobiles ; `loadCataloguePage`.
+- `product-card.tsx` : carte produit commune au fil, au catalogue et aux produits similaires ; badges Démo/promotion, disponibilité, ajout panier.
+- `product-detail.tsx` : catégorie, vendeur public, notice démo, galerie, panier et similaires ; les avis ne s'affichent que s'il en existe.
+- `marketplace.css` : couche design marketplace (palette vert profond/neutre, typographie sans-serif, grille 5/4/3/2 colonnes, responsive 1024/768/390/360).
+
+**Catalogue de démonstration :**
+- migration `supabase/migrations/20261229130000_marketplace_demo_catalogue.sql` : `is_demo`, `is_featured`, RPC `admin_set_product_flags`, RPC `admin_delete_demo_products`, trigger `prevent_demo_product_order`, RPC publique `public_seller_display_name` limitée aux vendeurs actifs avec produit publié.
+- seed `supabase/seed/demo_catalogue.sql` et manifeste `supabase/seed/demo_catalogue.json` : 9 catégories, 58 produits fictifs, 58 images, 5 produits mis en avant, 4 produits en rupture.
+- 58 fichiers `apps/web/public/demo/*.jpg` (1000 × 1000), générés par `scripts/build_demo_catalogue.py` depuis des fichiers Wikimedia Commons CC0/domaine public ; crédits dans `docs/DEMO_CATALOGUE_ASSETS.md`.
+- Back-office : filtre Nature, badges Démo/Mis en avant, encart de suppression massive avec confirmation, panneau Options d'affichage sur la fiche produit.
+- Nettoyage avant lancement : voir `docs/DEMO_CATALOGUE.md`.
+
+**Validation observée :**
+- `npm run check` : **89 tests, 89 réussites, 0 échec**, typecheck, build et `wrangler deploy --dry-run` réussis.
+- `apps/web/tests/demo-seed-db.test.ts` : migrations + seed exécutés deux fois dans PGlite, compteurs et idempotence vérifiés.
+- `apps/web/tests/product-publishing-db.test.ts` : flags, permissions, lecture publique et suppression massive sans toucher aux produits réels.
+- `apps/web/tests/orders-db.test.ts` : commande d'un produit de démonstration refusée, stock inchangé.
+- `pglast` : 18 migrations + seed syntaxiquement valides.
+- Vérification visuelle locale avec Supabase simulé : 1920/1440/1366/768/390/360, aucun débordement horizontal ; grilles 5/5/5/3/2/2 (accueil) et 4/3/2 (catalogue) ; menu mobile, ajout panier, filtre catégorie et recherche testés.
+- Captures avant/après : `.tmp-opta-screens/objectif17/`.
+
+**Production :** aucune migration appliquée, aucun seed appliqué, aucune donnée de production modifiée, aucun push, aucun déploiement, aucun secret modifié.
+
+**Décisions humaines requises :**
+1. Définir le mot de passe du compte administrateur avec le lien de récupération.
+2. Autoriser l'application de la 18e migration, puis du seed de démonstration.
+3. Autoriser le déploiement du Worker et la validation visuelle des routes publiques avec les données de démonstration.
+4. Avant lancement commercial : retirer les produits et visuels de démonstration, publier des produits réels et valider le checkout séparément.

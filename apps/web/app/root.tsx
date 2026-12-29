@@ -8,7 +8,23 @@ import {
 } from "react-router";
 import type { ReactNode } from "react";
 import type { Route } from "./+types/root";
+import { cloudflareContext } from "./lib/cloudflare-context";
+import { loadHeaderCategories } from "./lib/supabase";
 import "./app.css";
+import "./marketplace.css";
+
+export async function loader({ context, request }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const pathname = new URL(request.url).pathname;
+  if (
+    pathname.startsWith("/media")
+    || pathname.startsWith("/admin")
+    || pathname === "/healthz"
+  ) {
+    return { headerCategories: [] };
+  }
+  return { headerCategories: await loadHeaderCategories(env) };
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

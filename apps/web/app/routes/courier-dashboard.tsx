@@ -169,7 +169,7 @@ export default function CourierDashboard() {
 
   return (
     <>
-      <SiteHeader cta={{ to: "/catalogue", label: "Voir le catalogue" }} />
+      <SiteHeader />
 
       <main className="container courier-dashboard" id="main-content" tabIndex={-1}>
         <header className="courier-dashboard-header">

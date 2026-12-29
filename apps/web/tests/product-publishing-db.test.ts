@@ -345,6 +345,73 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     assert.equal(deleted.rows[0]?.count, 0);
     assert.equal(orphanImages.rows[0]?.count, 0);
     assert.equal(orphanVariants.rows[0]?.count, 0);
+
+    // Demo isolation: flagged products can be distinguished and removed in bulk
+    // without touching real products.
+    await actAs(db, adminId, "authenticated");
+    const realProduct = await db.query<{ id: string }>(
+      `select * from public.admin_save_product(
+        null, 'Produit réel test', 'produit-reel-test', 'Description réelle',
+        null, $1, 'individual', 'to_confirm', 1000, 0, 3, 'published',
+        '[]'::jsonb, '[]'::jsonb, null
+      )`,
+      [categoryId],
+    );
+    const demoProduct = await db.query<{ id: string }>(
+      `select * from public.admin_save_product(
+        null, 'Produit démo test', 'produit-demo-test', 'Description fictive',
+        null, $1, 'individual', 'to_confirm', 2000, 0, 3, 'published',
+        '[]'::jsonb, '[]'::jsonb, null
+      )`,
+      [categoryId],
+    );
+    const realProductId = realProduct.rows[0]?.id;
+    const demoProductId = demoProduct.rows[0]?.id;
+    assert.ok(realProductId);
+    assert.ok(demoProductId);
+
+    const flagged = await db.query<{ is_demo: boolean; is_featured: boolean }>(
+      "select is_demo, is_featured from public.admin_set_product_flags($1, true, true)",
+      [demoProductId],
+    );
+    assert.equal(flagged.rows[0]?.is_demo, true);
+    assert.equal(flagged.rows[0]?.is_featured, true);
+
+    await actAs(db, null, "anon");
+    const publicFlags = await db.query<{ is_demo: boolean; is_featured: boolean }>(
+      "select is_demo, is_featured from public.products where id = $1",
+      [demoProductId],
+    );
+    assert.equal(publicFlags.rows[0]?.is_demo, true);
+    assert.equal(publicFlags.rows[0]?.is_featured, true);
+
+    await actAs(db, customerId, "authenticated");
+    await assert.rejects(
+      db.query("select public.admin_set_product_flags($1, false, false)", [realProductId]),
+    );
+    await assert.rejects(
+      db.query("select public.admin_delete_demo_products(true)"),
+    );
+
+    await actAs(db, adminId, "authenticated");
+    await assert.rejects(
+      db.query("select public.admin_delete_demo_products(false)"),
+    );
+    const cleanup = await db.query<{
+      result: { deleted_count: number; image_paths: string[] };
+    }>("select public.admin_delete_demo_products(true) as result");
+    assert.equal(cleanup.rows[0]?.result.deleted_count, 1);
+
+    const remainingReal = await db.query<{ count: number }>(
+      "select count(*)::int as count from public.products where id = $1",
+      [realProductId],
+    );
+    const removedDemo = await db.query<{ count: number }>(
+      "select count(*)::int as count from public.products where id = $1",
+      [demoProductId],
+    );
+    assert.equal(remainingReal.rows[0]?.count, 1);
+    assert.equal(removedDemo.rows[0]?.count, 0);
   } finally {
     await db.exec("reset role").catch(() => {});
     await db.close();

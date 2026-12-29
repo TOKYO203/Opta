@@ -447,7 +447,10 @@ test("no mutating public function is granted to anon or public", () => {
       }
     }
   }
-  assert.deepEqual(grantedToAnon.sort(), ["is_published_product_image"]);
+  assert.deepEqual(grantedToAnon.sort(), [
+    "is_published_product_image",
+    "public_seller_display_name",
+  ]);
 });
 
 test("security-definer trigger functions are not exposed as RPCs", () => {
@@ -470,6 +473,14 @@ test("security-definer trigger functions are not exposed as RPCs", () => {
       ),
     );
   }
+  const demoMigration = allMigrations.find(
+    (migration) => migration.file === "20261229130000_marketplace_demo_catalogue.sql",
+  )?.sql;
+  assert.ok(demoMigration, "marketplace demo migration must exist");
+  assert.match(
+    demoMigration,
+    /revoke\s+all\s+on\s+function\s+public\.prevent_demo_product_order\(\)\s+from\s+public,\s*anon,\s*authenticated/i,
+  );
 });
 
 test("seller image deletion protection is independent of product publication RLS", () => {

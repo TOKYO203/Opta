@@ -48,6 +48,8 @@ export type AdminProduct = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  is_demo: boolean;
+  is_featured: boolean;
 };
 
 export type AdminProductImage = {

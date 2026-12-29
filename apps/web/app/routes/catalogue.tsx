@@ -1,10 +1,11 @@
-import { Link, useLoaderData, useSearchParams } from "react-router";
-import { useState } from "react";
+import { Form, Link, useLoaderData } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
-import { loadCatalogue } from "../lib/supabase";
+import { loadCataloguePage } from "../lib/supabase";
+import type { CataloguePageResult, CatalogueSort, CatalogueStockFilter } from "../lib/supabase";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
-import { addToCart } from "../lib/cart";
+import { ProductCard } from "../components/product-card";
+import { DemoNotice } from "../components/demo-notice";
 import type { Route } from "./+types/catalogue";
 
 export function meta({}: Route.MetaArgs) {
@@ -12,285 +13,348 @@ export function meta({}: Route.MetaArgs) {
     { title: "Catalogue — OPTA Madagascar" },
     {
       name: "description",
-      content: "Consultez les produits OPTA publiés et les collections en préparation.",
+      content: "Parcourez le catalogue OPTA : électronique, informatique, maison, mode et plus.",
     },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "OPTA Madagascar" },
     { property: "og:title", content: "Catalogue — OPTA Madagascar" },
     {
       property: "og:description",
-      content: "Les produits OPTA sont publiés après vérification. Le catalogue évolue au fil des sélections.",
+      content: "Tous les produits OPTA, avec prix en ariary, disponibilité et catégories.",
     },
     { name: "twitter:card", content: "summary" },
   ];
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
+function parsePrice(raw: string | null): number | null {
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  return loadCatalogue(env);
+  const url = new URL(request.url);
+  const stockRaw = url.searchParams.get("dispo");
+  const sortRaw = url.searchParams.get("tri");
+  const pageRaw = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
+
+  return loadCataloguePage(env, {
+    search: (url.searchParams.get("q") ?? "").trim().slice(0, 100),
+    categorySlug: (url.searchParams.get("categorie") ?? "").trim(),
+    minPrice: parsePrice(url.searchParams.get("min")),
+    maxPrice: parsePrice(url.searchParams.get("max")),
+    stock: stockRaw === "in" || stockRaw === "out" ? stockRaw : "all",
+    sort:
+      sortRaw === "price-asc" || sortRaw === "price-desc" || sortRaw === "name"
+        ? sortRaw
+        : "recent",
+    page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 1000) : 1,
+  });
 }
 
-function formatPrice(price: number | null, currency: string): string {
-  if (price === null) return "Prix à confirmer";
-  try {
-    return new Intl.NumberFormat("fr-FR").format(price) + " " + currency;
-  } catch {
-    return `${price} ${currency}`;
+const SORT_OPTIONS: Array<{ value: CatalogueSort; label: string }> = [
+  { value: "recent", label: "Nouveautés" },
+  { value: "price-asc", label: "Prix croissant" },
+  { value: "price-desc", label: "Prix décroissant" },
+  { value: "name", label: "Nom (A–Z)" },
+];
+
+const STOCK_OPTIONS: Array<{ value: CatalogueStockFilter; label: string }> = [
+  { value: "all", label: "Toutes disponibilités" },
+  { value: "in", label: "En stock" },
+  { value: "out", label: "Rupture de stock" },
+];
+
+function buildCatalogueHref(data: CataloguePageResult, page: number): string {
+  const params = new URLSearchParams();
+  if (data.search) params.set("q", data.search);
+  if (data.categorySlug) params.set("categorie", data.categorySlug);
+  if (data.minPrice !== null) params.set("min", String(data.minPrice));
+  if (data.maxPrice !== null) params.set("max", String(data.maxPrice));
+  if (data.stock !== "all") params.set("dispo", data.stock);
+  if (data.sort !== "recent") params.set("tri", data.sort);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/catalogue?${query}` : "/catalogue";
+}
+
+function buildPageItems(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 1) return [];
+  const pages = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
+  const items: Array<number | "ellipsis"> = [];
+  let previous = 0;
+  for (const page of pages) {
+    if (previous > 0 && page - previous > 1) items.push("ellipsis");
+    items.push(page);
+    previous = page;
   }
+  return items;
 }
 
-const originLabels: Record<string, string> = {
-  made_in_madagascar: "Fabriqué à Madagascar",
-  transformed_in_madagascar: "Transformé à Madagascar",
-  imported: "Importé",
-  to_confirm: "Origine à confirmer",
-};
+function FilterFields({ data }: { data: CataloguePageResult }) {
+  const categories = data.categories.filter((category) => category.is_active);
+  return (
+    <>
+      <fieldset className="mkt-filter-group">
+        <legend>Catégories</legend>
+        <label className="mkt-radio-row">
+          <input type="radio" name="categorie" value="" defaultChecked={data.categorySlug === ""} />
+          <span>Toutes</span>
+        </label>
+        {categories.map((category) => (
+          <label className="mkt-radio-row" key={category.id}>
+            <input
+              type="radio"
+              name="categorie"
+              value={category.slug}
+              defaultChecked={data.categorySlug === category.slug}
+            />
+            <span>{category.name}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="mkt-filter-group">
+        <legend>Prix (MGA)</legend>
+        <div className="mkt-price-fields">
+          <label>
+            Minimum
+            <input
+              type="number"
+              name="min"
+              min={0}
+              inputMode="numeric"
+              placeholder="0"
+              defaultValue={data.minPrice !== null ? String(data.minPrice) : ""}
+            />
+          </label>
+          <label>
+            Maximum
+            <input
+              type="number"
+              name="max"
+              min={0}
+              inputMode="numeric"
+              placeholder="Sans limite"
+              defaultValue={data.maxPrice !== null ? String(data.maxPrice) : ""}
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <label className="mkt-filter-select">
+        Disponibilité
+        <select name="dispo" defaultValue={data.stock}>
+          {STOCK_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <div className="mkt-filter-actions">
+        <button className="mkt-button" type="submit">Appliquer</button>
+        <Link className="mkt-filter-reset" to="/catalogue">Réinitialiser</Link>
+      </div>
+    </>
+  );
+}
+
+function CatalogueFilters({ data }: { data: CataloguePageResult }) {
+  return (
+    <Form
+      key={`filters-${data.search}-${data.categorySlug}-${data.minPrice}-${data.maxPrice}-${data.stock}`}
+      className="mkt-filter-form"
+      method="get"
+      action="/catalogue"
+    >
+      <input type="hidden" name="q" value={data.search} />
+      <FilterFields data={data} />
+    </Form>
+  );
+}
+
+function SortForm({ data }: { data: CataloguePageResult }) {
+  return (
+    <Form
+      key={`sort-${data.search}-${data.categorySlug}-${data.minPrice}-${data.maxPrice}-${data.stock}-${data.sort}`}
+      className="mkt-sort-form"
+      method="get"
+      action="/catalogue"
+    >
+      <input type="hidden" name="q" value={data.search} />
+      {data.categorySlug ? <input type="hidden" name="categorie" value={data.categorySlug} /> : null}
+      {data.minPrice !== null ? <input type="hidden" name="min" value={data.minPrice} /> : null}
+      {data.maxPrice !== null ? <input type="hidden" name="max" value={data.maxPrice} /> : null}
+      {data.stock !== "all" ? <input type="hidden" name="dispo" value={data.stock} /> : null}
+      <label>
+        Trier par
+        <select name="tri" defaultValue={data.sort}>
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" className="mkt-sort-submit">Trier</button>
+    </Form>
+  );
+}
 
 export default function Catalogue() {
-  const { categories, products, configured, error } = useLoaderData<typeof loader>();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const query = (searchParams.get("q") ?? "").trim().toLowerCase();
-  const activeCategory = searchParams.get("categorie") ?? "tous";
-
-  const [addingId, setAddingId] = useState<string | null>(null);
-
-  function handleAddToCart(product: any) {
-    if (product.stock_quantity <= 0 || product.price_mga === null) return;
-    setAddingId(product.id);
-    addToCart({
-      productId: product.id,
-      name: product.name,
-      slug: product.slug,
-      priceMga: product.price_mga,
-      currency: product.currency,
-      quantity: 1,
-      coverImageUrl: product.cover_image_url,
-      origin: product.origin,
-      productType: product.product_type,
-    });
-    setTimeout(() => setAddingId(null), 1500);
-  }
-
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory =
-      activeCategory === "tous" || product.category_id === activeCategory;
-    const haystack = `${product.name} ${product.short_description ?? ""}`.toLowerCase();
-    const matchesQuery = query === "" || haystack.includes(query);
-    return matchesCategory && matchesQuery;
-  });
-
-  function updateParam(key: string, value: string) {
-    const next = new URLSearchParams(searchParams);
-    if (value === "" || value === "tous") {
-      next.delete(key);
-    } else {
-      next.set(key, value);
-    }
-    setSearchParams(next);
-  }
+  const data = useLoaderData<typeof loader>();
+  const categories = data.categories.filter((category) => category.is_active);
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const selectedCategory = categories.find((category) => category.slug === data.categorySlug);
+  const hasFilters = Boolean(
+    data.search || data.categorySlug || data.minPrice !== null || data.maxPrice !== null
+      || data.stock !== "all",
+  );
+  const pageItems = buildPageItems(data.page, data.totalPages);
 
   return (
     <>
-      <SiteHeader cta={{ to: "/", label: "Accueil" }} />
+      <SiteHeader />
+      <main className="mkt-page mkt-catalogue-page" id="main-content" tabIndex={-1}>
+        <div className="container">
+          <nav className="mkt-breadcrumb" aria-label="Fil d'Ariane">
+            <Link to="/">Accueil</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Catalogue</span>
+          </nav>
 
-      <main className="container catalogue-page" id="main-content" tabIndex={-1}>
-        <p className="eyebrow"><span className="status-dot" /> Catalogue OPTA</p>
-        <h1>Des choix utiles.<br /><em>Pas de fausses promesses.</em></h1>
-        <p className="lead">
-          Les produits OPTA sont publiés après vérification. Consultez les
-          références disponibles, leur origine et leur prix en ariary.
-        </p>
-
-        <section className="catalogue-toolbar" aria-label="Recherche et filtres">
-          <form className="catalogue-search" method="get" action="/catalogue" role="search">
-            <label className="sr-only" htmlFor="catalogue-q">Rechercher un produit</label>
-            <input
-              id="catalogue-q"
-              name="q"
-              type="search"
-              placeholder="Rechercher un produit ou un kit"
-              defaultValue={searchParams.get("q") ?? ""}
-            />
-            <button className="button button-primary" type="submit">Rechercher</button>
-          </form>
-
-          <div className="catalogue-filters" role="group" aria-label="Filtrer par catégorie">
-            <button
-              type="button"
-              className={activeCategory === "tous" ? "filter-chip is-active" : "filter-chip"}
-              aria-pressed={activeCategory === "tous"}
-              onClick={() => updateParam("categorie", "tous")}
-            >
-              Tous
-            </button>
-            {categories.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                className={activeCategory === category.id ? "filter-chip is-active" : "filter-chip"}
-                aria-pressed={activeCategory === category.id}
-                onClick={() => updateParam("categorie", category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {error ? (
-          <section className="catalogue-status-panel" role="alert" aria-live="polite" aria-label="Catalogue indisponible">
+          <header className="mkt-catalogue-header">
             <div>
-              <span className="catalogue-status-label">Service indisponible</span>
-              <strong>Le catalogue ne peut pas être chargé</strong>
-              <p>
-                Les produits ne peuvent pas être vérifiés pour le moment. Cette
-                erreur ne signifie pas que le catalogue est vide.
+              <p className="mkt-eyebrow">Tout le catalogue</p>
+              <h1>Catalogue</h1>
+              <p className="mkt-catalogue-subtitle">
+                {selectedCategory
+                  ? `Produits de la catégorie ${selectedCategory.name}.`
+                  : "Parcourez les produits disponibles et affinez par catégorie, prix ou disponibilité."}
               </p>
-              <Link className="button button-light" to="/catalogue">Réessayer</Link>
             </div>
-          </section>
-        ) : filteredProducts.length > 0 ? (
-          <section className="product-grid" aria-labelledby="products-title">
-            <div className="catalogue-section-heading">
-              <p className="section-kicker">Produits publiés</p>
-              <h2 id="products-title">{filteredProducts.length} référence{filteredProducts.length > 1 ? "s" : ""}</h2>
-            </div>
-            <div className="product-card-grid">
-              {filteredProducts.map((product) => (
-                <article className="product-card" key={product.id}>
-                  <div className="product-card-media" aria-hidden="true">
-                    {product.cover_image_url ? (
-                      <img src={product.cover_image_url} alt="" loading="lazy" />
-                    ) : (
-                      <span className="product-card-placeholder">OPTA</span>
-                    )}
-                  </div>
-                  <div className="product-card-body">
-                    <p className="product-card-origin">{originLabels[product.origin] ?? product.origin}</p>
-                    <h3>
-                      <Link className="product-card-link" to={`/catalogue/${product.slug}`}>
-                        {product.name}
-                      </Link>
-                    </h3>
-                    {product.short_description ? <p>{product.short_description}</p> : null}
-                    <p
-                      className={`product-card-availability${
-                        product.stock_quantity > 0 ? " is-available" : " is-unavailable"
-                      }`}
-                    >
-                      {product.stock_quantity > 0 ? "En stock" : "Rupture de stock"}
+            <Form
+              key={`search-${data.search}-${data.categorySlug}-${data.minPrice}-${data.maxPrice}-${data.stock}-${data.sort}`}
+              className="mkt-catalogue-search"
+              method="get"
+              action="/catalogue"
+              role="search"
+            >
+              {data.categorySlug ? <input type="hidden" name="categorie" value={data.categorySlug} /> : null}
+              {data.minPrice !== null ? <input type="hidden" name="min" value={data.minPrice} /> : null}
+              {data.maxPrice !== null ? <input type="hidden" name="max" value={data.maxPrice} /> : null}
+              {data.stock !== "all" ? <input type="hidden" name="dispo" value={data.stock} /> : null}
+              {data.sort !== "recent" ? <input type="hidden" name="tri" value={data.sort} /> : null}
+              <label className="sr-only" htmlFor="catalogue-search-input">Rechercher dans le catalogue</label>
+              <input
+                id="catalogue-search-input"
+                name="q"
+                type="search"
+                defaultValue={data.search}
+                placeholder="Rechercher un produit, une catégorie…"
+                maxLength={100}
+              />
+              <button type="submit" className="mkt-button">Rechercher</button>
+            </Form>
+          </header>
+
+          {data.hasDemoProducts ? <DemoNotice /> : null}
+
+          {data.error ? (
+            <section className="mkt-panel mkt-error-panel" role="alert">
+              <strong>Le catalogue est momentanément indisponible.</strong>
+              <p>Les produits ne peuvent pas être vérifiés pour le moment.</p>
+              <a className="mkt-button" href={buildCatalogueHref(data, data.page)}>Réessayer</a>
+            </section>
+          ) : !data.configured ? (
+            <section className="mkt-panel">
+              <strong>Le catalogue n&apos;est pas encore relié.</strong>
+              <p>Les produits seront affichés dès que la base sera configurée.</p>
+            </section>
+          ) : (
+            <>
+              <details className="mkt-catalogue-mobile-filters">
+                <summary>Filtres</summary>
+                <CatalogueFilters data={data} />
+              </details>
+
+              <div className="mkt-catalogue-layout">
+                <aside className="mkt-catalogue-sidebar" aria-label="Filtres du catalogue">
+                  <CatalogueFilters data={data} />
+                </aside>
+
+                <section className="mkt-catalogue-results" aria-label="Résultats du catalogue">
+                  <div className="mkt-catalogue-toolbar">
+                    <p className="mkt-result-count" aria-live="polite">
+                      <strong>{data.total}</strong> produit{data.total > 1 ? "s" : ""}
                     </p>
-                    <div className="product-card-footer">
-                      <div className="product-card-price">
-                        {product.compare_at_price_mga !== null
-                        && product.discount_percent > 0
-                        && product.compare_at_price_mga > (product.price_mga ?? 0) ? (
-                          <s className="product-card-old-price">
-                            {formatPrice(product.compare_at_price_mga, product.currency)}
-                          </s>
-                        ) : null}
-                        <strong>{formatPrice(product.price_mga, product.currency)}</strong>
-                      </div>
-                      <span className="product-card-type">{product.product_type === "kit" ? "Kit" : "Article"}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="button button-primary product-card-add"
-                      onClick={() => handleAddToCart(product)}
-                      disabled={
-                        addingId === product.id
-                        || product.stock_quantity <= 0
-                        || product.price_mga === null
-                      }
-                    >
-                      {addingId === product.id
-                        ? "Ajouté ✓"
-                        : product.stock_quantity <= 0
-                          ? "Indisponible"
-                          : product.price_mga === null
-                            ? "Prix à confirmer"
-                            : "Ajouter au panier"}
-                    </button>
+                    <SortForm data={data} />
                   </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section className="catalogue-status-panel" aria-label="État du catalogue">
-            <div>
-              <span className="catalogue-status-label">État actuel</span>
-              <strong>Aucun produit publié</strong>
-              <p>Le catalogue est en cours de constitution.</p>
-            </div>
-            <div className="catalogue-order-state">
-              <span className="status-dot" />
-              <span>Les commandes ne sont pas encore ouvertes.</span>
-            </div>
-          </section>
-        )}
 
-        {!configured ? (
-          <p className="application-note">
-            Le catalogue public n'est pas encore relié à la base de données.
-            Les références seront affichées lorsqu'elles auront été vérifiées.
-          </p>
-        ) : null}
+                  {data.products.length > 0 ? (
+                    <>
+                      <div className="mkt-product-grid">
+                        {data.products.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            categoryName={product.category_id ? categoryById.get(product.category_id)?.name : undefined}
+                          />
+                        ))}
+                      </div>
 
-        <section className="catalogue-section" aria-labelledby="collections-title">
-          <div className="catalogue-section-heading">
-            <p className="section-kicker">Les premières sélections</p>
-            <h2 id="collections-title">Trois univers à explorer</h2>
-          </div>
-          <div className="catalogue-grid">
-            {[
-              { number: "01", title: "Rentrée scolaire", description: "Des fournitures utiles, pensées pour faciliter la préparation de la rentrée." },
-              { number: "02", title: "Études de santé", description: "Des essentiels pour les étudiants en médecine et les filières paramédicales." },
-              { number: "03", title: "Vie quotidienne", description: "Une sélection d'articles pratiques choisis pour leur utilité." },
-            ].map((item) => (
-              <article className="catalogue-card" key={item.number}>
-                <span className="catalogue-number">{item.number}</span>
-                <div>
-                  <p className="catalogue-status">Sélection en préparation</p>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="catalogue-promise" id="transparence">
-          <p className="section-kicker">Informations produit</p>
-          <h2>La transparence avant la mise en vente</h2>
-          <ul>
-            <li>Prix clairement affiché en ariary (MGA)</li>
-            <li>Disponibilité et quantité réellement proposées</li>
-            <li>Origine renseignée, ou explicitement indiquée comme à confirmer</li>
-            <li>Composition détaillée pour chaque kit</li>
-          </ul>
-        </section>
-
-        <section className="catalogue-faq" aria-labelledby="catalogue-faq-title">
-          <p className="section-kicker">Questions fréquentes</p>
-          <h2 id="catalogue-faq-title">Avant l'ouverture du catalogue</h2>
-          <details>
-            <summary>Pourquoi aucun produit n'est-il affiché ?</summary>
-            <p>Les références, les prix et les quantités doivent être validés avant publication. Nous préférons un catalogue incomplet mais exact à des annonces non vérifiées.</p>
-          </details>
-          <details>
-            <summary>Comment l'origine des produits sera-t-elle indiquée ?</summary>
-            <p>Chaque fiche précisera l'origine connue : fabriqué à Madagascar, transformé à Madagascar, importé ou origine à confirmer. Elle ne sera pas déduite du lieu de vente.</p>
-          </details>
-          <details>
-            <summary>Puis-je déjà passer une commande ?</summary>
-            <p>Non. Les commandes ne sont pas ouvertes à ce stade. Cette page sera actualisée lorsque des produits et leurs conditions de vente auront été validés.</p>
-          </details>
-        </section>
-
-        <Link className="button button-primary" to="/">Retour à l'accueil</Link>
+                      {data.totalPages > 1 ? (
+                        <nav className="mkt-pagination" aria-label="Pagination du catalogue">
+                          {data.page > 1 ? (
+                            <Link className="mkt-page-link" to={buildCatalogueHref(data, data.page - 1)}>
+                              ← Précédent
+                            </Link>
+                          ) : (
+                            <span className="mkt-page-link is-disabled">← Précédent</span>
+                          )}
+                          {pageItems.map((item, index) =>
+                            item === "ellipsis" ? (
+                              <span className="mkt-page-ellipsis" key={`ellipsis-${index}`}>…</span>
+                            ) : (
+                              <Link
+                                key={item}
+                                className={`mkt-page-link${item === data.page ? " is-current" : ""}`}
+                                to={buildCatalogueHref(data, item)}
+                                aria-current={item === data.page ? "page" : undefined}
+                              >
+                                {item}
+                              </Link>
+                            ),
+                          )}
+                          {data.page < data.totalPages ? (
+                            <Link className="mkt-page-link" to={buildCatalogueHref(data, data.page + 1)}>
+                              Suivant →
+                            </Link>
+                          ) : (
+                            <span className="mkt-page-link is-disabled">Suivant →</span>
+                          )}
+                        </nav>
+                      ) : null}
+                    </>
+                  ) : (
+                    <section className="mkt-panel mkt-empty-panel">
+                      <span className="mkt-empty-mark" aria-hidden="true">∅</span>
+                      <strong>{hasFilters ? "Aucun produit ne correspond." : "Le catalogue est en préparation."}</strong>
+                      <p>
+                        {hasFilters
+                          ? "Essayez d'élargir vos critères de recherche."
+                          : "Les premiers produits publiés apparaîtront ici."}
+                      </p>
+                      {hasFilters ? <Link className="mkt-button" to="/catalogue">Réinitialiser les filtres</Link> : null}
+                    </section>
+                  )}
+                </section>
+              </div>
+            </>
+          )}
+        </div>
       </main>
-
       <SiteFooter />
     </>
   );

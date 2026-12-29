@@ -1,19 +1,21 @@
 # OPTA — État du lancement
 
-Date de mise à jour : 28 décembre 2026
+Date de mise à jour : 29 décembre 2026
 
 > **Mise en production — 28 décembre 2026 :** la PR [#10](https://github.com/TOKYO203/Opta/pull/10) a été fusionnée dans `main` (merge `9f029d7f6602cd53428818275ae508f43cb285a2`, puis `fdc663d40d5620d14e280c9c7268d40c358307c4` pour la vérification de déploiement). Les **17 migrations** Supabase sont appliquées, le Worker `opta` est déployé et le run de production `52376358784` est réussi. Le site public répond. Le contact officiel `fondationoptimus@gmail.com` est configuré, les formulaires de pré-candidature sont actifs et le premier administrateur est invité avec le rôle `admin` (email en attente de vérification). Le lancement commercial reste **NO-GO** : 0 catégorie, 0 produit publié, checkout désactivé. Voir [FINAL_PRODUCT_REVIEW.md](FINAL_PRODUCT_REVIEW.md).
 
+> **Objectif 17 — 29 décembre 2026 (local, non déployé) :** une refonte de la vitrine et un catalogue de démonstration sont prêts localement : header/footer, accueil, catalogue filtré/trié/paginé, fiche produit, 58 produits fictifs dans 9 catégories, 58 visuels CC0/PD, migration `20261229130000_marketplace_demo_catalogue.sql` et seed `supabase/seed/demo_catalogue.sql`. La migration et le seed **ne sont pas appliqués en production** ; le Worker n'a pas été redéployé. Validation locale : `npm run check` vert, 89 tests, build et dry-run Wrangler OK, captures 1920/1440/1366/768/390/360 sans débordement horizontal. Le lancement commercial reste NO-GO. Voir [DEMO_CATALOGUE.md](DEMO_CATALOGUE.md).
+
 ## État exécutif
 
-**Statut : site déployé / lancement commercial NO-GO.** Le Worker `opta` sert le nouveau code et la base est migrée. Il reste à créer le premier compte administrateur, configurer le contact confidentialité, créer les catégories et produits, puis valider le parcours commercial. Le checkout et le suivi public restent désactivés.
+**Statut : site déployé / lancement commercial NO-GO.** Le Worker `opta` sert le dernier code déployé (`679a078`), 17 migrations sont appliquées et la base de production reste vide (0 catégorie, 0 produit). Le premier compte administrateur existe avec l'email confirmé et le rôle `admin` ; le propriétaire doit encore définir son mot de passe via le lien de récupération. Le checkout et le suivi public restent désactivés. Le lot objectif 17 (vitrine + catalogue de démonstration) est local, non déployé.
 
 - URL publique à conserver : https://opta.carabin.workers.dev
 - Worker : `opta` (ne pas toucher au Worker distinct `optimus`).
 - Dépôt : `TOKYO203/Opta`.
 - Production : PR [#10](https://github.com/TOKYO203/Opta/pull/10) fusionnée le 28 décembre 2026 (merge `9f029d7f6602cd53428818275ae508f43cb285a2`), puis vérification de déploiement corrigée sur `main` (`fdc663d40d5620d14e280c9c7268d40c358307c4`), run `52376358784` réussi.
 - Migrations : **17 migrations appliquées** en production ; le ledger est aligné sur les versions locales, dont la migration `20261228210000_harden_trigger_function_grants.sql`.
-- Données de production : **1 auth user** (admin invité, email non vérifié), **1 profil admin**, 1 événement d'audit `admin.bootstrap`, 0 catégorie et 0 produit. Aucune donnée commerciale n'a été inventée.
+- Données de production : **1 auth user** (admin, email confirmé, mot de passe non encore défini par le propriétaire), **1 profil admin**, 1 événement d'audit `admin.bootstrap`, 0 catégorie et 0 produit. Aucune donnée commerciale n'a été inventée en production.
 - Ancienne PR [#9](https://github.com/TOKYO203/Opta/pull/9) : toujours ouverte et draft, non fusionnée ; elle ne correspond pas au code déployé.
 
 ## Fonctions et état réel
@@ -31,7 +33,7 @@ Date de mise à jour : 28 décembre 2026
 | Livreur | Candidature liée, profil, missions propres, détails de livraison, transitions et historique implémentés ; migrations appliquées en production |
 | Administration | Commandes détaillées, attribution de livreur, transitions et historique opérationnels ; migrations appliquées en production |
 | Logistique, remboursements et COD | Missions et statuts contrôlés côté base, sans tarif de livraison ni paiement simulé ; schéma appliqué en production |
-| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; 84 tests de non-régression ; risques résiduels documentés |
+| Sécurité et RLS | Audit des rôles, gardes d'actions, RLS, migrations et scénarios obligatoires ; 89 tests de non-régression ; risques résiduels documentés |
 
 ## Changements récents sur PR #9
 

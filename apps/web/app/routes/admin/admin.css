@@ -315,6 +315,23 @@
 
 .admin-alert-error { border-color: #e9c4b9; background: #fbeae5; color: #7e3728; }
 .admin-alert-success { border-color: #c9ddbc; background: #edf5e6; color: #36562b; }
+.admin-alert-warning { border-color: #ecd59b; background: #fff8e8; color: #624900; }
+
+.admin-demo-cleanup p { margin: 0 0 10px; }
+.admin-demo-cleanup .admin-stack-form { max-width: 580px; }
+
+.admin-badge-demo {
+  margin-left: 6px;
+  border-color: #c8d6de;
+  background: #e8eef2;
+  color: #34505c;
+}
+.admin-badge-featured {
+  margin-left: 6px;
+  border-color: #ecd28e;
+  background: #fdf1cf;
+  color: #6f5300;
+}
 
 .admin-section { margin-top: 34px; }
 .admin-section-heading {
@@ -508,6 +525,27 @@
   line-height: 1.1;
 }
 .admin-card-heading .admin-eyebrow { margin-bottom: 5px; }
+
+.admin-demo-flags {
+  margin-top: 24px;
+}
+
+.admin-check-row {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.admin-check-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+}
 
 .admin-product-form { display: block; }
 .admin-editor-grid {

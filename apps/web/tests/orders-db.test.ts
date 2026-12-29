@@ -20,6 +20,8 @@ const firstKey = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const secondKey = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const thirdKey = "11111111-1111-4111-8111-111111111112";
 const fourthKey = "11111111-1111-4111-8111-111111111113";
+const demoKey = "11111111-1111-4111-8111-111111111114";
+const demoProduct = "99999999-9999-4999-8999-999999999999";
 
 async function actAs(db: PGlite, userId: string | null, role: "authenticated" | "anon") {
   await db.exec("reset role");
@@ -248,6 +250,12 @@ test("orders are created transactionally, protect the last item and remain owner
       /Insufficient stock for a selected product/i,
     );
     await db.exec("reset role");
+    await db.query(
+      `insert into public.products
+         (id, category_id, name, slug, price_mga, stock_quantity, status, origin, product_type, is_demo)
+       values ($1, $2, 'Produit démo', 'produit-demo', 7000, 5, 'published', 'to_confirm', 'individual', true)`,
+      [demoProduct, categoryId],
+    );
     const lastItemState = await db.query<{ stock_quantity: number; order_lines: number }>(
       `select p.stock_quantity::int as stock_quantity,
               (select count(*)::int from public.order_items oi where oi.product_id = p.id) as order_lines
@@ -260,6 +268,21 @@ test("orders are created transactionally, protect the last item and remain owner
       "select count(*)::int as count from public.orders",
     );
     assert.equal(orderCount.rows[0]?.count, 2);
+
+    await actAs(db, customerId, "authenticated");
+    await assert.rejects(
+      () => createOrder(db, demoKey, [{ product_id: demoProduct, quantity: 1 }]),
+      /démonstration/i,
+    );
+    await db.exec("reset role");
+    const demoState = await db.query<{ stock_quantity: number; order_lines: number }>(
+      `select p.stock_quantity::int as stock_quantity,
+              (select count(*)::int from public.order_items oi where oi.product_id = p.id) as order_lines
+       from public.products p where p.id = $1`,
+      [demoProduct],
+    );
+    assert.equal(demoState.rows[0]?.stock_quantity, 5);
+    assert.equal(demoState.rows[0]?.order_lines, 0);
 
     await actAs(db, customerId, "anon");
     await assert.rejects(

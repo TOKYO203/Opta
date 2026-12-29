@@ -5,6 +5,7 @@ import { normalizeProductSlug } from "../app/lib/product-links.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../app/app.css");
+const marketCss = read("../app/marketplace.css");
 
 test("mobile search fields do not inherit a desktop flex-basis as height", () => {
   assert.match(css, /\.feed-search input \{ flex: 0 0 auto; width: 100%; \}/);
@@ -12,45 +13,52 @@ test("mobile search fields do not inherit a desktop flex-basis as height", () =>
   assert.doesNotMatch(css, /flex: 1 1 180px/);
 });
 
-test("the home feed count is hidden when no count is available", () => {
+test("the marketplace homepage exposes product sections and product cards", () => {
   const home = read("../app/routes/home.tsx");
+  assert.match(home, /Nouveautés/);
+  assert.match(home, /Produits mis en avant/);
+  assert.match(home, /Tout le catalogue/);
+  assert.match(home, /<ProductCard/);
+  assert.match(home, /<DemoNotice/);
   assert.doesNotMatch(home, /:\s*"—"/);
-  assert.match(home, /resultLabel \? \(/);
+  assert.doesNotMatch(home, /resultLabel/);
 });
 
 test("the wide navigation collapses before it overflows with session links", () => {
-  assert.match(
-    css,
-    /@media \(max-width: 1024px\) \{\s*\.main-nav \{ display: none; \}\s*\.mobile-menu \{ display: block; \}/,
-  );
+  assert.match(marketCss, /@media \(max-width: 900px\)/);
+  assert.match(marketCss, /\.mkt-category-nav[\s\S]{0,80}display: none;/);
+  assert.match(marketCss, /\.mkt-mobile-menu/);
 });
 
 test("the mobile navigation exposes cart, session and role links", () => {
   const header = read("../app/components/site-header.tsx");
-  assert.match(header, /<Link to="\/panier" onClick=\{closeMobileMenu\}>/);
+  assert.match(header, /to="\/panier"/);
   assert.match(header, /aria-label="Menu de navigation"/);
+  assert.match(header, /mkt-mobile-nav/);
 });
 
 test("catalogue cards block out-of-stock additions and explain availability", () => {
+  const productCard = read("../app/components/product-card.tsx");
   const catalogue = read("../app/routes/catalogue.tsx");
-  assert.match(catalogue, /product\.stock_quantity <= 0/);
-  assert.match(catalogue, /product\.stock_quantity <= 0 \|\| product\.price_mga === null/);
-  assert.match(catalogue, /addingId === product\.id\s*\|\| product\.stock_quantity <= 0\s*\|\| product\.price_mga === null/);
-  assert.match(catalogue, /"Indisponible"/);
-  assert.match(catalogue, /"Prix à confirmer"/);
-  assert.match(catalogue, /product-card-availability/);
-  assert.match(catalogue, /aria-pressed=\{activeCategory === "tous"\}/);
-  assert.match(catalogue, /aria-pressed=\{activeCategory === category\.id\}/);
+  assert.match(productCard, /available/);
+  assert.match(productCard, /canAddToCart/);
+  assert.match(productCard, /"Indisponible"/);
+  assert.match(productCard, /"Prix à confirmer"/);
+  assert.match(productCard, /mkt-product-add/);
+  assert.match(productCard, /mkt-badge-demo/);
+  assert.match(catalogue, /mkt-filter-group/);
+  assert.match(catalogue, /name="categorie"/);
 });
 
 test("unavailable products expose a clearly disabled action", () => {
-  const feed = read("../app/components/feed-product-card.tsx");
+  const feed = read("../app/components/product-card.tsx");
   const detail = read("../app/routes/product-detail.tsx");
-  assert.match(feed, /!product\.available\s*\?\s*"Indisponible"/);
+  assert.match(feed, /!available\s*\?\s*"Indisponible"/);
   assert.match(feed, /product\.price_mga === null\s*\?\s*"Prix à confirmer"/);
   assert.match(detail, /!isAvailable\s*\?\s*"Indisponible"/);
   assert.match(detail, /product\.price_mga === null\s*\?\s*"Prix à confirmer"/);
   assert.match(css, /\.button:disabled \{/);
+  assert.match(marketCss, /\.mkt-product-add:disabled \{/);
 });
 
 test("the catalogue no longer duplicates the header cart count", () => {
@@ -127,8 +135,7 @@ test("cart and wishlist entries keep a safe link to the product", () => {
   const detail = read("../app/routes/product-detail.tsx");
   assert.match(cartLib, /slug: normalizeProductSlug\(item\.slug\)/);
   assert.match(wishlistLib, /slug: normalizeProductSlug\(item\.slug\)/);
-  assert.match(read("../app/components/feed-product-card.tsx"), /slug: product\.slug/);
-  assert.match(read("../app/routes/catalogue.tsx"), /slug: product\.slug/);
+  assert.match(read("../app/components/product-card.tsx"), /slug: product\.slug/);
   assert.equal((detail.match(/slug: product\.slug/g) ?? []).length, 2);
   assert.match(cartPage, /item\.slug \? \([\s\S]*?<Link className="product-card-link"/);
   assert.match(wishlistPage, /item\.slug \? \([\s\S]*?<Link className="product-card-link"/);
@@ -136,4 +143,16 @@ test("cart and wishlist entries keep a safe link to the product", () => {
   assert.match(wishlistPage, /aria-label=\{`Retirer \$\{item\.name\} de la wishlist`\}/);
   assert.match(cartPage, /to="\/catalogue">Continuer vos achats/);
   assert.match(css, /\.cart-page \.cart-item-media \.product-card-placeholder \{ font-size: 20px; \}/);
+});
+
+test("admin product management distinguishes demo products and supports guarded bulk cleanup", () => {
+  const products = read("../app/routes/admin/products.tsx");
+  const edit = read("../app/routes/admin/product-edit.tsx");
+  assert.match(products, /name="nature"/);
+  assert.match(products, /admin_delete_demo_products/);
+  assert.match(products, /name="confirm"/);
+  assert.match(products, /mkt-badge-demo|admin-badge-demo/);
+  assert.match(edit, /admin_set_product_flags/);
+  assert.match(edit, /name="is_demo"/);
+  assert.match(edit, /name="is_featured"/);
 });

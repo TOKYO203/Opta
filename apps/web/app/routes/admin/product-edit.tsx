@@ -1,4 +1,4 @@
-import { data, Link, redirect, useLoaderData } from "react-router";
+import { data, Form, Link, redirect, useLoaderData } from "react-router";
 import { cloudflareContext } from "../../lib/cloudflare-context";
 import { adminRpc, adminSelect, friendlyAdminError, requireAdmin, requireAdminAction } from "../../lib/admin.server";
 import type { AdminCategory, AdminProduct, AdminProductDetail } from "../../lib/admin-types";
@@ -31,6 +31,7 @@ function flashFromSearchParams(url: URL): string | null {
   if (url.searchParams.has("published")) return "Le produit est publié dans le catalogue public.";
   if (url.searchParams.has("unpublished")) return "Le produit a été retiré du catalogue public.";
   if (url.searchParams.has("archived")) return "Le produit a été archivé.";
+  if (url.searchParams.has("flags")) return "Les options d'affichage du produit ont été enregistrées.";
   return null;
 }
 
@@ -93,6 +94,20 @@ export async function action({ context, request, params }: Route.ActionArgs) {
 
   const failure = (message: string) =>
     data<ProductEditorActionData>({ error: message }, { headers: auth.headers });
+
+  if (intent === "flags") {
+    try {
+      await adminRpc<AdminProduct>(auth, "admin_set_product_flags", {
+        p_product_id: productId,
+        p_is_demo: form.get("is_demo") === "on",
+        p_is_featured: form.get("is_featured") === "on",
+      });
+      return redirect(`/admin/produits/${productId}?flags=1`, { headers: auth.headers });
+    } catch (error) {
+      console.error("Admin product flags update failed", error);
+      return failure(friendlyAdminError(error));
+    }
+  }
 
   if (intent === "unpublish" || intent === "archive" || intent === "delete") {
     if (intent === "delete") {
@@ -237,13 +252,43 @@ export default function AdminProductEditPage() {
   }
 
   return (
-    <ProductEditor
-      mode="edit"
-      product={detail.product}
-      images={detail.images}
-      variants={detail.variants}
-      categories={categories}
-      flash={flash}
-    />
+    <>
+      <ProductEditor
+        mode="edit"
+        product={detail.product}
+        images={detail.images}
+        variants={detail.variants}
+        categories={categories}
+        flash={flash}
+      />
+
+      <section className="admin-card admin-demo-flags">
+        <div className="admin-card-heading">
+          <div>
+            <p className="admin-eyebrow">Catalogue</p>
+            <h2>Options d&apos;affichage</h2>
+          </div>
+        </div>
+        <Form className="admin-stack-form" method="post">
+          <input type="hidden" name="intent" value="flags" />
+          <label className="admin-check-row">
+            <input type="checkbox" name="is_demo" defaultChecked={detail.product.is_demo} />
+            Produit de démonstration (fictif)
+          </label>
+          <label className="admin-check-row">
+            <input type="checkbox" name="is_featured" defaultChecked={detail.product.is_featured} />
+            Mettre en avant sur la page d&apos;accueil
+          </label>
+          <p className="admin-form-note">
+            Décochez « Produit de démonstration » lorsqu&apos;une fiche fictive est remplacée
+            par un produit réel. Les produits de démonstration peuvent être supprimés en masse
+            depuis la liste des produits.
+          </p>
+          <button className="admin-button admin-button-primary" type="submit">
+            Enregistrer les options
+          </button>
+        </Form>
+      </section>
+    </>
   );
 }
