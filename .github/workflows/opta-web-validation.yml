@@ -128,6 +128,9 @@ jobs:
             grep -q "$3" "$2"
           }
           check_route "/panier" /tmp/opta-cart.html "Mon panier"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/tableau-de-bord)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/vendeur/soumettre-produit)" = "302"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/media-submission/00000000-0000-4000-8000-000000000000)" = "404"
           check_route "/wishlist" /tmp/opta-wishlist.html "Ma wishlist"
           check_route "/checkout" /tmp/opta-checkout.html "Commande temporairement indisponible"
           ! grep -q "Confirmer la commande" /tmp/opta-checkout.html

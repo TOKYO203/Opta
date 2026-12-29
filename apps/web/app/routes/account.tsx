@@ -1,6 +1,7 @@
 import { Link, useLoaderData, redirect, data } from "react-router";
 import { cloudflareContext } from "../lib/cloudflare-context";
 import { resolveAuthUser, getAuthCookies, clearAuthCookies, signOut, sameOrigin } from "../lib/auth";
+import { getProfile } from "../lib/profiles";
 import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {
@@ -16,7 +17,7 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
-  const { user, setCookieHeaders } = await resolveAuthUser(env, request);
+  const { user, accessToken, setCookieHeaders } = await resolveAuthUser(env, request);
   if (!user) {
     const headers: [string, string][] = setCookieHeaders.map((cookie) => ["Set-Cookie", cookie]);
     return redirect("/connexion", { headers });
@@ -24,7 +25,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
   const headers = new Headers();
   for (const cookie of setCookieHeaders) headers.append("Set-Cookie", cookie);
-  return data({ user, configured: true }, { headers });
+  const profile = accessToken ? await getProfile(env, accessToken, user.id) : null;
+  return data({ user, profile, configured: true }, { headers });
 }
 
 export async function action({ context, request }: Route.ActionArgs) {
@@ -46,7 +48,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 }
 
 export default function AccountPage() {
-  const { user } = useLoaderData<typeof loader>();
+  const { user, profile } = useLoaderData<typeof loader>();
 
   return (
     <section className="account-page" aria-label="Mon compte">
@@ -63,6 +65,30 @@ export default function AccountPage() {
             <p><strong>Nom :</strong> {user.userMetadata?.display_name || "Non renseigné"}</p>
           </div>
         </section>
+
+        {profile?.role === "seller" && profile.seller_profile_id ? (
+          <section className="account-section">
+            <h2>Espace vendeur</h2>
+            <p className="application-note">
+              Gérez votre profil vendeur, préparez vos produits et suivez leur
+              validation administrative.
+            </p>
+            <Link className="button button-primary" to="/vendeur/tableau-de-bord">
+              Ouvrir l'espace vendeur
+            </Link>
+          </section>
+        ) : profile?.role === "customer" ? (
+          <section className="account-section">
+            <h2>Vendre sur OPTA</h2>
+            <p className="application-note">
+              Vous souhaitez proposer des produits ? Déposez une candidature
+              vendeur depuis votre compte.
+            </p>
+            <Link className="button button-light" to="/vendeurs/candidature">
+              Déposer une candidature
+            </Link>
+          </section>
+        ) : null}
 
         <section className="account-section">
           <h2>Mes commandes</h2>

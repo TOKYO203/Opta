@@ -6,6 +6,7 @@ export default [
   route("catalogue/:slug", "routes/product-detail.tsx"),
   route("media/:imageId", "routes/media-public.tsx"),
   route("media-admin/:imageId", "routes/media-admin.tsx"),
+  route("media-submission/:imageId", "routes/media-submission.tsx"),
   route("wishlist", "routes/wishlist.tsx"),
   route("panier", "routes/cart.tsx"),
   route("checkout", "routes/checkout.tsx"),

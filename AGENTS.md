@@ -557,3 +557,39 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 - pas de paiement en ligne, remboursement ou logistique opérationnelle.
 
 **Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 28. Espace vendeur — 28 décembre 2026
+
+**Branche locale :** `feat/seller-space`.
+**Migrations associées :** `20261228180000_seller_space.sql`, `20261228181000_seller_publication_orders.sql` (non appliquées).
+**Documentation :** `docs/SELLER_SPACE.md`.
+
+**Implémenté :**
+- candidature vendeur liée au compte connecté via `applicant_user_id`, avec politiques d'insertion anon/authenticated distinctes et lecture propriétaire ;
+- approbation d'une candidature : profil vendeur actif créé, informations reprises de la demande, rôle `seller` et `seller_profile_id` rattachés automatiquement par trigger au compte lié ;
+- profil vendeur modifiable via `seller_update_profile`, sans accès au rôle ni aux autres vendeurs ;
+- brouillons produits avec catégorie, type, origine, prix, stock, photos privées, soumission à validation et correction/resoumission ;
+- photos vendeur dans le bucket privé sous `submissions/<seller_profile_id>/...`, lues via `/media-submission/:imageId` protégé par session ;
+- RPC vendeur `security definer` vérifiant le profil vendeur actif et l'appartenance de chaque fiche/image ;
+- page `/vendeur/tableau-de-bord` : profil, publications, statuts, motifs de refus et commandes contenant les produits du vendeur ;
+- page `/admin/demandes` : revue des soumissions, validation/publication, refus et demande de corrections avec motif ;
+- validation administrative qui insère un contrôle qualité, crée le produit public, copie les images et lie le produit au vendeur ;
+- lignes de commande enrichies de `product_id` et `seller_profile_id` ; RPC `seller_list_orders` sans identité ni adresse de l'acheteur ;
+- RLS sur candidatures, profils vendeurs, soumissions, images, contrôles qualité et lignes de commande ; aucune écriture directe de rôle pour un vendeur.
+
+**Vérifications observées :**
+- `npm test` : 48 tests, 48 réussites ;
+- cycle PGlite : candidature liée, approbation admin, profil vendeur, brouillon, photos, soumission, demande de correction, resoumission, validation administrative, produit public, commande du produit visible par le vendeur et pas par l'autre vendeur, rejet de candidature sans activation, refus des tentatives d'auto-attribution admin et de modification d'un autre vendeur ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 14 migrations syntaxiquement valides ;
+- smoke SSR : `/vendeur/tableau-de-bord` et `/vendeur/soumettre-produit` en 302 vers la connexion, `/media-submission/:id` en 404 sans session, candidature publique toujours accessible.
+
+**Limites :**
+- un candidat non connecté au moment du dépôt crée une candidature non liée ; l'activation du compte incombe alors à l'administration ;
+- pas de vue de statut accessible avant approbation de la candidature ;
+- pas de variantes vendeur, pas de paiement/remboursement/logistique vendeur ;
+- le checkout de commande reste désactivé par défaut ;
+- validation en PGlite/SSR local, pas contre le Supabase hébergé ;
+- aucune migration, aucun bucket, aucune donnée de production ni déploiement modifiés.
+
+**Production :** aucune migration, aucune donnée modifiée, aucun secret changé, aucun déploiement.

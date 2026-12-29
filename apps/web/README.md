@@ -17,6 +17,8 @@ Application web OPTA en cours de construction.
 - `/panier` : panier local avec quantités, retrait et vidage.
 - `/checkout` : passage en caisse, désactivé par défaut.
 - `/historique-commandes` : historique privé des commandes du propriétaire.
+- `/vendeur/tableau-de-bord` : profil, publications et commandes du vendeur.
+- `/vendeur/soumettre-produit` : brouillons, photos et soumission produit.
 - `/healthz` : vérification de disponibilité.
 
 ## Commandes
@@ -46,6 +48,8 @@ et les migrations de commande appliquées dans l'environnement cible. Sans cette
 variable, la page reste sur l'écran d'indisponibilité et aucune commande n'est
 créée. Ne pas l'activer avant d'avoir appliqué et testé les migrations
 `20261227163000`, `20261228100000` et `20261228170000`.
+
+L'espace vendeur dépend des migrations `20261228180000` et `20261228181000`.
 
 Ne jamais configurer une clé `service_role` dans les variables d'environnement publiques.
 Sans ces variables, les formulaires restent visibles mais retournent explicitement que l'enregistrement n'est pas activé.

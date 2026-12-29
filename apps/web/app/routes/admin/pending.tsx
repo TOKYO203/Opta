@@ -1,11 +1,18 @@
-import { data, Form, Link, useLoaderData } from "react-router";
+import { data, Form, Link, useActionData, useLoaderData } from "react-router";
 import { cloudflareContext } from "../../lib/cloudflare-context";
-import { adminSelect, requireAdmin } from "../../lib/admin.server";
+import {
+  adminRpc,
+  adminSelect,
+  friendlyAdminError,
+  requireAdmin,
+  requireAdminAction,
+} from "../../lib/admin.server";
 import type {
   AdminCourierApplication,
   AdminProductSubmission,
   AdminQualityCheck,
   AdminSellerApplication,
+  AdminSellerProfile,
 } from "../../lib/admin-types";
 import {
   APPLICATION_STATUS_LABELS,
@@ -14,6 +21,7 @@ import {
   SUBMISSION_STATUS_LABELS,
 } from "../../lib/admin-types";
 import {
+  ActionFeedback,
   AdminError,
   EmptyState,
   formatDate,
@@ -44,9 +52,9 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const q = (url.searchParams.get("q") ?? "").trim();
 
   try {
-    const [sellerApplications, courierApplications, submissions, qualityChecks] = await Promise.all([
+    const [sellerApplications, courierApplications, submissions, qualityChecks, sellerProfiles] = await Promise.all([
       adminSelect<AdminSellerApplication>(auth, "seller_applications", {
-        select: "id,reference,business_name,contact_name,phone,email,activity,product_types,origin_description,stock_capacity,notes,pilot_zone,status,created_at,updated_at",
+        select: "id,reference,business_name,contact_name,phone,email,activity,product_types,origin_description,stock_capacity,notes,pilot_zone,status,applicant_user_id,created_at,updated_at",
         order: "created_at.desc",
         limit: "500",
       }),
@@ -56,12 +64,18 @@ export async function loader({ context, request }: Route.LoaderArgs) {
         limit: "500",
       }),
       adminSelect<AdminProductSubmission>(auth, "product_submissions", {
-        select: "id,seller_profile_id,title,origin,price_mga,stock_quantity,status,submitted_at,created_at",
+        select:
+          "id,seller_profile_id,title,short_description,description,category_id,product_type,origin,price_mga,stock_quantity,status,submitted_at,created_at,product_id,product_submission_images(id,url,alt_text,sort_order,is_cover),quality_checks(result,findings,reviewed_at,created_at)",
         order: "created_at.desc",
         limit: "500",
       }),
       adminSelect<AdminQualityCheck>(auth, "quality_checks", {
         select: "id,product_submission_id,result,findings,reviewed_at,created_at",
+        order: "created_at.desc",
+        limit: "500",
+      }),
+      adminSelect<AdminSellerProfile>(auth, "seller_profiles", {
+        select: "id,application_id,display_name,status,created_at,updated_at",
         order: "created_at.desc",
         limit: "500",
       }),
@@ -99,6 +113,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
         courierApplications: pendingCouriers,
         submissions: pendingSubmissions,
         qualityChecks: pendingChecks,
+        sellerProfiles,
         q,
         error: null,
       },
@@ -112,11 +127,56 @@ export async function loader({ context, request }: Route.LoaderArgs) {
         courierApplications: [] as AdminCourierApplication[],
         submissions: [] as AdminProductSubmission[],
         qualityChecks: [] as AdminQualityCheck[],
+        sellerProfiles: [] as AdminSellerProfile[],
         q,
         error: "Les demandes en attente n'ont pas pu être chargées.",
       },
       { headers: auth.headers },
     );
+  }
+}
+
+export async function action({ context, request }: Route.ActionArgs) {
+  const { env } = context.get(cloudflareContext);
+  const auth = await requireAdminAction(env, request);
+  if (auth instanceof Response) return auth;
+
+  const formData = await request.formData();
+  const submissionId = String(formData.get("submissionId") ?? "").trim();
+  const decision = String(formData.get("decision") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (
+    !submissionId
+    || !["approved", "needs_changes", "rejected"].includes(decision)
+    || (decision !== "approved" && !reason)
+  ) {
+    return data(
+      { error: "Décision incomplète ou motif manquant." },
+      { headers: auth.headers },
+    );
+  }
+
+  try {
+    await adminRpc(auth, "admin_review_product_submission", {
+      p_submission_id: submissionId,
+      p_decision: decision,
+      p_reason: reason || null,
+    });
+    return data(
+      {
+        ok: true,
+        message:
+          decision === "approved"
+            ? "Le produit vendeur a été validé et publié."
+            : decision === "rejected"
+              ? "La soumission a été refusée."
+              : "Des corrections ont été demandées au vendeur.",
+      },
+      { headers: auth.headers },
+    );
+  } catch (error) {
+    console.error("Admin product submission review failed", error);
+    return data({ error: friendlyAdminError(error) }, { headers: auth.headers });
   }
 }
 
@@ -126,9 +186,12 @@ export default function AdminPendingPage() {
     courierApplications,
     submissions,
     qualityChecks,
+    sellerProfiles,
     q,
     error,
   } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
+  const sellerNames = new Map(sellerProfiles.map((profile) => [profile.id, profile.display_name]));
 
   const total = sellerApplications.length + courierApplications.length + submissions.length + qualityChecks.length;
 
@@ -136,10 +199,11 @@ export default function AdminPendingPage() {
     <>
       <PageHeader
         title="Demandes en attente"
-        description="Toutes les demandes qui attendent une action ou une décision. Les candidatures sont traitées dans leurs espaces dédiés ; les fiches produit et contrôles qualité restent en lecture pour le moment."
+        description="Toutes les demandes qui attendent une action ou une décision. Les candidatures sont traitées dans leurs espaces dédiés ; les fiches produit vendeur peuvent être validées ou refusées ici."
       />
 
       {error ? <AdminError>{error}</AdminError> : null}
+      <ActionFeedback data={actionData} />
 
       <Form className="admin-filters" method="get">
         <label>
@@ -270,11 +334,13 @@ export default function AdminPendingPage() {
                   <thead>
                     <tr>
                       <th>Fiche</th>
+                      <th>Vendeur</th>
                       <th>Origine</th>
                       <th>Prix</th>
                       <th>Stock</th>
                       <th>Statut</th>
                       <th>Créée le</th>
+                      <th>Décision</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -286,11 +352,68 @@ export default function AdminPendingPage() {
                             <code>{shortId(submission.id)}</code>
                           </small>
                         </td>
+                        <td>
+                          {submission.seller_profile_id
+                            ? sellerNames.get(submission.seller_profile_id) ?? shortId(submission.seller_profile_id)
+                            : "—"}
+                        </td>
                         <td>{ORIGIN_LABELS[submission.origin] ?? submission.origin}</td>
                         <td>{formatMga(submission.price_mga)}</td>
                         <td>{submission.stock_quantity}</td>
                         <td><StatusBadge value={submission.status} labels={SUBMISSION_STATUS_LABELS} /></td>
                         <td>{formatDate(submission.submitted_at ?? submission.created_at)}</td>
+                        <td>
+                          <details className="admin-detail">
+                            <summary>Voir la fiche</summary>
+                            {submission.short_description ? <p>{submission.short_description}</p> : null}
+                            {submission.description ? <p className="admin-cell-wrap">{submission.description}</p> : null}
+                            {submission.product_submission_images?.length ? (
+                              <div className="admin-submission-images">
+                                {submission.product_submission_images.map((image) => (
+                                  <a
+                                    key={image.id}
+                                    href={`/media-submission/${image.id}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    <img src={`/media-submission/${image.id}`} alt={image.alt_text ?? submission.title} loading="lazy" />
+                                  </a>
+                                ))}
+                              </div>
+                            ) : null}
+                            {submission.status === "needs_changes" ? (
+                              <p><strong>En attente de correction vendeur.</strong></p>
+                            ) : null}
+                          </details>
+                          {submission.status === "submitted" || submission.status === "quality_review" ? (
+                            <details className="admin-disclosure">
+                              <summary>Décider</summary>
+                              <Form className="admin-stack-form" method="post">
+                                <input type="hidden" name="submissionId" value={submission.id} />
+                                <label>
+                                  Décision
+                                  <select name="decision" defaultValue="approved">
+                                    <option value="approved">Valider et publier</option>
+                                    <option value="needs_changes">Demander des corrections</option>
+                                    <option value="rejected">Refuser</option>
+                                  </select>
+                                </label>
+                                <label>
+                                  Motif
+                                  <input
+                                    name="reason"
+                                    type="text"
+                                    maxLength={500}
+                                    placeholder="Obligatoire pour un refus ou une demande de correction"
+                                  />
+                                </label>
+                                <button className="admin-button admin-button-primary" type="submit">
+                                  Enregistrer la décision
+                                </button>
+                              </Form>
+                            </details>
+                          ) : null}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

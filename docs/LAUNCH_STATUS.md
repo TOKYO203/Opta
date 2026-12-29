@@ -14,6 +14,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Panier et commandes — branche `feat/checkout-orders` :** panier finalisé, checkout derrière `OPTA_CHECKOUT_ENABLED` (absent), RPC transactionnelle avec prix/stock serveur, idempotence et verrous, historique propriétaire via RLS. Une commande test a été créée et relue par son propriétaire dans PGlite. Les migrations `20261227163000`, `20261228100000` et `20261228170000` restent **non appliquées** ; le checkout reste volontairement désactivé, sans rate limiting ni validation Supabase hébergée. Voir [CART_AND_ORDERS.md](CART_AND_ORDERS.md).
 
+> **Espace vendeur — branche `feat/seller-space` :** candidature liée au compte, validation administratrice avec activation du rôle vendeur, profil vendeur, brouillons produits avec photos privées, validation/refus motivés, publication catalogue après validation et commandes vendeur limitées aux lignes autorisées. Les migrations `20261228180000_seller_space.sql` et `20261228181000_seller_publication_orders.sql` restent **non appliquées**. Le cycle complet passe en PGlite. Voir [SELLER_SPACE.md](SELLER_SPACE.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.
@@ -38,7 +40,7 @@ Date de mise à jour : 28 décembre 2026
 | Commandes, historique et suivi | Historique propriétaire authentifié implémenté et testé en PGlite ; suivi public par référence/téléphone toujours suspendu |
 | Avis | Lecture présente ; écriture suspendue en attendant achat vérifié et modération |
 | Wishlist | Interface présente ; migration renforcée versionnée mais non appliquée en production |
-| Vendeur | Interface présente ; soumission directe suspendue, opérations serveur à construire |
+| Vendeur | Candidature, profil, brouillons, photos, soumission, validation administrative et commandes autorisées implémentés ; migrations non appliquées |
 | Administration | Interface présente ; contrôle de rôle sur loader, mais actions métier et autorisation serveur à compléter |
 | Logistique, remboursements et COD | Schéma et migrations de travail à tester ; pas de service opérationnel prêt pour production |
 

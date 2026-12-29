@@ -45,6 +45,16 @@ const orderHistoryMigration = readFileSync(
   "utf8",
 );
 
+const sellerSpaceMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228180000_seller_space.sql", import.meta.url),
+  "utf8",
+);
+
+const sellerPublicationMigration = readFileSync(
+  new URL("../../../supabase/migrations/20261228181000_seller_publication_orders.sql", import.meta.url),
+  "utf8",
+);
+
 test("public review reads use column grants and never expose auth user_id", () => {
   assert.doesNotMatch(reviewsMigration, /grant\s+select\s+on\s+public\.product_reviews/i);
   assert.match(
@@ -224,4 +234,70 @@ test("order history policies expose only owner-scoped reads", () => {
   assert.match(orderHistoryMigration, /Owners can read their order items/i);
   assert.match(orderHistoryMigration, /o\.user_id = \(select auth\.uid\(\)\)/i);
   assert.doesNotMatch(orderHistoryMigration, /for insert|for update|for delete/i);
+});
+
+test("seller ownership is protected by grants and RLS policies", () => {
+  assert.match(sellerSpaceMigration, /add column if not exists applicant_user_id/i);
+  assert.match(sellerSpaceMigration, /Anon can submit seller applications/i);
+  assert.match(sellerSpaceMigration, /Authenticated can submit their seller application/i);
+  assert.match(sellerSpaceMigration, /Users can read their seller application/i);
+  assert.match(sellerSpaceMigration, /Sellers can read their own seller profile/i);
+  assert.match(sellerSpaceMigration, /Sellers can read their own submissions/i);
+  assert.match(sellerSpaceMigration, /Sellers can read checks for their submissions/i);
+  assert.match(sellerSpaceMigration, /Sellers can read their own submission images/i);
+  assert.match(sellerSpaceMigration, /Admins can read submission images/i);
+  assert.match(sellerSpaceMigration, /current_seller_profile_id\(\)/i);
+  assert.match(sellerPublicationMigration, /Sellers can read their own order items/i);
+});
+
+test("seller RPCs only modify the current seller's own records", () => {
+  const names = [
+    "seller_update_profile",
+    "seller_save_submission",
+    "seller_add_submission_image",
+    "seller_remove_submission_image",
+    "seller_submit_submission",
+  ];
+  for (const name of names) {
+    const start = sellerSpaceMigration.indexOf(`create or replace function public.${name}(`);
+    assert.notEqual(start, -1, `Missing seller RPC ${name}`);
+    const end = sellerSpaceMigration.indexOf("$$;", start);
+    const body = sellerSpaceMigration.slice(start, end);
+    assert.match(body, /current_seller_profile_id\(\)/i, `${name} must scope to the current seller`);
+    assert.match(body, /security definer/i, `${name} must be a controlled definer`);
+    assert.match(body, /set search_path = ''/i, `${name} must pin an empty search_path`);
+    assert.match(body, /raise exception/i, `${name} must fail closed`);
+    assert.doesNotMatch(body, /update public\.profiles|insert into public\.profiles/i, `${name} must not change roles`);
+  }
+  assert.match(sellerSpaceMigration, /revoke all on function public\.seller_update_profile/i);
+  assert.match(sellerSpaceMigration, /grant execute on function public\.seller_save_submission/i);
+});
+
+test("seller publication requires administrative approval and is tied to its seller", () => {
+  const start = sellerPublicationMigration.indexOf(
+    "create or replace function public.admin_review_product_submission(",
+  );
+  assert.notEqual(start, -1);
+  const end = sellerPublicationMigration.indexOf("$$;", start);
+  const body = sellerPublicationMigration.slice(start, end);
+  assert.match(body, /has_admin_permission\('products\.write'\)/i);
+  assert.match(body, /insert into public\.quality_checks/i);
+  assert.match(body, /status = 'published'/i);
+  assert.match(body, /seller_profile_id/i);
+  assert.match(body, /insert into public\.products/i);
+  assert.match(body, /insert into public\.product_images/i);
+  assert.match(body, /product_submission_approved/i);
+  assert.match(sellerPublicationMigration, /revoke all on function public\.admin_review_product_submission/i);
+});
+
+test("seller order view never exposes buyer identity or address", () => {
+  const start = sellerPublicationMigration.indexOf("create or replace function public.seller_list_orders(");
+  assert.notEqual(start, -1);
+  const end = sellerPublicationMigration.indexOf("$$;", start);
+  const body = sellerPublicationMigration.slice(start, end);
+  assert.match(body, /seller_profile_id/i);
+  assert.match(body, /public\.current_seller_profile_id\(\)/i);
+  assert.doesNotMatch(body, /customer_name|customer_phone|delivery_address/i);
+  assert.match(sellerPublicationMigration, /product_id, seller_profile_id/i);
+  assert.match(sellerPublicationMigration, /v_product\.seller_profile_id/i);
 });

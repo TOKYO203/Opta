@@ -24,7 +24,7 @@ Le point d'entrée est `/admin`. L'ancienne adresse `/admin/tableau-de-bord` red
 | `/admin/vendeurs` | Candidatures vendeurs et profils vendeurs | Examen, approbation, refus, demande d'information |
 | `/admin/livreurs` | Candidatures livreurs et dernières missions | Examen, approbation, refus, demande d'information |
 | `/admin/categories` | Catégories du catalogue | Création, modification, activation/désactivation |
-| `/admin/demandes` | Demandes vendeurs, livreurs, fiches produit et contrôles en attente | Consolidation et liens vers les espaces de traitement |
+| `/admin/demandes` | Demandes vendeurs, livreurs, fiches produit et contrôles en attente | Validation, refus et demande de correction des fiches produit vendeur |
 | `/admin/historique` | Journal des actions sensibles | Recherche dans les événements d'audit |
 
 Toutes les pages sont protégées par `requireAdmin`, qui vérifie le profil serveur avant de charger les données. Chaque mutation passe par `requireAdminAction`, qui vérifie en plus l'origine de la requête.
@@ -40,7 +40,7 @@ La migration crée `public.profiles`, reliée à `auth.users` :
 
 **Amorçage :** le premier administrateur doit être créé hors de l'interface (par exemple, un utilisateur dont `raw_app_meta_data.role` vaut `admin` avant la migration, ou une promotion SQL contrôlée du premier profil). L'interface publique ne s'auto-attribue jamais le rôle administrateur.
 
-Les rôles vendeur et livreur sont également lus dans le profil par les routes vendeur, avec repli sur l'ancien `app_metadata` si le profil n'existe pas encore.
+Les rôles vendeur et livreur sont lus dans le profil serveur ; les routes vendeur ne reprennent plus de rôle depuis les métadonnées navigateur.
 
 ## 4. Sécurité
 
@@ -75,6 +75,7 @@ Les rôles vendeur et livreur sont également lus dans le profil par les routes 
 | `admin_upsert_category` | Création ou modification d'une catégorie |
 | `admin_update_user_profile` | Rôle, profil vendeur et candidature livreur |
 | `admin_update_partner_application` | Décision sur une candidature vendeur ou livreur |
+| `admin_review_product_submission` | Validation, refus ou demande de correction d'une fiche produit vendeur |
 
 ## 5. Interface
 
@@ -87,9 +88,9 @@ Les rôles vendeur et livreur sont également lus dans le profil par les routes 
 
 ## 6. Vérifications
 
-- `npm test` : **42 tests, 42 réussites** (dont le test d'intégration PostgreSQL/PGlite et les tests de publication, d'images, de fil d'actualité, de fiche produit et de commandes) ;
+- `npm test` : **48 tests, 48 réussites** (dont les tests d'intégration PostgreSQL/PGlite de publication, d'images, de commandes et d'espace vendeur) ;
 - `npm run check` : tests, typecheck, build client/SSR et dry-run Wrangler réussis ;
-- analyse syntaxique SQL avec `pglast` : les 8 migrations passent ;
+- analyse syntaxique SQL avec `pglast` : les 14 migrations passent ;
 - smoke tests SSR : routes publiques en 200, routes admin non authentifiées en 302 vers `/connexion`, `/admin/tableau-de-bord` en 302 vers `/admin`, route inconnue en 404 ;
 - aucune erreur serveur dans les journaux du preview ;
 - aucun changement de production.

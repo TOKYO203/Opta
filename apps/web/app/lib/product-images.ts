@@ -14,9 +14,15 @@ export const PRODUCT_IMAGE_ACCEPT = Object.keys(PRODUCT_IMAGE_EXTENSIONS).join("
 
 const PRODUCT_IMAGE_STORAGE_PATH =
   /^products\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|avif)$/;
+const SUBMISSION_IMAGE_STORAGE_PATH =
+  /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|avif)$/;
 
 export function isProductImageStoragePath(value: string): boolean {
   return PRODUCT_IMAGE_STORAGE_PATH.test(value);
+}
+
+export function isSubmissionImageStoragePath(value: string): boolean {
+  return SUBMISSION_IMAGE_STORAGE_PATH.test(value);
 }
 
 export function isExternalProductImageSource(value: string): boolean {

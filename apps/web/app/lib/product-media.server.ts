@@ -1,9 +1,11 @@
 import type { AdminContext } from "./admin.server";
 import { adminSelect } from "./admin.server";
+import { resolveAuthUser } from "./auth";
 import { getSupabaseConfig } from "./supabase";
 import {
   isExternalProductImageSource,
   isProductImageStoragePath,
+  isSubmissionImageStoragePath,
   PRODUCT_IMAGE_BUCKET,
 } from "./product-images";
 
@@ -128,6 +130,63 @@ export async function adminProductImageResponse(
     );
   } catch (error) {
     console.error("Admin product image load failed", error);
+    return imageNotFound();
+  }
+}
+
+export async function submissionImageResponse(
+  env: unknown,
+  request: Request,
+  imageId: string | undefined,
+): Promise<Response> {
+  if (!imageId || !UUID_PATTERN.test(imageId)) return imageNotFound();
+  const config = getSupabaseConfig(env);
+  if (!config) return imageNotFound();
+
+  const auth = await resolveAuthUser(env, request);
+  if (!auth.user || !auth.accessToken) return imageNotFound();
+
+  try {
+    const response = await fetch(
+      `${config.url}/rest/v1/product_submission_images?select=url&id=eq.${encodeURIComponent(imageId)}&limit=1`,
+      {
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${auth.accessToken}`,
+          Accept: "application/json",
+        },
+      },
+    );
+    if (!response.ok) return imageNotFound();
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload) || typeof payload[0]?.url !== "string") {
+      return imageNotFound();
+    }
+    const storagePath = payload[0].url;
+    if (!isSubmissionImageStoragePath(storagePath)) return imageNotFound();
+
+    const upstream = await fetch(
+      `${config.url}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${storagePath}`,
+      {
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${auth.accessToken}`,
+        },
+      },
+    );
+    if (!upstream.ok) return imageNotFound();
+    const contentType = upstream.headers.get("content-type") ?? "";
+    if (!contentType.toLowerCase().startsWith("image/")) return imageNotFound();
+
+    const headers = new Headers();
+    headers.set("Content-Type", contentType);
+    headers.set("Content-Disposition", "inline");
+    headers.set("Cache-Control", "private, max-age=300");
+    headers.set("X-Content-Type-Options", "nosniff");
+    for (const cookie of auth.setCookieHeaders) headers.append("Set-Cookie", cookie);
+    return new Response(upstream.body, { status: 200, headers });
+  } catch (error) {
+    console.error("Submission image load failed", error);
     return imageNotFound();
   }
 }

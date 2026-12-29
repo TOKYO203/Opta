@@ -874,3 +874,24 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-progress, .admin-nav-link, .admin-button { transition: none; }
 }
+
+.admin-submission-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.admin-submission-images a {
+  display: block;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.admin-submission-images img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

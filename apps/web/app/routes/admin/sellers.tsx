@@ -39,7 +39,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   try {
     const [applications, profiles] = await Promise.all([
       adminSelect<AdminSellerApplication>(auth, "seller_applications", {
-        select: "id,reference,business_name,contact_name,phone,email,activity,product_types,origin_description,stock_capacity,notes,pilot_zone,status,created_at,updated_at",
+        select: "id,reference,business_name,contact_name,phone,email,activity,product_types,origin_description,stock_capacity,notes,pilot_zone,status,applicant_user_id,created_at,updated_at",
         order: "created_at.desc",
         limit: "500",
       }),
@@ -120,7 +120,7 @@ export default function AdminSellersPage() {
     <>
       <PageHeader
         title="Vendeurs"
-        description="Examinez les pré-candidatures, engagez une décision et consultez les profils vendeurs créés. Une approbation ne garantit pas l'activation d'un compte utilisateur."
+        description="Examinez les candidatures, engagez une décision et consultez les profils vendeurs. Une approbation active le profil et rattache le compte lorsque la candidature est liée à un utilisateur."
       />
 
       <ActionFeedback data={actionData} />
@@ -196,6 +196,12 @@ export default function AdminSellersPage() {
                         <p><strong>Origine :</strong> {application.origin_description}</p>
                         <p><strong>Capacité :</strong> {application.stock_capacity}</p>
                         {application.notes ? <p><strong>Notes :</strong> {application.notes}</p> : null}
+                        <p>
+                          <strong>Compte utilisateur :</strong>{" "}
+                          {application.applicant_user_id
+                            ? "candidature liée, activation automatique du rôle vendeur à l'approbation"
+                            : "candidature anonyme, aucun compte à activer automatiquement"}
+                        </p>
                       </details>
                     </td>
                     <td><StatusBadge value={application.status} labels={APPLICATION_STATUS_LABELS} /></td>

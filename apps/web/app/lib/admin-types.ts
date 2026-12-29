@@ -95,6 +95,7 @@ export type AdminSellerApplication = {
   notes: string | null;
   pilot_zone: string;
   status: string;
+  applicant_user_id: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -148,12 +149,30 @@ export type AdminProductSubmission = {
   id: string;
   seller_profile_id: string | null;
   title: string;
+  short_description: string | null;
+  description: string | null;
+  category_id: string | null;
+  product_type: string;
   origin: string;
   price_mga: number | null;
   stock_quantity: number;
   status: string;
   submitted_at: string | null;
   created_at: string;
+  product_id: string | null;
+  product_submission_images?: Array<{
+    id: string;
+    url: string;
+    alt_text: string | null;
+    sort_order: number;
+    is_cover: boolean;
+  }>;
+  quality_checks?: Array<{
+    result: string;
+    findings: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+  }>;
 };
 
 export type AdminQualityCheck = {
