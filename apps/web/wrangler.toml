@@ -9,3 +9,6 @@ enabled = true
 
 [observability.traces]
 enabled = true
+
+[vars]
+OPTA_PRIVACY_CONTACT = "fondationoptimus@gmail.com"
