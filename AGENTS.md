@@ -2,6 +2,8 @@
 
 > This file is the operational entry point for every agent continuing OPTA. Read it before making changes. It records the current handoff as of 2026-12-28; re-verify every live GitHub, CI, Cloudflare and Supabase state before acting.
 
+> **État courant — 28 décembre 2026 :** PR #10 fusionnée, Worker `opta` déployé, **17 migrations Supabase appliquées**. Le site public répond ; le lancement commercial reste **NO-GO** (0 admin, 0 catégorie, 0 produit, intake pré-candidatures inactif, checkout désactivé). Voir `docs/LAUNCH_STATUS.md` et la section 33.
+
 ## 1. Read first
 
 1. `docs/DEVELOPMENT_GUARDRAILS.md` — authoritative development, merge, deployment and launch policy. If this file is not present on the current branch, retrieve it from the project documentation branch and preserve its rules.
