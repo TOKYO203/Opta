@@ -4,7 +4,6 @@ import { adminRpc, adminSelect, friendlyAdminError, requireAdmin, requireAdminAc
 import type { AdminCategory, AdminProduct } from "../../lib/admin-types";
 import {
   deleteProductImages,
-  MAX_PRODUCT_IMAGES,
   parseProductEditorForm,
   ProductFormError,
   uploadProductImages,
@@ -67,13 +66,19 @@ export async function action({ context, request }: Route.ActionArgs) {
   if (parsed.intent === "save") {
     return data({ error: "Action d'enregistrement invalide." }, { headers: auth.headers });
   }
+  if (parsed.imageLayout.some((entry) => entry.kind === "existing")) {
+    return data({ error: "Une nouvelle fiche ne peut pas réutiliser une image existante." }, { headers: auth.headers });
+  }
 
   let uploaded: UploadedProductImage[] = [];
   try {
     uploaded = await uploadProductImages(auth, parsed.files);
-    if (uploaded.length > MAX_PRODUCT_IMAGES) {
-      throw new ProductFormError(`Un produit peut contenir au maximum ${MAX_PRODUCT_IMAGES} photos.`);
-    }
+    const orderedImages = parsed.imageLayout.map((entry) => {
+      if (entry.kind !== "new" || !uploaded[entry.index]) {
+        throw new ProductFormError("L'organisation des images est invalide.");
+      }
+      return { url: uploaded[entry.index].path };
+    });
 
     const product = await adminRpc<AdminProduct>(auth, "admin_save_product", {
       p_id: null,
@@ -88,7 +93,8 @@ export async function action({ context, request }: Route.ActionArgs) {
       p_discount_percent: parsed.discountPercent,
       p_stock_quantity: parsed.stockQuantity,
       p_status: parsed.intent === "publish" ? "published" : "draft",
-      p_images: uploaded.map((image) => image.url),
+      p_images: orderedImages,
+      p_cover_index: parsed.coverIndex,
       p_variants: parsed.variants.map((variant) => ({
         name: variant.name,
         sku: variant.sku,

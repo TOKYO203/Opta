@@ -4,6 +4,8 @@ export default [
   index("routes/home.tsx"),
   route("catalogue", "routes/catalogue.tsx"),
   route("catalogue/:slug", "routes/product-detail.tsx"),
+  route("media/:imageId", "routes/media-public.tsx"),
+  route("media-admin/:imageId", "routes/media-admin.tsx"),
   route("wishlist", "routes/wishlist.tsx"),
   route("panier", "routes/cart.tsx"),
   route("checkout", "routes/checkout.tsx"),

@@ -109,6 +109,10 @@ test("product publishing protects photos and variants with RLS and public read p
     publishingMigration,
     /grant select \(id, product_id, name, sort_order\)\s+on public\.product_variants to anon, authenticated/i,
   );
+  assert.match(
+    publishingMigration,
+    /grant select \(id, product_id, url, alt_text, sort_order, is_cover\)\s+on public\.product_images to anon, authenticated/i,
+  );
 });
 
 test("product publishing RPCs are permission-checked, audited and status-controlled", () => {
@@ -127,6 +131,10 @@ test("product publishing RPCs are permission-checked, audited and status-control
   assert.match(saveBody, /v_status not in \('draft', 'in_review', 'needs_changes', 'approved', 'published', 'suspended', 'archived'\)/);
   assert.match(saveBody, /admin_log_event\(/);
   assert.match(saveBody, /compare_at_price_mga/);
+  assert.match(saveBody, /p_cover_index/);
+  assert.match(saveBody, /jsonb_typeof\(image\.value->'url'\)/);
+  assert.match(saveBody, /existing\.product_id = p_id/);
+  assert.match(saveBody, /image file is already attached to a product/);
 
   const deleteStart = publishingMigration.indexOf("create or replace function public.admin_delete_product(");
   const deleteEnd = publishingMigration.indexOf("$$;", deleteStart);
@@ -138,8 +146,16 @@ test("product publishing RPCs are permission-checked, audited and status-control
 test("product photo storage is restricted to administrators", () => {
   assert.match(publishingMigration, /insert into storage\.buckets/i);
   assert.match(publishingMigration, /'product-images'/);
+  assert.match(publishingMigration, /set public = false/i);
+  assert.match(publishingMigration, /is_published_product_image/i);
   assert.match(publishingMigration, /Admins can upload product images/i);
   assert.match(publishingMigration, /Admins can update product images/i);
   assert.match(publishingMigration, /Admins can delete product images/i);
+  assert.match(publishingMigration, /Public can read published product image objects/i);
   assert.match(publishingMigration, /has_admin_permission\('products\.write'\)/);
+  assert.match(
+    publishingMigration,
+    /array\['image\/jpeg', 'image\/png', 'image\/webp', 'image\/avif'\]/i,
+  );
+  assert.doesNotMatch(publishingMigration, /image\/svg|image\/html|application\/javascript/i);
 });

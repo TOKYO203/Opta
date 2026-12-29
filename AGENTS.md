@@ -395,7 +395,7 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 
 **Implémenté :**
 - éditeur `/admin/produits/nouveau` et `/admin/produits/:id` accessible depuis le tableau de bord et la liste des produits ;
-- photos multiples avec envoi serveur vers le bucket Supabase Storage public `product-images` et politiques d'écriture réservées aux administrateurs ;
+- photos multiples avec envoi serveur vers le bucket Storage `product-images` (rendu privé par le lot images, section 24) et politiques d'écriture réservées aux administrateurs ;
 - prix normal, réduction 0–90 %, prix courant et prix de référence calculés côté serveur ;
 - catégorie, type, origine, stock, variantes avec stock et référence ;
 - aperçu en direct dans le navigateur, puis validation et enregistrement serveur ;
@@ -415,9 +415,45 @@ PR #9 remains draft, unmerged; no review submissions, no production migrations, 
 
 **Limites :**
 - variantes : nom, référence et stock uniquement ; pas de prix propre ni de sélection dans le panier ;
-- pas de purge automatique des objets Storage remplacés ou retirés d'un produit ;
+- le nettoyage des objets Storage retirés est traité par le lot images (section 24) ;
 - pas de retraitement d'image (compression, recadrage, orientation) ;
 - le test PostgreSQL local émule les schémas `auth` et `storage` de Supabase ; il ne valide pas le service Storage réel ;
 - appliquer la migration avant de déployer ce code, car la lecture publique sélectionne les nouvelles colonnes.
 
 **Production :** aucune migration, aucun bucket créé en production, aucune donnée modifiée, aucun secret changé, aucun déploiement.
+
+## 24. Gestion professionnelle des images — 28 décembre 2026
+
+**Branche locale :** `feat/product-image-management`.
+**Migration associée :** `20261228140000_product_publishing.sql` (non appliquée, durcie).
+**Documentation :** `docs/PRODUCT_IMAGE_MANAGEMENT.md`.
+
+**Inspection :** la seule définition Storage trouvée dans le dépôt est celle de la migration non appliquée ; aucun bucket de production n'a été supposé exister ni créé. Le bucket est passé de public à privé dans la migration.
+
+**Implémenté :**
+- bucket `product-images` privé, limites 5 Mo et liste blanche JPEG/PNG/WebP/AVIF ;
+- chemins `products/<uuid>.<extension MIME>` non prévisibles ;
+- lecture publique par `/media/:imageId` uniquement pour les images de produits publiés ;
+- lecture administrateur par `/media-admin/:imageId` ;
+- politique Storage publique limitée aux objets liés à un produit publié via `is_published_product_image` ;
+- éditeur d'images : ajout multiple, prévisualisation, retrait, image principale, réorganisation par flèches, erreurs de validation ;
+- conservation des identifiants d'images existantes à la modification ;
+- contrôles serveur d'appartenance, d'unicité et de fichier déjà rattaché ;
+- nettoyage des objets Storage retirés après enregistrement et lors de la suppression d'un produit ;
+- catalogue et fiche produit : galerie responsive, image principale, photos privées liées aux produits.
+
+**Vérifications observées :**
+- `npm test` : 20 tests, 20 réussites ;
+- test PGlite : 9 migrations, bucket privé, politiques Storage, image principale, ordre, conservation des IDs, refus de rattacher un fichier déjà utilisé, RLS publique et dépublication ;
+- `npm run check` : tests, typecheck, build et dry-run Wrangler réussis ;
+- `pglast` : 9 migrations valides ;
+- smoke SSR : `/media-admin/:id` redirige sans session ; `/media/:id` renvoie 404 pour un identifiant invalide ou sans configuration.
+
+**Limites :**
+- pas de glisser-déposer (réorganisation par boutons) ;
+- pas de retraitement d'image ni d'édition d'alt individuel ;
+- le service Supabase Storage hébergé n'est pas exercé par PGlite ;
+- un arrêt brutal entre l'envoi et l'enregistrement peut laisser un objet orphelin ;
+- appliquer la migration avant de déployer le code, car le bucket est rendu privé et de nouvelles colonnes/règles sont utilisées.
+
+**Production :** aucune migration, aucun bucket créé ou modifié en production, aucune donnée modifiée, aucun secret changé, aucun déploiement.

@@ -2,10 +2,10 @@ import { data, Link, redirect, useLoaderData } from "react-router";
 import { cloudflareContext } from "../../lib/cloudflare-context";
 import { adminRpc, adminSelect, friendlyAdminError, requireAdmin, requireAdminAction } from "../../lib/admin.server";
 import type { AdminCategory, AdminProduct, AdminProductDetail } from "../../lib/admin-types";
+import { toAdminProductImageUrl } from "../../lib/product-images";
 import {
   deleteProductImages,
   loadAdminProduct,
-  MAX_PRODUCT_IMAGES,
   parseProductEditorForm,
   ProductFormError,
   uploadProductImages,
@@ -48,9 +48,16 @@ export async function loader({ context, request, params }: Route.LoaderArgs) {
         order: "sort_order.asc",
       }),
     ]);
+    const displayDetail: AdminProductDetail = {
+      ...detail,
+      images: detail.images.map((image) => ({
+        ...image,
+        url: toAdminProductImageUrl(image),
+      })),
+    };
     return data(
       {
-        detail,
+        detail: displayDetail,
         categories,
         flash: flashFromSearchParams(new URL(request.url)),
         error: null,
@@ -93,10 +100,15 @@ export async function action({ context, request, params }: Route.ActionArgs) {
         return failure("Cochez la case de confirmation avant de supprimer ce produit.");
       }
       try {
+        const current = await loadAdminProduct(auth, productId);
         await adminRpc<void>(auth, "admin_delete_product", {
           p_product_id: productId,
           p_confirmed: true,
         });
+        await deleteProductImages(
+          auth,
+          current.images.map((image) => image.url),
+        );
         return redirect("/admin/produits?deleted=1", { headers: auth.headers });
       } catch (error) {
         console.error("Admin product deletion failed", error);
@@ -140,17 +152,30 @@ export async function action({ context, request, params }: Route.ActionArgs) {
   let uploaded: UploadedProductImage[] = [];
   try {
     const current = await loadAdminProduct(auth, productId);
-    const removed = new Set(parsed.removedImageIds);
-    const existingUrls = current.images
-      .filter((image) => !removed.has(image.id))
-      .map((image) => image.url);
-
-    if (existingUrls.length + parsed.files.length > MAX_PRODUCT_IMAGES) {
-      throw new ProductFormError(`Un produit peut contenir au maximum ${MAX_PRODUCT_IMAGES} photos.`);
+    const currentById = new Map(current.images.map((image) => [image.id, image]));
+    const retainedIds = new Set(
+      parsed.imageLayout
+        .filter((entry): entry is { kind: "existing"; id: string } => entry.kind === "existing")
+        .map((entry) => entry.id),
+    );
+    for (const imageId of retainedIds) {
+      if (!currentById.has(imageId)) {
+        throw new ProductFormError("Une des images existantes n'appartient pas à ce produit.");
+      }
     }
+    const removedImages = current.images.filter((image) => !retainedIds.has(image.id));
 
     uploaded = await uploadProductImages(auth, parsed.files);
-    const finalImages = [...existingUrls, ...uploaded.map((image) => image.url)];
+    const finalImages = parsed.imageLayout.map((entry) => {
+      if (entry.kind === "existing") {
+        const existing = currentById.get(entry.id);
+        if (!existing) throw new ProductFormError("Une des images existantes est introuvable.");
+        return { id: existing.id, url: existing.url };
+      }
+      const newImage = uploaded[entry.index];
+      if (!newImage) throw new ProductFormError("Une nouvelle image est introuvable.");
+      return { url: newImage.path };
+    });
 
     await adminRpc<AdminProduct>(auth, "admin_save_product", {
       p_id: productId,
@@ -166,12 +191,18 @@ export async function action({ context, request, params }: Route.ActionArgs) {
       p_stock_quantity: parsed.stockQuantity,
       p_status: parsed.intent === "publish" ? "published" : null,
       p_images: finalImages,
+      p_cover_index: parsed.coverIndex,
       p_variants: parsed.variants.map((variant) => ({
         name: variant.name,
         sku: variant.sku,
         stock_quantity: variant.stockQuantity,
       })),
     });
+
+    await deleteProductImages(
+      auth,
+      removedImages.map((image) => image.url),
+    );
 
     return redirect(
       `/admin/produits/${productId}?${parsed.intent === "publish" ? "published" : "saved"}=1`,

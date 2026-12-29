@@ -48,6 +48,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Intégration de la PR #9 — objectif 03](docs/OBJECTIF_03_INTEGRATION.md)
 - [Back-office administrateur](docs/ADMIN_BACKOFFICE.md)
 - [Publication de produits](docs/PRODUCT_PUBLISHING.md)
+- [Gestion des images produits](docs/PRODUCT_IMAGE_MANAGEMENT.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
 
 ## État du projet — 27 décembre 2026

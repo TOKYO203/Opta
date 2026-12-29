@@ -6,6 +6,8 @@ Date de mise à jour : 28 décembre 2026
 
 > **Publication de produits — branche `feat/product-publishing` :** éditeur complet avec photos multiples, remise, variantes, aperçu en direct, brouillon, publication, dépublication, archivage et suppression confirmée. La migration `20261228140000_product_publishing.sql` et le bucket `product-images` sont **non appliqués**. Un test PostgreSQL embarqué (PGlite) valide les migrations, RLS, RPC et la persistance publique. Voir [PRODUCT_PUBLISHING.md](PRODUCT_PUBLISHING.md).
 
+> **Gestion des images — branche `feat/product-image-management` :** bucket `product-images` rendu privé avec politiques RLS, lecture publique via `/media/:id`, lecture admin via `/media-admin/:id`, image principale, réorganisation, remise à zéro, nettoyage Storage et validation MIME/taille. La migration reste **non appliquée** et aucune configuration de production n'a été créée. Voir [PRODUCT_IMAGE_MANAGEMENT.md](PRODUCT_IMAGE_MANAGEMENT.md).
+
 ## État exécutif
 
 **Statut : pré-lancement / NO-GO commercial.** La vitrine et les parcours de navigation existent, mais plusieurs opérations métier sont volontairement suspendues jusqu'à la livraison d'APIs serveur sécurisées et de tests d'intégrité.

@@ -65,6 +65,7 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
       alter table storage.objects enable row level security;
       grant usage on schema storage to anon, authenticated;
       grant select on storage.buckets to authenticated;
+      grant select on storage.objects to anon;
       grant select, insert, update, delete on storage.objects to authenticated;
     `);
 
@@ -130,6 +131,9 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     const categoryId = category.rows[0]?.id;
     assert.ok(categoryId);
 
+    const photoOne = "products/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg";
+    const photoTwo = "products/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.webp";
+    const orphanPhoto = "products/cccccccc-cccc-4ccc-8ccc-cccccccccccc.jpg";
     const created = await db.query<{
       id: string;
       slug: string;
@@ -143,10 +147,14 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
       `select * from public.admin_save_product(
         null, 'Kit scolaire CM2', '', 'Un kit complet pour la rentrée.', null,
         $1, 'kit', 'made_in_madagascar', 10000, 10, 0, 'published',
-        '["https://example.supabase.co/photo-1.jpg","https://example.supabase.co/photo-2.jpg"]'::jsonb,
-        '[{"name":"Taille M","sku":"CM2-M","stock_quantity":3},{"name":"Taille L","sku":"CM2-L","stock_quantity":4}]'::jsonb
+        $2::jsonb,
+        '[{"name":"Taille M","sku":"CM2-M","stock_quantity":3},{"name":"Taille L","sku":"CM2-L","stock_quantity":4}]'::jsonb,
+        1
       )`,
-      [categoryId],
+      [
+        categoryId,
+        JSON.stringify([{ url: photoOne }, { url: photoTwo }]),
+      ],
     );
     const product = created.rows[0];
     assert.ok(product);
@@ -156,16 +164,29 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     assert.equal(Number(product.discount_percent), 10);
     assert.equal(Number(product.stock_quantity), 7);
     assert.equal(product.status, "published");
-    assert.equal(product.cover_image_url, "https://example.supabase.co/photo-1.jpg");
 
     const detail = await db.query<{
-      detail: { images: unknown[]; variants: unknown[] };
+      detail: {
+        images: Array<{ id: string; url: string; is_cover: boolean; sort_order: number }>;
+        variants: unknown[];
+      };
     }>("select public.admin_get_product($1) as detail", [product.id]);
     assert.equal(detail.rows[0]?.detail.images.length, 2);
     assert.equal(detail.rows[0]?.detail.variants.length, 2);
+    const images = detail.rows[0]?.detail.images ?? [];
+    assert.equal(images[0]?.is_cover, false);
+    assert.equal(images[1]?.is_cover, true);
+    assert.equal(images[1]?.url, photoTwo);
+    assert.equal(product.cover_image_url, `/media/${images[1]?.id}`);
 
+    const bucket = await db.query<{ public: boolean }>(
+      "select public from storage.buckets where id = 'product-images'",
+    );
+    assert.equal(bucket.rows[0]?.public, false);
     await db.query(
-      "insert into storage.objects (bucket_id, name) values ('product-images', 'products/test/admin.jpg')",
+      `insert into storage.objects (bucket_id, name)
+       values ('product-images', $1), ('product-images', $2), ('product-images', $3)`,
+      [photoOne, photoTwo, orphanPhoto],
     );
 
     await actAs(db, customerId, "authenticated");
@@ -200,9 +221,13 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     const publicVariants = await db.query<{ count: number }>(
       "select count(*)::int as count from public.product_variants",
     );
+    const publicStorageObjects = await db.query<{ count: number }>(
+      "select count(*)::int as count from storage.objects where bucket_id = 'product-images'",
+    );
     assert.equal(publicProducts.rows[0]?.count, 1);
     assert.equal(publicImages.rows[0]?.count, 2);
     assert.equal(publicVariants.rows[0]?.count, 2);
+    assert.equal(publicStorageObjects.rows[0]?.count, 2);
     await assert.rejects(
       db.query(
         "insert into public.products (name, slug, status) values ('Interdit', 'interdit', 'published')",
@@ -210,32 +235,55 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     );
 
     await actAs(db, adminId, "authenticated");
+    await assert.rejects(
+      db.query(
+        `select public.admin_save_product(
+          $1, 'Kit scolaire CM2', '', 'Un kit complet pour la rentrée.', null,
+          $2, 'kit', 'made_in_madagascar', 10000, 10, 0, 'published',
+          $3::jsonb, '[]'::jsonb, 0
+        )`,
+        [product.id, categoryId, JSON.stringify([{ url: photoOne }])],
+      ),
+    );
+
+    const updatedImage = images[0];
+    assert.ok(updatedImage);
+    const updatedImagePayload = JSON.stringify([
+      { id: updatedImage.id, url: updatedImage.url },
+    ]);
     const updated = await db.query<{
       status: string;
       stock_quantity: number;
       price_mga: number;
       discount_percent: number;
+      cover_image_url: string | null;
     }>(
       `select * from public.admin_save_product(
         $1, 'Kit scolaire CM2 - édition', '', 'Description mise à jour.', 'Accroche courte',
         $2, 'kit', 'made_in_madagascar', 12000, 0, 12, null,
-        '["https://example.supabase.co/photo-1.jpg"]'::jsonb, '[]'::jsonb
+        $3::jsonb, '[]'::jsonb, 0
       )`,
-      [product.id, categoryId],
+      [product.id, categoryId, updatedImagePayload],
     );
     assert.equal(updated.rows[0]?.status, "published");
     assert.equal(Number(updated.rows[0]?.stock_quantity), 12);
     assert.equal(Number(updated.rows[0]?.price_mga), 12000);
     assert.equal(Number(updated.rows[0]?.discount_percent), 0);
+    assert.equal(updated.rows[0]?.cover_image_url, `/media/${updatedImage.id}`);
+    const preservedImage = await db.query<{ id: string; product_id: string }>(
+      "select id, product_id from public.product_images where id = $1",
+      [updatedImage.id],
+    );
+    assert.equal(preservedImage.rows[0]?.id, updatedImage.id);
+    assert.equal(preservedImage.rows[0]?.product_id, product.id);
 
     const withVariant = await db.query<{ status: string; stock_quantity: number }>(
       `select * from public.admin_save_product(
         $1, 'Kit scolaire CM2 - édition', '', 'Description mise à jour.', null,
         $2, 'kit', 'made_in_madagascar', 12000, 0, 0, null,
-        '["https://example.supabase.co/photo-1.jpg"]'::jsonb,
-        '[{"name":"Standard","stock_quantity":5}]'::jsonb
+        $3::jsonb, '[{"name":"Standard","stock_quantity":5}]'::jsonb, 0
       )`,
-      [product.id, categoryId],
+      [product.id, categoryId, updatedImagePayload],
     );
     assert.equal(withVariant.rows[0]?.status, "published");
     assert.equal(Number(withVariant.rows[0]?.stock_quantity), 5);
@@ -254,9 +302,13 @@ test("product publishing migrations enforce persistent products, RLS and RPC per
     const unpublishedVariants = await db.query<{ count: number }>(
       "select count(*)::int as count from public.product_variants",
     );
+    const unpublishedStorageObjects = await db.query<{ count: number }>(
+      "select count(*)::int as count from storage.objects where bucket_id = 'product-images'",
+    );
     assert.equal(unpublished.rows[0]?.count, 0);
     assert.equal(unpublishedImages.rows[0]?.count, 0);
     assert.equal(unpublishedVariants.rows[0]?.count, 0);
+    assert.equal(unpublishedStorageObjects.rows[0]?.count, 0);
 
     await actAs(db, adminId, "authenticated");
     await assert.rejects(

@@ -21,6 +21,9 @@ create table if not exists public.product_images (
   created_at timestamptz not null default now()
 );
 
+comment on column public.product_images.url is
+  'Storage object path for uploaded images, or external URL for legacy images.';
+
 create index if not exists product_images_product_idx
   on public.product_images(product_id, sort_order);
 
@@ -95,20 +98,39 @@ create policy "Admins can read every product variant"
   on public.product_variants for select to authenticated
   using (public.has_admin_permission('products.read'));
 
--- Public bucket for product photos. Only administrators can write through the
--- Storage API; the function permission is evaluated server-side by Storage.
+-- Private bucket for product photos. Public access is served by the Worker
+-- media routes and by a narrow Storage SELECT policy for published products.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'product-images',
   'product-images',
-  true,
+  false,
   5242880,
   array['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 )
 on conflict (id) do update
-  set public = true,
+  set public = false,
       file_size_limit = 5242880,
       allowed_mime_types = excluded.allowed_mime_types;
+
+create or replace function public.is_published_product_image(p_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.product_images image
+    join public.products product on product.id = image.product_id
+    where image.url = p_name
+      and product.status = 'published'
+  );
+$$;
+
+revoke all on function public.is_published_product_image(text) from public, anon;
+grant execute on function public.is_published_product_image(text) to anon, authenticated;
 
 create policy "Admins can upload product images"
   on storage.objects for insert to authenticated
@@ -142,6 +164,13 @@ create policy "Admins can read product image objects"
     and public.has_admin_permission('products.read')
   );
 
+create policy "Public can read published product image objects"
+  on storage.objects for select to anon, authenticated
+  using (
+    bucket_id = 'product-images'
+    and public.is_published_product_image(name)
+  );
+
 create or replace function public.admin_save_product(
   p_id uuid default null,
   p_name text default '',
@@ -156,7 +185,8 @@ create or replace function public.admin_save_product(
   p_stock_quantity integer default 0,
   p_status text default null,
   p_images jsonb default '[]'::jsonb,
-  p_variants jsonb default '[]'::jsonb
+  p_variants jsonb default '[]'::jsonb,
+  p_cover_index integer default null
 )
 returns public.products
 language plpgsql
@@ -183,6 +213,10 @@ declare
   v_old_published_at timestamptz;
   v_published_at timestamptz;
   v_image_count integer;
+  v_cover_index integer;
+  v_order integer := 0;
+  v_image jsonb;
+  v_image_id uuid;
   v_variant_count integer;
   v_new public.products;
 begin
@@ -238,14 +272,76 @@ begin
   if exists (
     select 1
     from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
-    where jsonb_typeof(image.value) is distinct from 'string'
-      or (image.value #>> '{}') !~ '^https://'
+    where jsonb_typeof(image.value) is distinct from 'object'
+      or jsonb_typeof(image.value->'url') is distinct from 'string'
+      or char_length(image.value->>'url') > 2048
+      or (
+        (image.value->>'url') !~ '^https?://'
+        and (image.value->>'url') !~ '^products/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|avif)$'
+      )
+      or (
+        image.value ? 'id'
+        and jsonb_typeof(image.value->'id') <> 'null'
+        and (
+          jsonb_typeof(image.value->'id') is distinct from 'string'
+          or (image.value->>'id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+        )
+      )
   ) then
-    raise exception 'Product images must be HTTPS URLs' using errcode = '22023';
+    raise exception 'Product images must use valid external URLs or private storage paths' using errcode = '22023';
   end if;
   select count(*) into v_image_count from jsonb_array_elements(coalesce(p_images, '[]'::jsonb));
   if v_image_count > 10 then
     raise exception 'A product can have at most 10 images' using errcode = '22023';
+  end if;
+  v_cover_index := coalesce(p_cover_index, 0);
+  if v_image_count = 0 then
+    v_cover_index := 0;
+  elsif v_cover_index < 0 or v_cover_index >= v_image_count then
+    raise exception 'The primary product image is invalid' using errcode = '22023';
+  end if;
+  if exists (
+    select 1
+    from (
+      select image.value->>'id' as image_id
+      from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
+      where image.value->>'id' is not null
+      group by image.value->>'id'
+      having count(*) > 1
+    ) duplicates
+  ) then
+    raise exception 'Product image identifiers must be unique' using errcode = '22023';
+  end if;
+  if p_id is null and exists (
+    select 1
+    from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
+    where image.value->>'id' is not null
+  ) then
+    raise exception 'New product images cannot reuse an existing identifier' using errcode = '22023';
+  end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
+    where image.value->>'id' is null
+      and (image.value->>'url') ~ '^products/'
+      and exists (
+        select 1
+        from public.product_images existing
+        where existing.url = image.value->>'url'
+      )
+  ) then
+    raise exception 'A product image file is already attached to a product' using errcode = '22023';
+  end if;
+  if p_id is not null and exists (
+    select 1
+    from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
+    join public.product_images existing
+      on existing.id = (image.value->>'id')::uuid
+    where image.value->>'id' is not null
+      and existing.product_id = p_id
+      and image.value->>'url' <> existing.url
+  ) then
+    raise exception 'An existing product image cannot change its file' using errcode = '22023';
   end if;
 
   if jsonb_typeof(coalesce(p_variants, '[]'::jsonb)) is distinct from 'array' then
@@ -340,7 +436,7 @@ begin
     insert into public.products (
       name, slug, category_id, short_description, description,
       product_type, origin, price_mga, currency, compare_at_price_mga,
-      discount_percent, stock_quantity, status, cover_image_url,
+      discount_percent, stock_quantity, status,
       published_at, updated_at
     )
     values (
@@ -357,7 +453,6 @@ begin
       v_discount,
       v_stock,
       v_status,
-      case when v_image_count > 0 then p_images->>0 else null end,
       v_published_at,
       now()
     )
@@ -376,24 +471,77 @@ begin
           discount_percent = v_discount,
           stock_quantity = v_stock,
           status = v_status,
-          cover_image_url = case when v_image_count > 0 then p_images->>0 else null end,
           published_at = v_published_at,
           updated_at = now()
       where id = p_id
       returning * into v_new;
   end if;
 
-  delete from public.product_images where product_id = v_new.id;
   delete from public.product_variants where product_id = v_new.id;
 
-  insert into public.product_images (product_id, url, alt_text, sort_order, is_cover)
-  select
-    v_new.id,
-    image.value #>> '{}',
-    v_name,
-    (image.ordinality - 1)::integer,
-    image.ordinality = 1
-  from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) with ordinality as image(value, ordinality);
+  if p_id is not null then
+    if exists (
+      select 1
+      from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as image(value)
+      where image.value->>'id' is not null
+        and not exists (
+          select 1
+          from public.product_images existing
+          where existing.id = (image.value->>'id')::uuid
+            and existing.product_id = p_id
+        )
+    ) then
+      raise exception 'A product image does not belong to this product' using errcode = '22023';
+    end if;
+
+    delete from public.product_images image
+    where image.product_id = p_id
+      and not exists (
+        select 1
+        from jsonb_array_elements(coalesce(p_images, '[]'::jsonb)) as kept(value)
+        where kept.value->>'id' = image.id::text
+      );
+  end if;
+
+  v_order := 0;
+  for v_image in
+    select value from jsonb_array_elements(coalesce(p_images, '[]'::jsonb))
+  loop
+    v_image_id := nullif(v_image->>'id', '')::uuid;
+    if v_image_id is null then
+      insert into public.product_images (product_id, url, alt_text, sort_order, is_cover)
+      values (
+        v_new.id,
+        v_image->>'url',
+        v_name,
+        v_order,
+        v_order = v_cover_index
+      );
+    else
+      update public.product_images
+        set url = v_image->>'url',
+            alt_text = v_name,
+            sort_order = v_order,
+            is_cover = (v_order = v_cover_index)
+        where id = v_image_id
+          and product_id = v_new.id;
+    end if;
+    v_order := v_order + 1;
+  end loop;
+
+  update public.products
+    set cover_image_url = (
+      select case
+        when image.url ~ '^https?://' then image.url
+        else '/media/' || image.id::text
+      end
+      from public.product_images image
+      where image.product_id = v_new.id
+        and image.is_cover = true
+      limit 1
+    )
+    where id = v_new.id
+    returning * into v_new;
 
   insert into public.product_variants (product_id, name, sku, stock_quantity, sort_order)
   select
@@ -414,6 +562,7 @@ begin
       'slug', v_new.slug,
       'status', v_new.status,
       'image_count', v_image_count,
+      'cover_index', v_cover_index,
       'variant_count', v_variant_count
     )
   );
@@ -526,13 +675,13 @@ end;
 $$;
 
 revoke all on function public.admin_save_product(
-  uuid, text, text, text, text, uuid, text, text, bigint, integer, integer, text, jsonb, jsonb
+  uuid, text, text, text, text, uuid, text, text, bigint, integer, integer, text, jsonb, jsonb, integer
 ) from public, anon;
 revoke all on function public.admin_get_product(uuid) from public, anon;
 revoke all on function public.admin_delete_product(uuid, boolean) from public, anon;
 
 grant execute on function public.admin_save_product(
-  uuid, text, text, text, text, uuid, text, text, bigint, integer, integer, text, jsonb, jsonb
+  uuid, text, text, text, text, uuid, text, text, bigint, integer, integer, text, jsonb, jsonb, integer
 ) to authenticated;
 grant execute on function public.admin_get_product(uuid) to authenticated;
 grant execute on function public.admin_delete_product(uuid, boolean) to authenticated;

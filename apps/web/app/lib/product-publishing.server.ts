@@ -1,6 +1,14 @@
 import type { AdminProductDetail } from "./admin-types";
 import type { AdminContext } from "./admin.server";
 import { adminRpc } from "./admin.server";
+import {
+  isProductImageStoragePath,
+  MAX_PRODUCT_IMAGE_BYTES,
+  MAX_PRODUCT_IMAGE_TOTAL_BYTES,
+  MAX_PRODUCT_IMAGES,
+  PRODUCT_IMAGE_BUCKET,
+  PRODUCT_IMAGE_EXTENSIONS,
+} from "./product-images";
 
 export type ProductEditorIntent = "draft" | "publish" | "save";
 
@@ -9,6 +17,10 @@ export type ProductVariantDraftInput = {
   sku: string | null;
   stockQuantity: number;
 };
+
+export type ProductImageLayoutEntry =
+  | { kind: "existing"; id: string }
+  | { kind: "new"; index: number };
 
 export type ParsedProductEditorForm = {
   intent: ProductEditorIntent;
@@ -23,29 +35,21 @@ export type ParsedProductEditorForm = {
   discountPercent: number;
   stockQuantity: number;
   variants: ProductVariantDraftInput[];
-  removedImageIds: string[];
+  imageLayout: ProductImageLayoutEntry[];
+  coverIndex: number;
   files: File[];
 };
 
 export type UploadedProductImage = {
-  url: string;
   path: string;
 };
 
-export const PRODUCT_IMAGE_BUCKET = "product-images";
-export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
-export const MAX_PRODUCT_IMAGE_TOTAL_BYTES = 20 * 1024 * 1024;
-export const MAX_PRODUCT_IMAGES = 10;
 export const MAX_PRODUCT_VARIANTS = 30;
 
-const IMAGE_EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-};
-
 export class ProductFormError extends Error {}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function readText(form: FormData, key: string): string {
   return String(form.get(key) ?? "").trim();
@@ -115,6 +119,75 @@ function extractImageFiles(form: FormData): File[] {
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 }
 
+function parseImageLayout(
+  raw: string,
+  files: File[],
+): { layout: ProductImageLayoutEntry[]; coverIndex: number } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw || "{}");
+  } catch {
+    throw new ProductFormError("L'organisation des images est invalide.");
+  }
+  if (!parsed || typeof parsed !== "object") {
+    throw new ProductFormError("L'organisation des images est invalide.");
+  }
+  const candidate = parsed as { images?: unknown; cover_index?: unknown };
+  if (!Array.isArray(candidate.images)) {
+    throw new ProductFormError("L'organisation des images est invalide.");
+  }
+  if (candidate.images.length > MAX_PRODUCT_IMAGES) {
+    throw new ProductFormError(`Un produit peut contenir au maximum ${MAX_PRODUCT_IMAGES} photos.`);
+  }
+
+  const layout: ProductImageLayoutEntry[] = [];
+  const existingIds = new Set<string>();
+  const newIndexes = new Set<number>();
+  for (const entry of candidate.images) {
+    if (!entry || typeof entry !== "object") {
+      throw new ProductFormError("L'organisation des images est invalide.");
+    }
+    const value = entry as { kind?: unknown; id?: unknown; index?: unknown };
+    if (value.kind === "existing") {
+      if (typeof value.id !== "string" || !UUID_PATTERN.test(value.id) || existingIds.has(value.id)) {
+        throw new ProductFormError("Une image existante est invalide.");
+      }
+      existingIds.add(value.id);
+      layout.push({ kind: "existing", id: value.id });
+      continue;
+    }
+    if (value.kind === "new") {
+      if (
+        typeof value.index !== "number"
+        || !Number.isInteger(value.index)
+        || value.index < 0
+        || value.index >= files.length
+        || newIndexes.has(value.index)
+      ) {
+        throw new ProductFormError("Une nouvelle image est invalide.");
+      }
+      newIndexes.add(value.index);
+      layout.push({ kind: "new", index: value.index });
+      continue;
+    }
+    throw new ProductFormError("L'organisation des images est invalide.");
+  }
+
+  if (newIndexes.size !== files.length) {
+    throw new ProductFormError("Une des photos sélectionnées n'a pas été associée au produit.");
+  }
+
+  const rawCover = candidate.cover_index;
+  const coverIndex = typeof rawCover === "number" ? rawCover : 0;
+  if (layout.length === 0) {
+    return { layout, coverIndex: 0 };
+  }
+  if (!Number.isInteger(coverIndex) || coverIndex < 0 || coverIndex >= layout.length) {
+    throw new ProductFormError("L'image principale est invalide.");
+  }
+  return { layout, coverIndex };
+}
+
 export function parseProductEditorForm(form: FormData): ParsedProductEditorForm {
   const rawIntent = readText(form, "intent");
   if (rawIntent !== "draft" && rawIntent !== "publish" && rawIntent !== "save") {
@@ -178,17 +251,13 @@ export function parseProductEditorForm(form: FormData): ParsedProductEditorForm 
   });
 
   const variants = parseVariants(readText(form, "variants"));
-  const removedImageIdsRaw = parseJsonArray(readText(form, "removed_image_ids"), "Les images à retirer");
-  if (removedImageIdsRaw.some((value) => typeof value !== "string")) {
-    throw new ProductFormError("La liste des images à retirer est invalide.");
-  }
 
   const files = extractImageFiles(form);
   if (files.length > MAX_PRODUCT_IMAGES) {
     throw new ProductFormError(`Vous pouvez ajouter au maximum ${MAX_PRODUCT_IMAGES} photos à la fois.`);
   }
   for (const file of files) {
-    if (!IMAGE_EXTENSIONS[file.type]) {
+    if (!PRODUCT_IMAGE_EXTENSIONS[file.type]) {
       throw new ProductFormError("Les photos doivent être au format JPEG, PNG, WebP ou AVIF.");
     }
     if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
@@ -198,6 +267,7 @@ export function parseProductEditorForm(form: FormData): ParsedProductEditorForm 
   if (files.reduce((total, file) => total + file.size, 0) > MAX_PRODUCT_IMAGE_TOTAL_BYTES) {
     throw new ProductFormError("La taille totale des photos envoyées ne doit pas dépasser 20 Mo.");
   }
+  const { layout, coverIndex } = parseImageLayout(readText(form, "image_layout"), files);
 
   return {
     intent: rawIntent,
@@ -212,7 +282,8 @@ export function parseProductEditorForm(form: FormData): ParsedProductEditorForm 
     discountPercent,
     stockQuantity,
     variants,
-    removedImageIds: removedImageIdsRaw as string[],
+    imageLayout: layout,
+    coverIndex,
     files,
   };
 }
@@ -226,39 +297,29 @@ export async function loadAdminProduct(
   });
 }
 
-function safeFileStem(file: File): string {
-  const extension = IMAGE_EXTENSIONS[file.type] ?? "jpg";
-  const withoutExtension = file.name.replace(/\.[^.]+$/, "");
-  const stem = withoutExtension
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-  return `${stem || "photo"}.${extension}`;
-}
-
 export async function deleteProductImages(
   ctx: AdminContext,
   paths: string[],
 ): Promise<void> {
   await Promise.all(
-    paths.map(async (objectPath) => {
-      try {
-        await fetch(
-          `${ctx.config.url}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${objectPath}`,
-          {
-            method: "DELETE",
-            headers: {
-              apikey: ctx.config.anonKey,
-              Authorization: `Bearer ${ctx.accessToken}`,
+    paths
+      .filter((objectPath) => isProductImageStoragePath(objectPath))
+      .map(async (objectPath) => {
+        try {
+          await fetch(
+            `${ctx.config.url}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${objectPath}`,
+            {
+              method: "DELETE",
+              headers: {
+                apikey: ctx.config.anonKey,
+                Authorization: `Bearer ${ctx.accessToken}`,
+              },
             },
-          },
-        );
-      } catch {
-        // A failed cleanup must not hide the original save error.
-      }
-    }),
+          );
+        } catch {
+          // A failed cleanup must not hide the original save error.
+        }
+      }),
   );
 }
 
@@ -276,14 +337,15 @@ export async function uploadProductImages(
   const uploaded: UploadedProductImage[] = [];
   try {
     for (const file of files) {
-      if (!IMAGE_EXTENSIONS[file.type]) {
+      const extension = PRODUCT_IMAGE_EXTENSIONS[file.type];
+      if (!extension) {
         throw new ProductFormError("Les photos doivent être au format JPEG, PNG, WebP ou AVIF.");
       }
       if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
         throw new ProductFormError("Chaque photo doit peser moins de 5 Mo.");
       }
 
-      const objectPath = `products/${crypto.randomUUID()}/${crypto.randomUUID().slice(0, 8)}-${safeFileStem(file)}`;
+      const objectPath = `products/${crypto.randomUUID()}.${extension}`;
       const response = await fetch(
         `${ctx.config.url}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${objectPath}`,
         {
@@ -303,10 +365,7 @@ export async function uploadProductImages(
         console.error("Product image upload failed", response.status, detail.slice(0, 300));
         throw new Error("Une photo n'a pas pu être envoyée. Vérifiez le stockage puis réessayez.");
       }
-      uploaded.push({
-        path: objectPath,
-        url: `${ctx.config.url}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${objectPath}`,
-      });
+      uploaded.push({ path: objectPath });
     }
     return uploaded;
   } catch (error) {

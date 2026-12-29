@@ -78,7 +78,13 @@ test("loadProductAssets uses the public image and variant grants", async (t) => 
     if (url.includes("/rest/v1/product_images?")) {
       return new Response(
         JSON.stringify([
-          { id: "img-1", url: "https://example.supabase.co/photo.jpg", alt_text: "Kit", sort_order: 0, is_cover: true },
+          {
+            id: "img-1",
+            url: "products/11111111-1111-4111-8111-111111111111.jpg",
+            alt_text: "Kit",
+            sort_order: 0,
+            is_cover: true,
+          },
         ]),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -95,6 +101,7 @@ test("loadProductAssets uses the public image and variant grants", async (t) => 
   const result = await loadProductAssets(env, "prod-1");
 
   assert.equal(result.images.length, 1);
+  assert.equal(result.images[0]?.url, "/media/img-1");
   assert.equal(result.variants.length, 1);
   assert.equal(requestedUrls.every((url) => !url.includes("stock_quantity")), true);
 });

@@ -12,6 +12,13 @@ import {
   PRODUCT_STATUS_LABELS,
 } from "../../lib/admin-types";
 import {
+  MAX_PRODUCT_IMAGE_BYTES,
+  MAX_PRODUCT_IMAGE_TOTAL_BYTES,
+  MAX_PRODUCT_IMAGES,
+  PRODUCT_IMAGE_ACCEPT,
+  PRODUCT_IMAGE_EXTENSIONS,
+} from "../../lib/product-images";
+import {
   ActionFeedback,
   formatMga,
   PageHeader,
@@ -23,6 +30,14 @@ type VariantDraft = {
   sku: string;
   stock: string;
 };
+
+type ImageDraft = {
+  key: string;
+  previewUrl: string;
+} & (
+  | { kind: "existing"; id: string }
+  | { kind: "new"; file: File }
+);
 
 type ProductEditorProps = {
   mode: "create" | "edit";
@@ -66,24 +81,58 @@ export function ProductEditor({
       stock: String(variant.stock_quantity),
     })),
   );
-  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
-  const [newFiles, setNewFiles] = useState<File[]>([]);
-  const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
+  const [imageDrafts, setImageDrafts] = useState<ImageDraft[]>(() =>
+    images.map((image) => ({
+      key: `existing:${image.id}`,
+      kind: "existing",
+      id: image.id,
+      previewUrl: image.url,
+    })),
+  );
+  const [coverKey, setCoverKey] = useState<string | null>(() => {
+    const cover = images.find((image) => image.is_cover) ?? images[0];
+    return cover ? `existing:${cover.id}` : null;
+  });
+  const [imageError, setImageError] = useState<string | null>(null);
+  const draftsRef = useRef<ImageDraft[]>(imageDrafts);
+  draftsRef.current = imageDrafts;
 
   useEffect(() => {
-    const urls = newFiles.map((file) => URL.createObjectURL(file));
-    setNewImagePreviews(urls);
     return () => {
-      for (const url of urls) URL.revokeObjectURL(url);
+      for (const draft of draftsRef.current) {
+        if (draft.kind === "new") URL.revokeObjectURL(draft.previewUrl);
+      }
     };
+  }, []);
+
+  const newFiles = useMemo(
+    () => imageDrafts.flatMap((draft) => (draft.kind === "new" ? [draft.file] : [])),
+    [imageDrafts],
+  );
+
+  useEffect(() => {
+    const input = fileInputRef.current;
+    if (!input || typeof DataTransfer === "undefined") return;
+    const transfer = new DataTransfer();
+    for (const file of newFiles) transfer.items.add(file);
+    input.files = transfer.files;
   }, [newFiles]);
 
-  const remainingImages = images.filter((image) => !removedImageIds.includes(image.id));
-  const previewImages = [
-    ...remainingImages.map((image) => image.url),
-    ...newImagePreviews,
-  ];
-  const coverImage = previewImages[0] ?? null;
+  useEffect(() => {
+    if (imageDrafts.length === 0) {
+      if (coverKey !== null) setCoverKey(null);
+      return;
+    }
+    if (!coverKey || !imageDrafts.some((draft) => draft.key === coverKey)) {
+      setCoverKey(imageDrafts[0].key);
+    }
+  }, [imageDrafts, coverKey]);
+
+  const previewImages = imageDrafts.map((draft) => draft.previewUrl);
+  const coverImage =
+    imageDrafts.find((draft) => draft.key === coverKey)?.previewUrl
+    ?? previewImages[0]
+    ?? null;
   const variantStockTotal = variantDrafts.reduce(
     (total, variant) => total + (Number(variant.stock) || 0),
     0,
@@ -111,21 +160,80 @@ export function ProductEditor({
     [variantDrafts],
   );
 
-  function toggleExistingImage(imageId: string) {
-    setRemovedImageIds((current) =>
-      current.includes(imageId)
-        ? current.filter((id) => id !== imageId)
-        : [...current, imageId],
-    );
-  }
+  const imageLayoutJson = useMemo(() => {
+    const newIndexes = new Map<string, number>();
+    let index = 0;
+    for (const draft of imageDrafts) {
+      if (draft.kind === "new") newIndexes.set(draft.key, index++);
+    }
+    const coverIndex = imageDrafts.findIndex((draft) => draft.key === coverKey);
+    return JSON.stringify({
+      images: imageDrafts.map((draft) =>
+        draft.kind === "existing"
+          ? { kind: "existing", id: draft.id }
+          : { kind: "new", index: newIndexes.get(draft.key) },
+      ),
+      cover_index: coverIndex >= 0 ? coverIndex : 0,
+    });
+  }, [imageDrafts, coverKey]);
 
   function handleNewFiles(changeEvent: ChangeEvent<HTMLInputElement>) {
-    setNewFiles(Array.from(changeEvent.currentTarget.files ?? []));
+    const files = Array.from(changeEvent.currentTarget.files ?? []);
+    changeEvent.currentTarget.value = "";
+    setImageError(null);
+    if (files.length === 0) return;
+
+    if (imageDrafts.length + files.length > MAX_PRODUCT_IMAGES) {
+      setImageError(`Un produit peut contenir au maximum ${MAX_PRODUCT_IMAGES} photos.`);
+      return;
+    }
+
+    let totalBytes = imageDrafts.reduce(
+      (total, draft) => total + (draft.kind === "new" ? draft.file.size : 0),
+      0,
+    );
+    for (const file of files) {
+      if (!PRODUCT_IMAGE_EXTENSIONS[file.type]) {
+        setImageError("Les photos doivent être au format JPEG, PNG, WebP ou AVIF.");
+        return;
+      }
+      if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
+        setImageError("Chaque photo doit peser moins de 5 Mo.");
+        return;
+      }
+      totalBytes += file.size;
+    }
+    if (totalBytes > MAX_PRODUCT_IMAGE_TOTAL_BYTES) {
+      setImageError("La taille totale des photos envoyées ne doit pas dépasser 20 Mo.");
+      return;
+    }
+
+    const additions: ImageDraft[] = files.map((file) => ({
+      key: `new:${crypto.randomUUID()}`,
+      kind: "new",
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+    setImageDrafts((current) => [...current, ...additions]);
   }
 
-  function clearNewFiles() {
-    setNewFiles([]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+  function removeImage(key: string) {
+    setImageError(null);
+    const target = imageDrafts.find((draft) => draft.key === key);
+    if (target?.kind === "new") URL.revokeObjectURL(target.previewUrl);
+    setImageDrafts((current) => current.filter((draft) => draft.key !== key));
+    if (coverKey === key) setCoverKey(null);
+  }
+
+  function moveImage(key: string, direction: -1 | 1) {
+    setImageDrafts((current) => {
+      const index = current.findIndex((draft) => draft.key === key);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   }
 
   function updateVariant(index: number, field: keyof VariantDraft, value: string) {
@@ -166,7 +274,7 @@ export function ProductEditor({
 
       <Form method="post" encType="multipart/form-data" className="admin-product-form">
         <input type="hidden" name="variants" value={variantsJson} />
-        <input type="hidden" name="removed_image_ids" value={JSON.stringify(removedImageIds)} />
+        <input type="hidden" name="image_layout" value={imageLayoutJson} />
 
         <div className="admin-editor-grid">
           <div className="admin-editor-main">
@@ -176,32 +284,89 @@ export function ProductEditor({
                   <p className="admin-eyebrow">Photos</p>
                   <h2>Montrez le produit</h2>
                 </div>
-                <span className="admin-cell-note">{previewImages.length}/10 photo{previewImages.length > 1 ? "s" : ""}</span>
+                <span className="admin-cell-note">
+                  {imageDrafts.length}/{MAX_PRODUCT_IMAGES} photo{imageDrafts.length > 1 ? "s" : ""}
+                </span>
               </div>
 
-              {images.length > 0 ? (
-                <div className="admin-image-list">
-                  {images.map((image) => {
-                    const removed = removedImageIds.includes(image.id);
+              <p className="admin-form-note">
+                La photo marquée « Principale » sert de couverture. Utilisez ★ pour la définir et les flèches pour réorganiser la galerie.
+              </p>
+              {imageError ? (
+                <p className="admin-alert admin-alert-error" role="alert">
+                  {imageError}
+                </p>
+              ) : null}
+
+              {imageDrafts.length > 0 ? (
+                <div className="admin-image-list" aria-label="Photos du produit">
+                  {imageDrafts.map((draft, index) => {
+                    const isCover = draft.key === coverKey;
                     return (
                       <div
-                        className={`admin-image-item${removed ? " admin-image-item-removed" : ""}`}
-                        key={image.id}
+                        className={`admin-image-item${isCover ? " admin-image-item-cover" : ""}`}
+                        key={draft.key}
                       >
-                        <img src={image.url} alt={image.alt_text ?? ""} />
-                        <button
-                          className="admin-image-toggle"
-                          type="button"
-                          aria-pressed={removed}
-                          onClick={() => toggleExistingImage(image.id)}
-                        >
-                          {removed ? "Rétablir" : "Retirer"}
-                        </button>
+                        <div className="admin-image-frame">
+                          <img src={draft.previewUrl} alt="" />
+                          <span className="admin-image-order">#{index + 1}</span>
+                          {isCover ? (
+                            <span className="admin-image-cover-badge">Principale</span>
+                          ) : null}
+                          {draft.kind === "new" ? (
+                            <span className="admin-image-new-badge">Nouvelle</span>
+                          ) : null}
+                        </div>
+                        <div className="admin-image-actions">
+                          <button
+                            className="admin-image-action"
+                            type="button"
+                            onClick={() => setCoverKey(draft.key)}
+                            disabled={isCover}
+                            aria-label={isCover ? "Image principale actuelle" : "Définir comme image principale"}
+                            title="Définir comme image principale"
+                          >
+                            ★
+                          </button>
+                          <button
+                            className="admin-image-action"
+                            type="button"
+                            onClick={() => moveImage(draft.key, -1)}
+                            disabled={index === 0}
+                            aria-label="Monter la photo"
+                            title="Monter"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            className="admin-image-action"
+                            type="button"
+                            onClick={() => moveImage(draft.key, 1)}
+                            disabled={index === imageDrafts.length - 1}
+                            aria-label="Descendre la photo"
+                            title="Descendre"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            className="admin-image-remove"
+                            type="button"
+                            onClick={() => removeImage(draft.key)}
+                            aria-label="Retirer cette photo"
+                            title="Retirer"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
-              ) : null}
+              ) : (
+                <p className="admin-inline-empty">
+                  Aucune photo. Ajoutez au moins une image pour illustrer le produit.
+                </p>
+              )}
 
               <label className="admin-upload-field">
                 <span>Ajouter des photos</span>
@@ -209,25 +374,14 @@ export function ProductEditor({
                   ref={fileInputRef}
                   type="file"
                   name="images"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  accept={PRODUCT_IMAGE_ACCEPT}
                   multiple
                   onChange={handleNewFiles}
                 />
                 <small className="admin-form-note">
-                  JPEG, PNG, WebP ou AVIF · 5 Mo maximum par photo · 20 Mo maximum par envoi · La première photo devient la couverture.
+                  JPEG, PNG, WebP ou AVIF · 5 Mo maximum par photo · 20 Mo maximum par envoi · La première photo ajoutée est proposée comme principale.
                 </small>
               </label>
-
-              {newFiles.length > 0 ? (
-                <div className="admin-upload-selection">
-                  <p className="admin-form-note">
-                    {newFiles.length} nouvelle{newFiles.length > 1 ? "s" : ""} photo{newFiles.length > 1 ? "s" : ""} prête{newFiles.length > 1 ? "s" : ""} à être envoyée{newFiles.length > 1 ? "s" : ""}.
-                  </p>
-                  <button className="admin-text-link admin-plain-button" type="button" onClick={clearNewFiles}>
-                    Retirer les nouvelles photos
-                  </button>
-                </div>
-              ) : null}
             </section>
 
             <section className="admin-card admin-editor-card">
@@ -570,8 +724,13 @@ export function ProductEditor({
             </article>
             {previewImages.length > 1 ? (
               <div className="admin-preview-thumbs" aria-label="Photos du produit">
-                {previewImages.map((url, index) => (
-                  <img key={`${url}-${index}`} src={url} alt="" />
+                {imageDrafts.map((draft) => (
+                  <img
+                    key={draft.key}
+                    src={draft.previewUrl}
+                    alt=""
+                    className={draft.key === coverKey ? "admin-preview-thumb-cover" : undefined}
+                  />
                 ))}
               </div>
             ) : null}

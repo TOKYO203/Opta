@@ -1,3 +1,5 @@
+import { toPublicProductImageUrl } from "./product-images.ts";
+
 type CatalogueEnv = {
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
@@ -119,7 +121,7 @@ export async function loadProductAssets(
       selectRows<CatalogueProductImage>(
         config,
         "product_images",
-        `select=id,url,alt_text,sort_order,is_cover&product_id=eq.${productFilter}&order=sort_order.asc`,
+        `select=id,url,alt_text,sort_order,is_cover&product_id=eq.${productFilter}&order=is_cover.desc,sort_order.asc`,
       ),
       selectRows<CatalogueProductVariant>(
         config,
@@ -127,7 +129,13 @@ export async function loadProductAssets(
         `select=id,name,sort_order&product_id=eq.${productFilter}&order=sort_order.asc`,
       ),
     ]);
-    return { images, variants };
+    return {
+      images: images.map((image) => ({
+        ...image,
+        url: toPublicProductImageUrl(image),
+      })),
+      variants,
+    };
   } catch (error) {
     console.error("Product media load failed", error);
     return { images: [], variants: [] };

@@ -55,7 +55,7 @@ La migration ajoute :
 
 - `products.discount_percent` : réduction entière de 0 à 90 ;
 - `products.compare_at_price_mga` : prix de référence avant réduction ;
-- `product_images` : plusieurs photos par produit, avec ordre et couverture ;
+- `product_images` : plusieurs photos par produit, avec ordre et couverture ; `url` contient un chemin Storage privé ou une URL externe historique ;
 - `product_variants` : nom, référence facultative et stock par variante.
 
 Calcul appliqué par le serveur :
@@ -63,7 +63,7 @@ Calcul appliqué par le serveur :
 - avec réduction : `compare_at_price_mga = prix normal`, `price_mga = arrondi(prix normal × (100 - réduction) / 100)` ;
 - sans réduction : `price_mga = prix normal`, `compare_at_price_mga = NULL` ;
 - si des variantes existent, le stock du produit est la somme des stocks des variantes ;
-- la première photo est enregistrée comme photo de couverture et alimente `products.cover_image_url`.
+- l'image principale est enregistrée par `is_cover` et alimente `products.cover_image_url` (`/media/:id` pour un fichier privé).
 
 Les produits existants qui n'avaient qu'une `cover_image_url` sont repris dans `product_images` lors de la migration, afin que l'édition ne perde pas leur image.
 
@@ -81,7 +81,7 @@ Toutes vérifient `has_admin_permission('products.write')` ou `products.read`. L
 
 ### Photos
 
-Les photos sont envoyées par le serveur à Supabase Storage avec le jeton de l'administrateur connecté, dans le bucket public `product-images`. Les politiques Storage n'autorisent l'écriture qu'aux administrateurs disposant de `products.write`. Aucune clé `service_role` n'est utilisée.
+Les photos sont envoyées par le serveur à Supabase Storage avec le jeton de l'administrateur connecté, dans le bucket **privé** `product-images`. Les politiques Storage n'autorisent l'écriture qu'aux administrateurs disposant de `products.write`. Aucune clé `service_role` n'est utilisée. La lecture publique passe par `/media/:id` ; la gestion des images est détaillée dans [PRODUCT_IMAGE_MANAGEMENT.md](PRODUCT_IMAGE_MANAGEMENT.md).
 
 Le serveur vérifie le type MIME, la taille et le nombre de photos. Les photos envoyées sont supprimées du stockage si l'enregistrement échoue.
 
@@ -98,7 +98,8 @@ Le serveur vérifie le type MIME, la taille et le nombre de photos. Les photos e
 - RPC en `security definer` avec `search_path = ''` ;
 - permissions explicites et journal d'audit ;
 - RLS activée sur `product_images` et `product_variants` ;
-- politiques d'écriture Storage réservées aux administrateurs ;
+- bucket Storage privé et politiques d'écriture réservées aux administrateurs ;
+- lecture Storage publique limitée aux images de produits publiés ;
 - contrôle d'origine sur les actions (`requireAdminAction`) ;
 - aucune confiance au prix, au statut ou au stock fournis par le navigateur ;
 - suppression impossible sans confirmation transmise explicitement au RPC ;
@@ -118,7 +119,7 @@ Le test d'intégration `apps/web/tests/product-publishing-db.test.ts` applique t
 
 Vérifications exécutées :
 
-- `npm test` : **18 tests, 18 réussites** ;
+- `npm test` : **20 tests, 20 réussites** ;
 - `npm run check` : tests, typecheck, build et dry-run Wrangler ;
 - `pglast` : 9 migrations syntaxiquement valides ;
 - smoke SSR : nouvelles routes `/admin/produits/nouveau` et `/admin/produits/:id` protégées en 302 sans session ;
@@ -128,7 +129,7 @@ Vérifications exécutées :
 
 - les variantes portent un nom, une référence et un stock, mais pas de prix propre ; le prix reste au niveau du produit ;
 - la sélection d'une variante dans le panier et la commande n'est pas encore branchée ;
-- la purge des photos supprimées d'un produit n'est pas automatique : le remplacement retire la ligne `product_images`, mais ne supprime pas l'objet Storage ;
+- les objets Storage des images retirées sont nettoyés après un enregistrement réussi ; un incident brutal entre envoi et enregistrement peut laisser un objet orphelin ;
 - les photos ne sont pas retraitées (compression, recadrage, orientation) ;
 - le test PostgreSQL local utilise des doublons de schémas Supabase (`auth`, `storage`) minimaux ; il valide les migrations et RLS, pas le service Storage réel ;
 - l'application dépend des nouvelles colonnes publiques : appliquer la migration avant de déployer le code correspondant ;
