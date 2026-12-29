@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { normalizeProductSlug } from "../app/lib/product-links.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../app/app.css");
@@ -107,4 +108,32 @@ test("the old unused home-page hero CSS is removed", () => {
   assert.doesNotMatch(css, /\.hero-visual\b/);
   assert.doesNotMatch(css, /\.hero-search\b/);
   assert.doesNotMatch(css, /\.collection-grid\b/);
+});
+
+test("product slugs used in local links are validated", () => {
+  assert.equal(normalizeProductSlug(" Kit-Scolaire "), "kit-scolaire");
+  assert.equal(normalizeProductSlug("trousse-raphia"), "trousse-raphia");
+  assert.equal(normalizeProductSlug("../admin"), null);
+  assert.equal(normalizeProductSlug("kit--scolaire"), null);
+  assert.equal(normalizeProductSlug("a".repeat(121)), null);
+  assert.equal(normalizeProductSlug(42), null);
+});
+
+test("cart and wishlist entries keep a safe link to the product", () => {
+  const cartLib = read("../app/lib/cart.ts");
+  const wishlistLib = read("../app/lib/wishlist.ts");
+  const cartPage = read("../app/routes/cart.tsx");
+  const wishlistPage = read("../app/routes/wishlist.tsx");
+  const detail = read("../app/routes/product-detail.tsx");
+  assert.match(cartLib, /slug: normalizeProductSlug\(item\.slug\)/);
+  assert.match(wishlistLib, /slug: normalizeProductSlug\(item\.slug\)/);
+  assert.match(read("../app/components/feed-product-card.tsx"), /slug: product\.slug/);
+  assert.match(read("../app/routes/catalogue.tsx"), /slug: product\.slug/);
+  assert.equal((detail.match(/slug: product\.slug/g) ?? []).length, 2);
+  assert.match(cartPage, /item\.slug \? \([\s\S]*?<Link className="product-card-link"/);
+  assert.match(wishlistPage, /item\.slug \? \([\s\S]*?<Link className="product-card-link"/);
+  assert.match(cartPage, /aria-label=\{`Retirer \$\{item\.name\} du panier`\}/);
+  assert.match(wishlistPage, /aria-label=\{`Retirer \$\{item\.name\} de la wishlist`\}/);
+  assert.match(cartPage, /to="\/catalogue">Continuer vos achats/);
+  assert.match(css, /\.cart-page \.cart-item-media \.product-card-placeholder \{ font-size: 20px; \}/);
 });

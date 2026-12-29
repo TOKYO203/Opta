@@ -102,7 +102,7 @@ export default function CartPage() {
             <p className="eyebrow"><span className="status-dot" /> Panier vide</p>
             <h1>Votre panier est vide</h1>
             <p>Aucun produit n'a été ajouté. Parcourez le catalogue pour composer votre sélection.</p>
-            <Link className="button button-primary" to="/">Continuer vos achats</Link>
+            <Link className="button button-primary" to="/catalogue">Continuer vos achats</Link>
           </section>
         </section>
       </CartShell>
@@ -138,7 +138,15 @@ export default function CartPage() {
                 )}
               </div>
               <div className="cart-item-details">
-                <h3>{item.name}</h3>
+                <h3>
+                  {item.slug ? (
+                    <Link className="product-card-link" to={`/catalogue/${item.slug}`}>
+                      {item.name}
+                    </Link>
+                  ) : (
+                    item.name
+                  )}
+                </h3>
                 {item.origin ? <p className="cart-item-origin">{item.origin}</p> : null}
                 <div className="cart-item-quantity">
                   <span className="cart-quantity-label" id={`cart-qty-${item.productId}`}>
@@ -179,7 +187,8 @@ export default function CartPage() {
               </div>
               <button
                 type="button"
-                className="button button-light cart-item-remove"
+                className="button button-danger cart-item-remove"
+                aria-label={`Retirer ${item.name} du panier`}
                 onClick={() => removeFromCart(item.productId)}
               >
                 Retirer

@@ -1,8 +1,10 @@
 import { normalizePublicImageSource } from "./product-images.ts";
+import { normalizeProductSlug } from "./product-links.ts";
 
 export type WishlistItem = {
   productId: string;
   name: string;
+  slug: string | null;
   priceMga: number | null;
   currency: string;
   coverImageUrl: string | null;
@@ -29,6 +31,7 @@ function normalizeItem(value: unknown): WishlistItem | null {
   return {
     productId: item.productId.trim(),
     name: item.name.trim(),
+    slug: normalizeProductSlug(item.slug),
     priceMga,
     currency: typeof item.currency === "string" && item.currency.length <= 8 ? item.currency : "MGA",
     coverImageUrl,

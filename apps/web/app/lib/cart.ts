@@ -1,8 +1,10 @@
 import { normalizePublicImageSource } from "./product-images.ts";
+import { normalizeProductSlug } from "./product-links.ts";
 
 export type CartItem = {
   productId: string;
   name: string;
+  slug: string | null;
   priceMga: number | null;
   currency: string;
   quantity: number;
@@ -37,6 +39,7 @@ function normalizeCartItem(value: unknown): CartItem | null {
   return {
     productId: item.productId.trim(),
     name: item.name.trim(),
+    slug: normalizeProductSlug(item.slug),
     priceMga,
     currency: typeof item.currency === "string" && item.currency.length <= 8 ? item.currency : "MGA",
     quantity: Math.min(item.quantity as number, MAX_CART_QUANTITY),

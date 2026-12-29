@@ -68,7 +68,15 @@ export default function WishlistPage() {
                   </div>
                   <div className="product-card-body">
                     <p className="product-card-origin">{item.origin}</p>
-                    <h3>{item.name}</h3>
+                    <h3>
+                      {item.slug ? (
+                        <Link className="product-card-link" to={`/catalogue/${item.slug}`}>
+                          {item.name}
+                        </Link>
+                      ) : (
+                        item.name
+                      )}
+                    </h3>
                     <div className="product-card-footer">
                       <strong>
                         {item.priceMga !== null
@@ -82,6 +90,7 @@ export default function WishlistPage() {
                     <button
                       type="button"
                       className="button button-danger"
+                      aria-label={`Retirer ${item.name} de la wishlist`}
                       onClick={() => handleRemove(item.productId)}
                     >
                       Retirer

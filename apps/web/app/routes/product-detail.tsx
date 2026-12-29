@@ -195,6 +195,7 @@ export default function ProductDetailPage() {
     addToCart({
       productId: product.id,
       name: product.name,
+      slug: product.slug,
       priceMga: product.price_mga,
       currency: product.currency,
       quantity,
@@ -215,6 +216,7 @@ export default function ProductDetailPage() {
       addToWishlist({
         productId: product.id,
         name: product.name,
+        slug: product.slug,
         priceMga: product.price_mga,
         currency: product.currency,
         coverImageUrl: product.cover_image_url,

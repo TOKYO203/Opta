@@ -60,6 +60,7 @@ export default function Catalogue() {
     addToCart({
       productId: product.id,
       name: product.name,
+      slug: product.slug,
       priceMga: product.price_mga,
       currency: product.currency,
       quantity: 1,
