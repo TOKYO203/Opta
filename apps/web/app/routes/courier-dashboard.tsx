@@ -164,7 +164,6 @@ export default function CourierDashboard() {
     ["delivered", "failed", "cancelled"].includes(mission.mission_status),
   );
   const deliveredCount = pastMissions.filter((mission) => mission.mission_status === "delivered").length;
-  const nextMission = activeMissions[0];
 
   return (
     <>
@@ -189,8 +188,8 @@ export default function CourierDashboard() {
             <div><strong>{deliveredCount}</strong><span>Livraison{deliveredCount > 1 ? "s" : ""} terminée{deliveredCount > 1 ? "s" : ""}</span></div>
           </article>
           <article className="courier-overview-card">
-            <span className="courier-overview-icon" aria-hidden="true">◎</span>
-            <div><strong>{application.zones.split(",").filter(Boolean).length || 1}</strong><span>Zone{application.zones.split(",").filter(Boolean).length > 1 ? "s" : ""} desservie{application.zones.split(",").filter(Boolean).length > 1 ? "s" : ""}</span></div>
+            <span className="courier-overview-icon" aria-hidden="true">▤</span>
+            <div><strong>{missions.length}</strong><span>Mission{missions.length > 1 ? "s" : ""} au total</span></div>
           </article>
         </section>
 
