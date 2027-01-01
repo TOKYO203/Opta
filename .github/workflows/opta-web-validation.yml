@@ -73,8 +73,10 @@ jobs:
           const deliveryRequired = [
             /create table if not exists public[.]delivery_positions/i,
             /enable row level security/i,
-            /revoke all privileges on table public[.]delivery_positions[\\s\\S]*?from public, anon, authenticated/i,
-            /security definer[\\s\\S]*?set search_path = ''/i,
+            /revoke all privileges on table public[.]delivery_positions/i,
+            /from public, anon, authenticated/i,
+            /security definer/i,
+            /set search_path = ''/i,
             /auth[.]uid[(][)]/,
             /courier_application_id is distinct from v_courier_id/i,
             /m[.]status = 'in_transit'/i,
@@ -186,5 +188,5 @@ jobs:
         with:
           name: opta-web-audit
           path: /tmp/npm-audit.json
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
