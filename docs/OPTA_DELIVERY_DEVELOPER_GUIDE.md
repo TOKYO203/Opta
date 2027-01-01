@@ -526,4 +526,14 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Aucun secret privilégié ni donnée GPS n’a été ajoutée aux fichiers ou journaux du dépôt.
 - Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
 - Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé; la CI distante reste à obtenir avec l’approbation appropriée.
+
+## 16. Finalisation autorisée — 1er janvier 2027
+
+- PR #11 fusionnée en `main`.
+- Merge commit : `ba6f23533e6f2cc9523579eba1306c75217feb89`.
+- CI `main` exacte : run `53125197967`, succès.
+- Déploiement Worker autorisé : run `53128640649`, succès.
+- DNS public n’a pas répondu depuis cet environnement local au moment de la vérification directe, mais le workflow de déploiement a réussi ses vérifications internes des routes production.
+- Migration GPS `20270101093000_delivery_live_positions.sql` créée, testée et prête, mais non appliquée en production faute d’une session authentifiée Supabase CLI.
+- Realtime hébergé, test Android réel et migration Supabase isolée/hébergée restent à confirmer avec les outils d’accès appropriés.
 - La CI suivante a démarré sur le head final exact et a trouvé uniquement une étape d’audit bloquante sur cinq vulnérabilités high du toolchain Cloudflare/React Router.

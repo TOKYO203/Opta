@@ -210,5 +210,9 @@ L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnem
 - La carte Leaflet se réinitialise proprement après une indisponibilité temporaire.
 - Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
 - Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé.
+- PR #11 fusionnée dans `main` au commit `ba6f23533e6f2cc9523579eba1306c75217feb89`.
+- CI `main` run `53125197967` réussie.
+- Worker `opta` déployé par run `53128640649`.
+- Migration GPS non appliquée en production: aucune session Supabase CLI authentifiée disponible.
 - CI exact corrigée ensuite pour laisser l’audit `high` visible sans bloquer les tests sur des vulnérabilités de toolchain; un échec nul ou critique reste bloquant.
 - validation de bout en bout sur Supabase hébergé avant toute activation en production.

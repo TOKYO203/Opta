@@ -56,6 +56,10 @@ Date de mise à jour : 29 décembre 2026
 - Migrations métier (candidatures, vendeurs, commandes, qualité, remboursements, missions, audit) et migration avis/wishlist restent des migrations de travail ; ne pas supposer qu'elles sont appliquées.
 - Variables Cloudflare `SUPABASE_URL` et `SUPABASE_ANON_KEY` avaient été configurées sur le Worker `opta`. Ne jamais afficher leurs valeurs ; leur présence ne prouve pas qu'un déploiement récent les consomme.
 - Dernier déploiement de production connu : commit `411d112b0f472b255781aaab2e61ba63daa5c887`, le 27 décembre 2026. Aucun nouveau déploiement pendant la présente session.
+- Mise à jour 1er janvier 2027 : PR #11 fusionnée dans `main` au merge commit `ba6f23533e6f2cc9523579eba1306c75217feb89`.
+- Run `main` `53125197967` vert sur ce merge.
+- Déploiement Worker autorisé et réussi dans `53128640649` au commit `ba6f23533e6f2cc9523579eba1306c75217feb89`; les routes production vérifiées par le workflow ont réussi.
+- Migration `20270101093000_delivery_live_positions.sql` n’a pas été appliquée en production : aucune session CLI Supabase n’était disponible dans cette session.
 
 ## Blocages avant lancement
 
