@@ -208,4 +208,6 @@ L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnem
 - Validation finale locale: `npm run check` réussi avec 95 tests, typecheck, build et dry-run Wrangler.
 - Les échantillons GPS périmés ne peuvent pas écraser une position plus récente.
 - La carte Leaflet se réinitialise proprement après une indisponibilité temporaire.
+- Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
+- Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé.
 - validation de bout en bout sur Supabase hébergé avant toute activation en production.

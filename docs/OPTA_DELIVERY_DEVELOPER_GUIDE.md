@@ -524,3 +524,5 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Les positions plus anciennes ne peuvent pas écraser une position plus récente.
 - La carte Leaflet est supprimée et recréée proprement après une indisponibilité temporaire.
 - Aucun secret privilégié ni donnée GPS n’a été ajoutée aux fichiers ou journaux du dépôt.
+- Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
+- Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé; la CI distante reste à obtenir avec l’approbation appropriée.
