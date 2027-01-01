@@ -8,6 +8,7 @@ import {
 } from "../lib/orders";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { CustomerLivePosition } from "../components/customer-live-position";
 import type { Route } from "./+types/order-history";
 
 export function meta({}: Route.MetaArgs) {
@@ -94,6 +95,10 @@ function OrderHistoryCard({ order }: { order: OrderHistoryOrder }) {
           </div>
         </dl>
       </div>
+
+      {order.status === "out_for_delivery" ? (
+        <CustomerLivePosition orderId={order.id} />
+      ) : null}
 
       <footer className="order-history-card-footer">
         <Link className="text-link" to={`/commande/${order.reference}`}>
