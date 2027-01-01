@@ -54,6 +54,7 @@ La documentation produit, les décisions, la feuille de route et la spécificati
 - [Panier et commandes](docs/CART_AND_ORDERS.md)
 - [Espace vendeur](docs/SELLER_SPACE.md)
 - [Livraisons et opérations de commande](docs/DELIVERY_OPERATIONS.md)
+- [Guide complet de développement OPTA Delivery — reprise par GitHub Copilot](docs/OPTA_DELIVERY_DEVELOPER_GUIDE.md)
 - [Audit de sécurité et non-régression](docs/SECURITY_AUDIT.md)
 - [Revue produit finale et finitions](docs/FINAL_PRODUCT_REVIEW.md)
 - [Plan de livraison vers le premier lancement](docs/PLAN_DE_LIVRAISON.md)
