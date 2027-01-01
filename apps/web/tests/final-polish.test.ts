@@ -71,7 +71,7 @@ test("wishlist, account and tracking pages use the shared site chrome", () => {
   for (const [file, wrapper] of [
     ["../app/routes/wishlist.tsx", /<main className="container wishlist-page"/],
     ["../app/routes/account.tsx", /<main className="account-page"/],
-    ["../app/routes/order-tracking.tsx", /<main className="container order-tracking"/],
+    ["../app/routes/order-tracking.tsx", /<main className="container order-tracking delivery-customer-page"/],
   ] as const) {
     const page = read(file);
     assert.match(page, /<SiteHeader \/>/);

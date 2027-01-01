@@ -440,3 +440,38 @@ Ne fusionne pas, ne déploie pas, n'applique pas de migration sur Supabase hébe
 - Résultat CI à vérifier dans GitHub Actions ; ne pas considérer la validation acquise sans run vert.
 
 Ce guide doit être maintenu à jour au fil du développement.
+
+## 14. Reprise Lot 0 — 1er janvier 2027
+
+### Vérifié
+
+- Branche locale : `feat/opta-delivery-experience`, suivie sur `origin/feat/opta-delivery-experience`.
+- PR #11 : ouverte, non fusionnée, ouverte pour révision. La vérification GitHub Actions disponible sur le head initial échoue sur l’étape `npm audit --audit-level=high` avec cinq vulnérabilités high dans les dépendances Cloudflare/React Router/WebSocket. Cette analyse ne fait pas partie de `npm run check` et aucune mise à niveau forcée ou rupture de dépendances n’a été appliquée.
+- Routes vérifiées : `/suivi`, `/connexion` et `/historique-commandes` existent et sont enregistrées dans `routes.ts`.
+- Liens vérifiés : `/suivi` pointe vers la connexion et l’historique client existants.
+- Régression corrigée : la page `/suivi` conserve sa nouvelle classe `delivery-customer-page` tout en conservant la classe historique `order-tracking`, utilisée par les tests partagés.
+- Test partagé corrigé : `apps/web/tests/final-polish.test.ts` accepte maintenant les deux classes du suivi client.
+
+### Tests locaux
+
+- `npm test` : 94 tests exécutés, 94 réussites.
+- `npm run typecheck` : réussie.
+- `npm run build` : réussie.
+- `wrangler deploy --dry-run` : réussie.
+- `npm run check` : réussie dans son ensemble.
+
+### Production et données
+
+- Aucun changement Supabase hébergé.
+- Aucune migration appliquée.
+- Aucune donnée mutée ou importée.
+- Aucun secret créé ou modifié.
+- Aucun déploiement Cloudflare effectué.
+- Aucun fournisseur de paiement ou de livraison ajouté.
+
+### Non terminé
+
+- Obtenir un run GitHub Actions vert sur le head corrigé exact.
+- Corriger ou accepter formellement les cinq vulnérabilités npm déclarées par l’audit CI.
+- Commencer Lot 1 uniquement après validation exacte du head.
+- GPS, Realtime, migration position et RPC restent non implémentés.

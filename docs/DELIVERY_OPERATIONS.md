@@ -178,4 +178,14 @@ L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnem
 - absence de coordonnées dans les journaux applicatifs non nécessaires ;
 - test sur téléphone Android réel, écran verrouillé et réseau instable ;
 - affichage de la date de fraîcheur de la position et gestion des permissions refusées ;
+
+## 13. Lot 0 — reprise technique vérifiée, 1er janvier 2027
+
+- PR #11 vérifiée localement sur `feat/opta-delivery-experience`.
+- La page `/suivi` conserve désormais la compatibilité de classe avec les tests historiques tout en conservant ses styles Delivery dédiés.
+- Le test partagé de finition attend explicitement les classes `order-tracking delivery-customer-page`.
+- Validation locale : 94 tests réussis, typecheck réussi, build réussi et dry-run Wrangler réussi.
+- CI distante initiale : échec de l’étape `npm audit --audit-level=high` sur cinq vulnérabilités high de dépendances; aucune mise à niveau forcée n’a été appliquée sans analyse de compatibilité.
+- Aucun changement Supabase hébergé, aucune migration, donnée, secret ou déploiement de production.
+- Prochaine action : obtenir un run vert sur le head corrigé exact, puis réaliser l’audit SQL du Lot 1 avant toute migration GPS.
 - validation de bout en bout sur Supabase hébergé avant toute activation en production.

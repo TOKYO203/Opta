@@ -28,7 +28,7 @@ export default function OrderTrackingPage() {
   return (
     <>
       <SiteHeader />
-      <main className="container delivery-customer-page" id="main-content" tabIndex={-1}>
+      <main className="container order-tracking delivery-customer-page" id="main-content" tabIndex={-1}>
         <section className="delivery-customer-hero">
           <p className="eyebrow"><span className="status-dot" /> OPTA DELIVERY</p>
           <h1>Votre commande, en toute transparence.</h1>
