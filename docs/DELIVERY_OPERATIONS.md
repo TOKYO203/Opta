@@ -136,3 +136,46 @@ Aucun tarif de livraison, frais de port ou paiement n'est inventé. Les RPC de l
 - l'historique des statuts de commande est réservé à l'administration ;
 - checkout toujours désactivé par défaut ;
 - aucune migration, aucune donnée de production, aucun secret, aucun déploiement modifié.
+
+
+## 11. Refonte de l'espace livreur — 1er janvier 2027
+
+Branche de travail : `feat/opta-delivery-experience`.
+
+Le premier lot d'amélioration UX conserve les contrôles métier existants et modernise l'espace `/livreur/tableau-de-bord` :
+
+- hiérarchie visuelle orientée opérations, avec résumé des missions actives, livraisons terminées et volume total ;
+- missions présentées sous forme de cartes lisibles, avec référence, statut, coordonnées utiles et articles ;
+- accès direct au téléphone du client depuis un appareil mobile ;
+- actions de transition conservées via les RPC existantes ;
+- profil regroupé dans une section distincte ;
+- historique séparé des missions actives ;
+- styles dédiés, responsive et utilisables sur petit écran.
+
+Ce lot ne simule aucune position GPS et n'affiche pas de carte de suivi fictive. Il ne change ni les permissions, ni les statuts, ni les données métier existantes.
+
+## 12. Suivi GPS client — lot suivant, non encore activé
+
+Le suivi GPS en direct reste à construire. Il ne faut pas le considérer comme disponible en production tant que la migration, les RPC, les politiques RLS, les abonnements Realtime et les tests d'accès n'ont pas été ajoutés et validés sur le projet Supabase hébergé.
+
+Cible fonctionnelle :
+
+- démarrer la collecte uniquement après le passage d'une mission à `in_transit` ;
+- enregistrer la dernière position utile avec précision et horodatage, sans constituer un historique permanent inutile ;
+- autoriser l'écriture uniquement au livreur propriétaire de la mission active ;
+- autoriser la lecture uniquement au client propriétaire de la commande et aux rôles d'administration habilités ;
+- interrompre la collecte et invalider l'accès dès que la mission est livrée, échouée ou annulée ;
+- diffuser la position au client via Supabase Realtime, avec rafraîchissement de secours ;
+- afficher sur l'espace client une carte, l'heure de dernière mise à jour, les étapes de livraison et un état explicite si la position est indisponible ;
+- demander l'autorisation GPS au livreur et expliquer clairement quand la position est partagée.
+
+L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnement GPS en arrière-plan sur Android doivent faire l'objet de lots distincts. Une PWA ne garantit pas le suivi continu lorsque le navigateur est fermé ou que le système suspend l'application.
+
+### Critères de validation avant activation
+
+- tests RLS négatifs : un autre client et un autre livreur ne peuvent pas lire la position ;
+- tests de cycle de vie : démarrage en transit, arrêt après livraison/échec/annulation ;
+- absence de coordonnées dans les journaux applicatifs non nécessaires ;
+- test sur téléphone Android réel, écran verrouillé et réseau instable ;
+- affichage de la date de fraîcheur de la position et gestion des permissions refusées ;
+- validation de bout en bout sur Supabase hébergé avant toute activation en production.
