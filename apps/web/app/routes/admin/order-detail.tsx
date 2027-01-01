@@ -57,6 +57,14 @@ const EMPTY_LOAD = {
   order: null as AdminOrder | null,
   items: [] as AdminOrderDetailItem[],
   mission: null as AdminDeliveryMission | null,
+  activePosition: null as {
+    mission_id: string;
+    latitude: number;
+    longitude: number;
+    accuracy_m: number;
+    recorded_at: string;
+    updated_at: string;
+  } | null,
   couriers: [] as AdminCourierApplication[],
   history: [] as AdminOrderStatusHistory[],
   error: null as string | null,
@@ -119,12 +127,27 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
         limit: "500",
       }),
     ]);
+    const mission = missions[0] ?? null;
+    const activePositions = mission?.status === "in_transit"
+      ? await adminRpc<Array<{
+          mission_id: string;
+          latitude: number;
+          longitude: number;
+          accuracy_m: number;
+          recorded_at: string;
+          updated_at: string;
+        }>>(auth, "admin_list_active_mission_positions", {})
+      : [];
+    const activePosition = activePositions.find(
+      (position) => position.mission_id === mission?.id,
+    ) ?? null;
 
     return data(
       {
         order,
         items,
-        mission: missions[0] ?? null,
+        mission,
+        activePosition,
         couriers,
         history,
         error: null,
@@ -199,7 +222,7 @@ export async function action({ context, request }: Route.ActionArgs) {
 }
 
 export default function AdminOrderDetailPage() {
-  const { order, items, mission, couriers, history, error } = useLoaderData<typeof loader>();
+  const { order, items, mission, activePosition, couriers, history, error } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
 
   if (!order) {
@@ -351,14 +374,23 @@ export default function AdminOrderDetailPage() {
             {mission ? <StatusBadge value={mission.status} labels={DELIVERY_STATUS_LABELS} /> : null}
           </div>
           {mission ? (
-            <dl className="admin-order-summary admin-order-summary-compact">
-              <div><dt>Livreur</dt><dd>{assignedCourier?.full_name ?? "Compte lié introuvable"}</dd></div>
-              <div><dt>Téléphone</dt><dd>{assignedCourier?.phone ?? "—"}</dd></div>
-              <div><dt>Transport</dt><dd>{assignedCourier?.transport ?? "—"}</dd></div>
-              <div><dt>Attribuée le</dt><dd>{formatDate(mission.assigned_at)}</dd></div>
-              <div><dt>Terminée le</dt><dd>{formatDate(mission.completed_at)}</dd></div>
-              <div><dt>COD encaissé</dt><dd>{formatMga(mission.cod_collected_mga)}</dd></div>
-            </dl>
+            <>
+              <dl className="admin-order-summary admin-order-summary-compact">
+                <div><dt>Livreur</dt><dd>{assignedCourier?.full_name ?? "Compte lié introuvable"}</dd></div>
+                <div><dt>Téléphone</dt><dd>{assignedCourier?.phone ?? "—"}</dd></div>
+                <div><dt>Transport</dt><dd>{assignedCourier?.transport ?? "—"}</dd></div>
+                <div><dt>Attribuée le</dt><dd>{formatDate(mission.assigned_at)}</dd></div>
+                <div><dt>Terminée le</dt><dd>{formatDate(mission.completed_at)}</dd></div>
+                <div><dt>COD encaissé</dt><dd>{formatMga(mission.cod_collected_mga)}</dd></div>
+              </dl>
+              {mission.status === "in_transit" ? (
+                <p className="admin-form-note" role="status">
+                  {activePosition
+                    ? `Position GPS reçue le ${formatDate(activePosition.recorded_at)} · précision ${Math.round(Number(activePosition.accuracy_m))} m.`
+                    : "Aucune position GPS reçue pour cette mission en cours."}
+                </p>
+              ) : null}
+            </>
           ) : (
             <p className="admin-form-note">Aucune mission de livraison n'est encore créée.</p>
           )}

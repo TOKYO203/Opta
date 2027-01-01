@@ -156,3 +156,29 @@ test("admin product management distinguishes demo products and supports guarded 
   assert.match(edit, /name="is_demo"/);
   assert.match(edit, /name="is_featured"/);
 });
+
+test("delivery live tracking stays owner-scoped and lifecycle-bound", () => {
+  const courier = read("../app/routes/courier-dashboard.tsx");
+  const courierShare = read("../app/components/courier-live-position.tsx");
+  const customerShare = read("../app/components/customer-live-position.tsx");
+  const api = read("../app/routes/delivery-position-api.tsx");
+  const migration = read("../../../supabase/migrations/20270101093000_delivery_live_positions.sql");
+  const routes = read("../app/routes.ts");
+
+  assert.match(routes, /api\/delivery-position\/:orderId/);
+  assert.match(courier, /intent === "position"/);
+  assert.match(courier, /mission\.mission_status === "in_transit"/);
+  assert.match(courierShare, /watchPosition/);
+  assert.match(courierShare, /clearWatch/);
+  assert.match(courierShare, /missionId/);
+  assert.match(customerShare, /CustomerLivePosition/);
+  assert.match(customerShare, /leaflet/);
+  assert.match(customerShare, /10000/);
+  assert.match(api, /customer_get_order_position/);
+  assert.match(migration, /courier_update_mission_position/);
+  assert.match(migration, /customer_get_order_position/);
+  assert.match(migration, /Mission is not in transit/);
+  assert.match(migration, /delete from public\.delivery_positions/);
+  assert.doesNotMatch(migration, /grant select on table public\.delivery_positions/);
+  assert.doesNotMatch(migration, /service_role/i);
+});

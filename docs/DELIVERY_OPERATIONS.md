@@ -190,4 +190,22 @@ L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnem
 - CI distante initiale : échec de l’étape `npm audit --audit-level=high` sur cinq vulnérabilités high de dépendances; aucune mise à niveau forcée n’a été appliquée sans analyse de compatibilité.
 - Aucun changement Supabase hébergé, aucune migration, donnée, secret ou déploiement de production.
 - Prochaine action : obtenir un run vert sur le head corrigé exact, puis réaliser l’audit SQL du Lot 1 avant toute migration GPS.
+
+## 14. Suivi GPS local — 1er janvier 2027
+
+- Migration `20270101093000_delivery_live_positions.sql` ajoutée pour une seule dernière position par mission.
+- RPC `courier_update_mission_position` verrouille le propriétaire livreur et le statut `in_transit`.
+- RPC `customer_get_mission_position` et `customer_get_order_position` verrouillent la commande par `orders.user_id`.
+- RPC `admin_list_active_mission_positions` exige `orders.read`.
+- Position supprimée par trigger à la livraison, à l’échec ou à l’annulation.
+- Aucun accès direct à `delivery_positions`; anon ne reçoit aucun privilège.
+- Test PGlite couvrant écriture croisée, lecture croisée, accès direct, coordonnées invalides, clôture et propriété client: réussi.
+- Livreur: partage consenti, `watchPosition`, limitation à cinq secondes, arrêt au démontage ou hors mission.
+- Client: carte Leaflet/OpenStreetMap, fraîcheur, précision et rafraîchissement toutes les 10 secondes.
+- Administration: heure de dernière position et précision sans coordonnées visibles ni historique de trajet.
+- Realtime reste à valider sur Supabase hébergé; le mécanisme actuel est un rafraîchissement serveur sécurisé toutes les 10 secondes.
+- Aucun changement hébergé, aucune migration appliquée, aucun déploiement, aucune donnée ou aucun secret modifié.
+- Validation finale locale: `npm run check` réussi avec 95 tests, typecheck, build et dry-run Wrangler.
+- Les échantillons GPS périmés ne peuvent pas écraser une position plus récente.
+- La carte Leaflet se réinitialise proprement après une indisponibilité temporaire.
 - validation de bout en bout sur Supabase hébergé avant toute activation en production.

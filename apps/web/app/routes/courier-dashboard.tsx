@@ -14,6 +14,7 @@ import {
 import { COURIER_MISSION_TRANSITIONS } from "../lib/order-workflow";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { CourierLivePosition } from "../components/courier-live-position";
 import type { Route } from "./+types/courier-dashboard";
 import "../delivery.css";
 
@@ -97,6 +98,47 @@ export async function action({ context, request }: Route.ActionArgs) {
         { ok: true as const, message: "Profil livreur mis à jour." },
         { headers: auth.headers },
       );
+    }
+
+    if (intent === "position") {
+        const missionId = String(form.get("missionId") ?? "").trim();
+        const latitude = Number(form.get("latitude"));
+        const longitude = Number(form.get("longitude"));
+        const accuracy = Number(form.get("accuracy"));
+        const headingValue = String(form.get("heading") ?? "").trim();
+        const speedValue = String(form.get("speed") ?? "").trim();
+        const recordedAt = String(form.get("recordedAt") ?? "").trim();
+        const heading = headingValue ? Number(headingValue) : null;
+        const speed = speedValue ? Number(speedValue) : null;
+
+        if (
+          !UUID_PATTERN.test(missionId) ||
+          !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+          !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+          !Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100000 ||
+          (heading !== null && (!Number.isFinite(heading) || heading < 0 || heading >= 360)) ||
+          (speed !== null && (!Number.isFinite(speed) || speed < 0)) ||
+          !recordedAt || Number.isNaN(Date.parse(recordedAt))
+        ) {
+          return data(
+            { ok: false as const, error: "Position GPS invalide." },
+            { headers: auth.headers },
+          );
+        }
+
+        await courierRpc(auth, "courier_update_mission_position", {
+          p_mission_id: missionId,
+          p_latitude: latitude,
+          p_longitude: longitude,
+          p_accuracy_m: accuracy,
+          p_heading_deg: heading,
+          p_speed_mps: speed,
+          p_recorded_at: new Date(recordedAt).toISOString(),
+        });
+        return data(
+          { ok: true as const, message: "Position GPS enregistrée." },
+          { headers: auth.headers },
+        );
     }
 
     if (intent === "mission") {
@@ -238,6 +280,12 @@ export default function CourierDashboard() {
                   </header>
                   <div className="courier-mission-body">
                     <MissionDetails mission={mission} />
+                    {mission.mission_status === "in_transit" ? (
+                      <CourierLivePosition
+                        missionId={mission.mission_id}
+                        active
+                      />
+                    ) : null}
                     <div className="courier-mission-actions">
                       {(COURIER_MISSION_TRANSITIONS[mission.mission_status] ?? []).map((status) => (
                         <Form method="post" key={status}>

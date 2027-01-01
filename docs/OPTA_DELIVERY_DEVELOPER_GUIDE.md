@@ -477,3 +477,50 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Corriger ou accepter formellement les cinq vulnérabilités npm déclarées par l’audit CI.
 - Commencer Lot 1 uniquement après validation exacte du head.
 - GPS, Realtime, migration position et RPC restent non implémentés.
+
+## 15. Lots 1 à 5 — implémentation locale du suivi GPS
+
+### État vérifié
+
+- Lot 1 — audit SQL terminé : la propriété client est `orders.user_id`, la mission référence `courier_application_id`, les statuts sont verrouillés par les RPC existantes et les tables restent protégées par RLS.
+- Lot 2 — migration locale ajoutée : `20270101093000_delivery_live_positions.sql`.
+- Table `delivery_positions` : dernière position seulement, contraintes de latitude/longitude/précision, sans historique permanent.
+- RPC livreur : `courier_update_mission_position` exige un courier approuvé, propriétaire de la mission, strictement `in_transit`.
+- RPC client : `customer_get_mission_position` et `customer_get_order_position` exigent authentification et propriété de la commande.
+- RPC admin : `admin_list_active_mission_positions` exige `orders.read`.
+- Toutes les positions sont supprimées à `delivered`, `failed` ou `cancelled`.
+- Aucun accès direct anon/authenticated, aucune clé service_role, aucune position dans les journaux applicatifs.
+- La publication Supabase Realtime est ajoutée lorsqu’elle existe dans l’environnement hébergé. Le client utilise actuellement un rafraîchissement sécurisé toutes les 10 secondes comme mécanisme de repli; l’abonnement Realtime privé reste à valider sur le projet hébergé.
+
+### Livreur
+
+- Le partage GPS apparaît uniquement sur une mission `in_transit`.
+- L’autorisation système est expliquée et déclenchée explicitement par le livreur.
+- Le navigateur utilise `watchPosition`, limite les transmissions à cinq secondes et les arrête au démontage ou à la sortie de `in_transit`.
+- Les positions transitent par une action React Router et une RPC serveur, sans exposer le token Supabase au navigateur.
+
+### Client
+
+- Le suivi est disponible dans le détail de commande pour une commande `out_for_delivery`.
+- Une carte Leaflet/OpenStreetMap affiche seulement la dernière position autorisée.
+- La page affiche fraîche, retardée ou indisponible et la précision estimée.
+- Aucun lien, UUID ou téléphone ne constitue une autorisation de lecture.
+
+### Administration
+
+- Le détail de commande affiche l’heure de dernière position et la précision pour une mission active.
+- Les coordonnées ne sont pas affichées ni journalisées dans le back-office.
+- Une position ancienne n’est pas présentée comme un incident automatique.
+
+### Production
+
+- Migration ajoutée mais non appliquée.
+- Aucun déploiement, secret, donnée, paiement, tarif, prestataire ou application native activé.
+
+### Validation finale des lots 1 à 5
+
+- `npm run check` réussi : 95 tests, typecheck, build et dry-run Wrangler.
+- Revue de code : deux corrections appliquées après constat.
+- Les positions plus anciennes ne peuvent pas écraser une position plus récente.
+- La carte Leaflet est supprimée et recréée proprement après une indisponibilité temporaire.
+- Aucun secret privilégié ni donnée GPS n’a été ajoutée aux fichiers ou journaux du dépôt.

@@ -4,6 +4,7 @@ import { resolveAuthUser } from "../lib/auth";
 import { loadOwnerOrders, ORDER_STATUS_LABELS, type OrderHistoryOrder } from "../lib/orders";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { CustomerLivePosition } from "../components/customer-live-position";
 import type { Route } from "./+types/order-confirmation";
 
 export function meta({}: Route.MetaArgs) {
@@ -92,6 +93,9 @@ export default function OrderConfirmationPage() {
                 <strong>Paiement :</strong> à la livraison (COD). Aucun paiement en ligne
                 n'a été effectué.
               </p>
+              {order.status === "out_for_delivery" ? (
+                <CustomerLivePosition orderId={order.id} />
+              ) : null}
             </div>
             <div className="order-confirmation-actions">
               <Link className="button button-primary" to="/historique-commandes">

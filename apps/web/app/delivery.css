@@ -305,6 +305,36 @@
   border-radius: 10px;
   font-size: 13px;
 }
+.courier-position-share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #dce8e1;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+.courier-position-share strong {
+  display: block;
+  color: var(--delivery-ink);
+  font-size: 12px;
+}
+.courier-position-share p {
+  margin: 4px 0 0;
+  color: var(--delivery-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.courier-position-share .courier-position-error { color: #975b31; }
+.courier-position-share .button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 750;
+}
 @media (max-width: 700px) {
   .courier-dashboard { padding-top: 18px; padding-bottom: 48px; }
   .courier-dashboard .courier-overview { gap: 8px; }
@@ -320,6 +350,8 @@
   .courier-dashboard .courier-mission-actions form,
   .courier-dashboard .courier-mission-actions .button { width: 100%; }
   .courier-dashboard .seller-section-head { align-items: flex-start; }
+  .courier-position-share { align-items: flex-start; flex-direction: column; }
+  .courier-position-share .button { width: 100%; }
 }
 @media (max-width: 390px) {
   .courier-dashboard .courier-overview-card { padding: 10px; }
@@ -492,6 +524,62 @@
   color: var(--delivery-muted);
   font-size: 12px;
 }
+.customer-live-tracking {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--delivery-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.customer-live-tracking-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.customer-live-tracking-head .eyebrow {
+  margin: 0 0 4px;
+  color: var(--delivery-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.customer-live-tracking-head h2 {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+.delivery-freshness {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #f1f5f2;
+  color: #5d6d66;
+  font-size: 10px;
+  font-weight: 800;
+}
+.delivery-freshness-active { background: #e8f4ec; color: #176b50; }
+.delivery-freshness-delayed { background: #f7f1df; color: #876128; }
+.delivery-freshness-unavailable { background: #f5efec; color: #975b31; }
+.customer-live-map {
+  width: 100%;
+  height: 320px;
+  border: 1px solid var(--delivery-line);
+  border-radius: 12px;
+  background: #edf2ef;
+  z-index: 0;
+}
+.customer-live-message,
+.customer-live-accuracy {
+  margin: 10px 0 0;
+  color: var(--delivery-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.customer-live-accuracy { font-size: 11px; }
 @media (max-width: 700px) {
   .delivery-customer-page { padding-top: 18px; padding-bottom: 48px; }
   .delivery-customer-panel { grid-template-columns: 1fr; gap: 14px; }
