@@ -1,0 +1,328 @@
+/* OPTA Delivery — courier workspace */
+.courier-dashboard {
+  --delivery-ink: #172b27;
+  --delivery-muted: #687873;
+  --delivery-line: #e4ebe7;
+  --delivery-surface: #ffffff;
+  --delivery-soft: #f4f7f5;
+  --delivery-green: #176b50;
+  --delivery-green-dark: #10523d;
+  --delivery-amber: #a86418;
+  padding-top: 34px;
+  padding-bottom: 72px;
+  color: var(--delivery-ink);
+}
+.courier-dashboard .courier-dashboard-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 26px;
+  padding: clamp(22px, 4vw, 38px);
+  overflow: hidden;
+  border: 1px solid #dce9e2;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #f0f7f2 0%, #fbfcfa 62%, #eaf3ed 100%);
+}
+.courier-dashboard .courier-dashboard-header::after {
+  content: "O";
+  position: absolute;
+  right: 26px;
+  bottom: -78px;
+  color: rgba(23, 107, 80, .055);
+  font-size: clamp(180px, 25vw, 300px);
+  font-weight: 850;
+  line-height: 1;
+  pointer-events: none;
+}
+.courier-dashboard .courier-dashboard-header > * { position: relative; z-index: 1; }
+.courier-dashboard .courier-dashboard-header .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--delivery-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.courier-dashboard .courier-dashboard-header h1 {
+  max-width: 720px;
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+}
+.courier-dashboard .courier-dashboard-header .lead {
+  max-width: 620px;
+  margin: 0;
+  color: #596c64;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.courier-dashboard .courier-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 30px;
+}
+.courier-dashboard .courier-overview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--delivery-line);
+  border-radius: 16px;
+  background: var(--delivery-surface);
+  box-shadow: 0 4px 14px rgba(22, 47, 37, .035);
+}
+.courier-dashboard .courier-overview-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #edf5f0;
+  color: var(--delivery-green);
+  font-size: 19px;
+  font-weight: 800;
+}
+.courier-dashboard .courier-overview-card strong {
+  display: block;
+  color: var(--delivery-ink);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+.courier-dashboard .courier-overview-card span:last-child {
+  display: block;
+  margin-top: 4px;
+  color: var(--delivery-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.courier-dashboard .courier-dashboard-section {
+  margin-top: 22px;
+  padding: clamp(17px, 2.5vw, 26px);
+  border: 1px solid var(--delivery-line);
+  border-radius: 18px;
+  background: var(--delivery-surface);
+  box-shadow: 0 5px 18px rgba(22, 47, 37, .035);
+}
+.courier-dashboard .seller-section-head {
+  align-items: center;
+  margin-bottom: 18px;
+}
+.courier-dashboard .seller-section-head .eyebrow {
+  margin: 0 0 5px;
+  color: var(--delivery-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.courier-dashboard .seller-section-head h2 {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: clamp(19px, 2.6vw, 24px);
+  font-weight: 780;
+  letter-spacing: -.025em;
+}
+.courier-dashboard .order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid #dce9e2;
+  border-radius: 999px;
+  background: #f2f7f3;
+  color: var(--delivery-green-dark);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.courier-dashboard .application-note,
+.courier-dashboard .seller-form-state {
+  padding: 13px 15px;
+  border: 1px solid var(--delivery-line);
+  border-radius: 12px;
+  background: var(--delivery-soft);
+  color: var(--delivery-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.courier-dashboard .courier-profile-form {
+  gap: 16px;
+  margin-top: 18px;
+}
+.courier-dashboard .courier-profile-form label {
+  color: #3b5149;
+  font-size: 12px;
+  font-weight: 700;
+}
+.courier-dashboard .courier-profile-form input,
+.courier-dashboard .courier-profile-form select,
+.courier-dashboard .courier-profile-form textarea {
+  min-height: 44px;
+  border: 1px solid #dce5e0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--delivery-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.courier-dashboard .courier-profile-form textarea { min-height: 88px; padding-top: 11px; }
+.courier-dashboard .courier-profile-form input:focus,
+.courier-dashboard .courier-profile-form select:focus,
+.courier-dashboard .courier-profile-form textarea:focus {
+  border-color: #6aa88d;
+  outline: 3px solid rgba(23, 107, 80, .12);
+}
+.courier-dashboard .courier-profile-form .button-primary {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--delivery-green);
+  font-weight: 750;
+}
+.courier-dashboard .courier-mission-list { display: grid; gap: 14px; }
+.courier-dashboard .courier-mission-card {
+  overflow: hidden;
+  border: 1px solid #dfe8e3;
+  border-radius: 16px;
+  background: #fff;
+}
+.courier-dashboard .courier-mission-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--delivery-line);
+  background: linear-gradient(110deg, #fbfdfb, #f5f8f6);
+}
+.courier-dashboard .courier-mission-head .eyebrow {
+  margin: 0 0 5px;
+  color: var(--delivery-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.courier-dashboard .courier-mission-head h3 {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.courier-dashboard .courier-mission-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.courier-dashboard .courier-mission-body { padding: 18px 20px 20px; }
+.courier-dashboard .courier-mission-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 22px;
+  margin: 0;
+}
+.courier-dashboard .courier-mission-meta div { min-width: 0; }
+.courier-dashboard .courier-mission-meta dt {
+  margin-bottom: 4px;
+  color: var(--delivery-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.courier-dashboard .courier-mission-meta dd {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.courier-dashboard .courier-mission-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 13px 0 0;
+  border-top: 1px solid var(--delivery-line);
+  list-style: none;
+}
+.courier-dashboard .courier-mission-items li {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--delivery-soft);
+  color: #43574e;
+  font-size: 11px;
+  font-weight: 650;
+}
+.courier-dashboard .courier-mission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--delivery-line);
+}
+.courier-dashboard .courier-mission-actions .button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--delivery-green);
+  font-size: 12px;
+  font-weight: 750;
+}
+.courier-dashboard .courier-mission-actions .button-light {
+  border: 1px solid #e6d8d1;
+  background: #fff8f5;
+  color: #8c4c35;
+}
+.courier-dashboard .courier-history-details {
+  padding: 12px 20px;
+  color: var(--delivery-green-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+.courier-dashboard .courier-history-details summary { cursor: pointer; }
+.courier-dashboard .courier-history-details .courier-mission-body { padding: 16px 0 4px; }
+.courier-dashboard .application-error,
+.courier-dashboard .form-success {
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .courier-dashboard { padding-top: 18px; padding-bottom: 48px; }
+  .courier-dashboard .courier-overview { gap: 8px; }
+  .courier-dashboard .courier-overview-card { flex-direction: column; align-items: flex-start; gap: 9px; padding: 13px; }
+  .courier-dashboard .courier-overview-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+  .courier-dashboard .courier-overview-card strong { font-size: 22px; }
+  .courier-dashboard .courier-overview-card span:last-child { font-size: 10px; }
+  .courier-dashboard .courier-mission-head { flex-direction: column; padding: 16px; }
+  .courier-dashboard .courier-mission-statuses { justify-content: flex-start; }
+  .courier-dashboard .courier-mission-body { padding: 15px 16px 16px; }
+  .courier-dashboard .courier-mission-meta { grid-template-columns: 1fr; gap: 11px; }
+  .courier-dashboard .courier-mission-actions { display: grid; grid-template-columns: 1fr; }
+  .courier-dashboard .courier-mission-actions form,
+  .courier-dashboard .courier-mission-actions .button { width: 100%; }
+  .courier-dashboard .seller-section-head { align-items: flex-start; }
+}
+@media (max-width: 390px) {
+  .courier-dashboard .courier-overview-card { padding: 10px; }
+  .courier-dashboard .courier-overview-card strong { font-size: 19px; }
+  .courier-dashboard .courier-overview-card span:last-child { font-size: 9px; }
+}
