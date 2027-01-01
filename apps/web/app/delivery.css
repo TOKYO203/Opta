@@ -326,3 +326,178 @@
   .courier-dashboard .courier-overview-card strong { font-size: 19px; }
   .courier-dashboard .courier-overview-card span:last-child { font-size: 9px; }
 }
+
+
+/* Customer-facing delivery entry */
+.delivery-customer-page {
+  --delivery-ink: #172b27;
+  --delivery-muted: #687873;
+  --delivery-line: #e4ebe7;
+  --delivery-green: #176b50;
+  padding-top: 34px;
+  padding-bottom: 76px;
+}
+.delivery-customer-hero {
+  padding: clamp(26px, 5vw, 54px);
+  border: 1px solid #dce9e2;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #f0f7f2 0%, #fbfcfa 65%, #eaf3ed 100%);
+}
+.delivery-customer-hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 15px;
+  color: var(--delivery-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.delivery-customer-hero h1 {
+  max-width: 760px;
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 820;
+  letter-spacing: -.05em;
+  line-height: 1.04;
+}
+.delivery-customer-hero > p:not(.eyebrow) {
+  max-width: 650px;
+  margin: 17px 0 0;
+  color: #596c64;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.delivery-reference-chip {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 7px 11px;
+  border: 1px solid #d5e5db;
+  border-radius: 999px;
+  background: rgba(255,255,255,.7);
+  color: #315d49;
+  font-size: 12px;
+  font-weight: 700;
+}
+.delivery-customer-panel {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--delivery-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(22,47,37,.045);
+}
+.delivery-customer-panel-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: #edf5f0;
+  color: var(--delivery-green);
+  font-size: 30px;
+}
+.delivery-customer-panel-copy .eyebrow {
+  margin: 0 0 5px;
+  color: var(--delivery-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.delivery-customer-panel-copy h2 {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.delivery-customer-panel-copy > p:not(.eyebrow) {
+  max-width: 720px;
+  margin: 9px 0 0;
+  color: var(--delivery-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.delivery-customer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 19px;
+}
+.delivery-customer-actions .button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--delivery-green);
+  font-weight: 750;
+}
+.delivery-secondary-link {
+  color: var(--delivery-green);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.delivery-customer-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.delivery-customer-features article {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--delivery-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.delivery-feature-number {
+  display: inline-flex;
+  margin-bottom: 18px;
+  color: #82a091;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+.delivery-customer-features h3 {
+  margin: 0;
+  color: var(--delivery-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.delivery-customer-features p {
+  margin: 8px 0 0;
+  color: var(--delivery-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.delivery-feature-status {
+  display: inline-flex;
+  margin-top: 13px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f4f1e9;
+  color: #876128;
+  font-size: 10px;
+  font-weight: 800;
+}
+.delivery-setup-note {
+  margin: 18px 0 0;
+  color: var(--delivery-muted);
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .delivery-customer-page { padding-top: 18px; padding-bottom: 48px; }
+  .delivery-customer-panel { grid-template-columns: 1fr; gap: 14px; }
+  .delivery-customer-panel-icon { width: 48px; height: 48px; border-radius: 14px; font-size: 25px; }
+  .delivery-customer-features { grid-template-columns: 1fr; }
+  .delivery-customer-features article { padding: 17px; }
+  .delivery-feature-number { margin-bottom: 10px; }
+  .delivery-customer-actions { align-items: flex-start; flex-direction: column; gap: 13px; }
+}
