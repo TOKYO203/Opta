@@ -526,3 +526,4 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Aucun secret privilégié ni donnée GPS n’a été ajoutée aux fichiers ou journaux du dépôt.
 - Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
 - Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé; la CI distante reste à obtenir avec l’approbation appropriée.
+- La CI suivante a démarré sur le head final exact et a trouvé uniquement une étape d’audit bloquante sur cinq vulnérabilités high du toolchain Cloudflare/React Router.
