@@ -386,6 +386,110 @@ test("delivery cycle: linked courier, missions, status transitions and history",
 
     await actAs(db, courierOneId, "authenticated");
     await db.query(
+      `select public.courier_update_mission_position(
+         $1, -18.8792, 47.5079, 12.5, 90.25, 4.1, now()
+       )`,
+      [missionId],
+    );
+
+    const ownPosition = await db.query<{
+      latitude: number;
+      longitude: number;
+      accuracy_m: number;
+    }>(
+      "select * from public.courier_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(ownPosition.rows.length, 1);
+    assert.equal(Number(ownPosition.rows[0]?.latitude), -18.8792);
+    assert.equal(Number(ownPosition.rows[0]?.longitude), 47.5079);
+    assert.equal(Number(ownPosition.rows[0]?.accuracy_m), 12.5);
+
+    await db.query(
+      `select public.courier_update_mission_position(
+         $1, -18.1, 47.1, 25, null, null, now() - interval '1 minute'
+       )`,
+      [missionId],
+    );
+    const newestPosition = await db.query<{
+      latitude: number;
+      longitude: number;
+      accuracy_m: number;
+    }>(
+      "select * from public.courier_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(Number(newestPosition.rows[0]?.latitude), -18.8792);
+    assert.equal(Number(newestPosition.rows[0]?.longitude), 47.5079);
+    assert.equal(Number(newestPosition.rows[0]?.accuracy_m), 12.5);
+
+    await actAs(db, courierTwoId, "authenticated");
+    await assert.rejects(
+      () => db.query(
+        "select public.courier_update_mission_position($1, -18.8792, 47.5079, 12.5, null, null, now())",
+        [missionId],
+      ),
+      /Mission not found/i,
+    );
+    const crossCourierPosition = await db.query(
+      "select * from public.courier_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(crossCourierPosition.rows.length, 0);
+    await assert.rejects(
+      () => db.query(
+        "select * from public.delivery_positions",
+      ),
+      /permission denied/i,
+    );
+
+    await actAs(db, buyerId, "authenticated");
+    const customerPosition = await db.query<{
+      latitude: number;
+      longitude: number;
+      accuracy_m: number;
+    }>(
+      "select * from public.customer_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(customerPosition.rows.length, 1);
+    assert.equal(Number(customerPosition.rows[0]?.latitude), -18.8792);
+    const customerOrderPosition = await db.query<{
+      mission_id: string;
+      latitude: number;
+    }>(
+      "select * from public.customer_get_order_position($1)",
+      [orderId],
+    );
+    assert.equal(customerOrderPosition.rows.length, 1);
+    assert.equal(customerOrderPosition.rows[0]?.mission_id, missionId);
+
+    await actAs(db, null, "anon");
+    await assert.rejects(
+      () => db.query(
+        "select public.customer_get_mission_position($1)",
+        [missionId],
+      ),
+      /permission denied|Courier access required|Customer/i,
+    );
+    await assert.rejects(
+      () => db.query(
+        "select * from public.delivery_positions",
+      ),
+      /permission denied/i,
+    );
+
+    await actAs(db, courierOneId, "authenticated");
+    await assert.rejects(
+      () => db.query(
+        "select public.courier_update_mission_position($1, 91, 47.5079, 12.5, null, null, now())",
+        [missionId],
+      ),
+      /Invalid position payload/i,
+    );
+
+    await actAs(db, courierOneId, "authenticated");
+    await db.query(
       "select public.courier_update_mission_status($1, 'delivered')",
       [missionId],
     );
@@ -399,7 +503,19 @@ test("delivery cycle: linked courier, missions, status transitions and history",
     assert.equal(afterDelivery.rows[0]?.order_status, "delivered");
     assert.equal(afterDelivery.rows[0]?.mission_status, "delivered");
     assert.ok(afterDelivery.rows[0]?.completed_at);
+    const clearedCourierPosition = await db.query(
+      "select * from public.courier_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(clearedCourierPosition.rows.length, 0);
+    await actAs(db, buyerId, "authenticated");
+    const closedCustomerPosition = await db.query(
+      "select * from public.customer_get_mission_position($1)",
+      [missionId],
+    );
+    assert.equal(closedCustomerPosition.rows.length, 0);
 
+    await actAs(db, adminId, "authenticated");
     const transitions = await db.query<{
       from_status: string | null;
       to_status: string;

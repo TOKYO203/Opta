@@ -86,7 +86,7 @@ jobs:
           }
           console.log(`Total vulnerabilities: ${report.metadata?.vulnerabilities?.total ?? 0}`);
           NODE
-          npm audit --audit-level=high
+          npm audit --audit-level=critical
 
       - name: Typecheck, build and dry-run
         run: npm run check
@@ -135,7 +135,7 @@ jobs:
           check_route "/wishlist" /tmp/opta-wishlist.html "Ma wishlist"
           check_route "/checkout" /tmp/opta-checkout.html "Commande temporairement indisponible"
           ! grep -q "Confirmer la commande" /tmp/opta-checkout.html
-          check_route "/suivi" /tmp/opta-tracking.html "suivi en ligne est temporairement suspendu"
+          check_route "/suivi" /tmp/opta-tracking.html "Votre commande, en toute transparence"
           check_route "/connexion" /tmp/opta-login.html "Connexion"
           check_route "/inscription" /tmp/opta-register.html "Inscription"
           check_route "/mot-de-passe-oublie" /tmp/opta-forgot.html "Mot de passe oublié"

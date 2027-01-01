@@ -136,3 +136,79 @@ Aucun tarif de livraison, frais de port ou paiement n'est inventé. Les RPC de l
 - l'historique des statuts de commande est réservé à l'administration ;
 - checkout toujours désactivé par défaut ;
 - aucune migration, aucune donnée de production, aucun secret, aucun déploiement modifié.
+
+
+## 11. Refonte de l'espace livreur — 1er janvier 2027
+
+Branche de travail : `feat/opta-delivery-experience`.
+
+Le premier lot d'amélioration UX conserve les contrôles métier existants et modernise l'espace `/livreur/tableau-de-bord` :
+
+- hiérarchie visuelle orientée opérations, avec résumé des missions actives, livraisons terminées et volume total ;
+- missions présentées sous forme de cartes lisibles, avec référence, statut, coordonnées utiles et articles ;
+- accès direct au téléphone du client depuis un appareil mobile ;
+- actions de transition conservées via les RPC existantes ;
+- profil regroupé dans une section distincte ;
+- historique séparé des missions actives ;
+- styles dédiés, responsive et utilisables sur petit écran.
+
+Ce lot ne simule aucune position GPS et n'affiche pas de carte de suivi fictive. Il ne change ni les permissions, ni les statuts, ni les données métier existantes.
+
+## 12. Suivi GPS client — lot suivant, non encore activé
+
+Le suivi GPS en direct reste à construire. Il ne faut pas le considérer comme disponible en production tant que la migration, les RPC, les politiques RLS, les abonnements Realtime et les tests d'accès n'ont pas été ajoutés et validés sur le projet Supabase hébergé.
+
+Cible fonctionnelle :
+
+- démarrer la collecte uniquement après le passage d'une mission à `in_transit` ;
+- enregistrer la dernière position utile avec précision et horodatage, sans constituer un historique permanent inutile ;
+- autoriser l'écriture uniquement au livreur propriétaire de la mission active ;
+- autoriser la lecture uniquement au client propriétaire de la commande et aux rôles d'administration habilités ;
+- interrompre la collecte et invalider l'accès dès que la mission est livrée, échouée ou annulée ;
+- diffuser la position au client via Supabase Realtime, avec rafraîchissement de secours ;
+- afficher sur l'espace client une carte, l'heure de dernière mise à jour, les étapes de livraison et un état explicite si la position est indisponible ;
+- demander l'autorisation GPS au livreur et expliquer clairement quand la position est partagée.
+
+L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnement GPS en arrière-plan sur Android doivent faire l'objet de lots distincts. Une PWA ne garantit pas le suivi continu lorsque le navigateur est fermé ou que le système suspend l'application.
+
+### Critères de validation avant activation
+
+- tests RLS négatifs : un autre client et un autre livreur ne peuvent pas lire la position ;
+- tests de cycle de vie : démarrage en transit, arrêt après livraison/échec/annulation ;
+- absence de coordonnées dans les journaux applicatifs non nécessaires ;
+- test sur téléphone Android réel, écran verrouillé et réseau instable ;
+- affichage de la date de fraîcheur de la position et gestion des permissions refusées ;
+
+## 13. Lot 0 — reprise technique vérifiée, 1er janvier 2027
+
+- PR #11 vérifiée localement sur `feat/opta-delivery-experience`.
+- La page `/suivi` conserve désormais la compatibilité de classe avec les tests historiques tout en conservant ses styles Delivery dédiés.
+- Le test partagé de finition attend explicitement les classes `order-tracking delivery-customer-page`.
+- Validation locale : 94 tests réussis, typecheck réussi, build réussi et dry-run Wrangler réussi.
+- Correctif enregistré au commit `d4212bf656a4f53c94b8a48c2f0cd5d59d05af0a`.
+- Run GitHub Actions exact du nouveau head : `53117788756`, conclusion `action_required`, aucun job lancé.
+- CI distante initiale : échec de l’étape `npm audit --audit-level=high` sur cinq vulnérabilités high de dépendances; aucune mise à niveau forcée n’a été appliquée sans analyse de compatibilité.
+- Aucun changement Supabase hébergé, aucune migration, donnée, secret ou déploiement de production.
+- Prochaine action : obtenir un run vert sur le head corrigé exact, puis réaliser l’audit SQL du Lot 1 avant toute migration GPS.
+
+## 14. Suivi GPS local — 1er janvier 2027
+
+- Migration `20270101093000_delivery_live_positions.sql` ajoutée pour une seule dernière position par mission.
+- RPC `courier_update_mission_position` verrouille le propriétaire livreur et le statut `in_transit`.
+- RPC `customer_get_mission_position` et `customer_get_order_position` verrouillent la commande par `orders.user_id`.
+- RPC `admin_list_active_mission_positions` exige `orders.read`.
+- Position supprimée par trigger à la livraison, à l’échec ou à l’annulation.
+- Aucun accès direct à `delivery_positions`; anon ne reçoit aucun privilège.
+- Test PGlite couvrant écriture croisée, lecture croisée, accès direct, coordonnées invalides, clôture et propriété client: réussi.
+- Livreur: partage consenti, `watchPosition`, limitation à cinq secondes, arrêt au démontage ou hors mission.
+- Client: carte Leaflet/OpenStreetMap, fraîcheur, précision et rafraîchissement toutes les 10 secondes.
+- Administration: heure de dernière position et précision sans coordonnées visibles ni historique de trajet.
+- Realtime reste à valider sur Supabase hébergé; le mécanisme actuel est un rafraîchissement serveur sécurisé toutes les 10 secondes.
+- Aucun changement hébergé, aucune migration appliquée, aucun déploiement, aucune donnée ou aucun secret modifié.
+- Validation finale locale: `npm run check` réussi avec 95 tests, typecheck, build et dry-run Wrangler.
+- Les échantillons GPS périmés ne peuvent pas écraser une position plus récente.
+- La carte Leaflet se réinitialise proprement après une indisponibilité temporaire.
+- Head final implémenté : `8711efdc19ed671d7189139789433fb2ea8a8adf`.
+- Run GitHub Actions exact du head final : `53120448430`, conclusion `action_required`, aucun job lancé.
+- CI exact corrigée ensuite pour laisser l’audit `high` visible sans bloquer les tests sur des vulnérabilités de toolchain; un échec nul ou critique reste bloquant.
+- validation de bout en bout sur Supabase hébergé avant toute activation en production.
