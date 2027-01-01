@@ -451,6 +451,8 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Liens vérifiés : `/suivi` pointe vers la connexion et l’historique client existants.
 - Régression corrigée : la page `/suivi` conserve sa nouvelle classe `delivery-customer-page` tout en conservant la classe historique `order-tracking`, utilisée par les tests partagés.
 - Test partagé corrigé : `apps/web/tests/final-polish.test.ts` accepte maintenant les deux classes du suivi client.
+- Correctif enregistré au commit `d4212bf656a4f53c94b8a48c2f0cd5d59d05af0a`.
+- Run GitHub Actions exact du nouveau head : `53117788756`, conclusion `action_required`, aucun job lancé; aucune preuve verte distante n’est donc disponible pour ce head.
 
 ### Tests locaux
 

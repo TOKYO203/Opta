@@ -185,6 +185,8 @@ L'ETA, les notifications d'approche, la preuve photo/signature et le fonctionnem
 - La page `/suivi` conserve désormais la compatibilité de classe avec les tests historiques tout en conservant ses styles Delivery dédiés.
 - Le test partagé de finition attend explicitement les classes `order-tracking delivery-customer-page`.
 - Validation locale : 94 tests réussis, typecheck réussi, build réussi et dry-run Wrangler réussi.
+- Correctif enregistré au commit `d4212bf656a4f53c94b8a48c2f0cd5d59d05af0a`.
+- Run GitHub Actions exact du nouveau head : `53117788756`, conclusion `action_required`, aucun job lancé.
 - CI distante initiale : échec de l’étape `npm audit --audit-level=high` sur cinq vulnérabilités high de dépendances; aucune mise à niveau forcée n’a été appliquée sans analyse de compatibilité.
 - Aucun changement Supabase hébergé, aucune migration, donnée, secret ou déploiement de production.
 - Prochaine action : obtenir un run vert sur le head corrigé exact, puis réaliser l’audit SQL du Lot 1 avant toute migration GPS.
