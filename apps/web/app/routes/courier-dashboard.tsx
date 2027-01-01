@@ -15,6 +15,7 @@ import { COURIER_MISSION_TRANSITIONS } from "../lib/order-workflow";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import type { Route } from "./+types/courier-dashboard";
+import "../delivery.css";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -33,8 +34,8 @@ const MISSION_ACTION_LABELS: Record<string, string> = {
   accepted: "Accepter la mission",
   picked_up: "Confirmer la récupération",
   in_transit: "Démarrer la livraison",
-  delivered: "Marquer comme livrée",
-  failed: "Signaler un échec",
+  delivered: "Confirmer la livraison",
+  failed: "Signaler un incident",
 };
 
 function formatDate(value: string | null | undefined): string {
@@ -49,11 +50,7 @@ function formatDate(value: string | null | undefined): string {
 
 function formatMga(value: number | string | null | undefined): string {
   if (value === null || value === undefined) return "—";
-  try {
-    return `${new Intl.NumberFormat("fr-FR").format(Number(value))} MGA`;
-  } catch {
-    return `${value} MGA`;
-  }
+  return `${new Intl.NumberFormat("fr-FR").format(Number(value))} MGA`;
 }
 
 export async function loader({ context, request }: Route.LoaderArgs) {
@@ -140,11 +137,11 @@ function MissionDetails({ mission }: { mission: CourierMission }) {
     <>
       <dl className="courier-mission-meta">
         <div><dt>Client</dt><dd>{mission.customer_name}</dd></div>
-        <div><dt>Téléphone</dt><dd>{mission.customer_phone}</dd></div>
-        <div><dt>Adresse</dt><dd>{mission.delivery_address}</dd></div>
+        <div><dt>Téléphone</dt><dd><a href={`tel:${mission.customer_phone}`}>{mission.customer_phone}</a></dd></div>
+        <div><dt>Adresse de livraison</dt><dd>{mission.delivery_address}</dd></div>
         <div><dt>Zone</dt><dd>{mission.pilot_zone}</dd></div>
         <div><dt>Montant de la commande</dt><dd>{formatMga(mission.total_mga)}</dd></div>
-        <div><dt>Paiement</dt><dd>{mission.payment_method === "cash_on_delivery" ? "À la livraison" : mission.payment_method}</dd></div>
+        <div><dt>Mode de paiement</dt><dd>{mission.payment_method === "cash_on_delivery" ? "Paiement à la livraison" : mission.payment_method}</dd></div>
       </dl>
       <ul className="courier-mission-items">
         {items.map((item, index) => (
@@ -166,20 +163,36 @@ export default function CourierDashboard() {
   const pastMissions = missions.filter((mission) =>
     ["delivered", "failed", "cancelled"].includes(mission.mission_status),
   );
+  const deliveredCount = pastMissions.filter((mission) => mission.mission_status === "delivered").length;
+  const nextMission = activeMissions[0];
 
   return (
     <>
       <SiteHeader />
-
       <main className="container courier-dashboard" id="main-content" tabIndex={-1}>
         <header className="courier-dashboard-header">
-          <p className="eyebrow"><span className="status-dot" /> Espace livreur</p>
-          <h1>Mes livraisons.</h1>
+          <p className="eyebrow"><span className="status-dot" /> OPTA DELIVERY · ESPACE LIVREUR</p>
+          <h1>Bonjour {application.full_name.split(" ")[0]}.</h1>
           <p className="lead">
-            Consultez uniquement les missions qui vous sont attribuées, préparez
-            vos tournées et mettez à jour leur avancement.
+            Votre espace de travail pour organiser vos missions, contacter les clients
+            et confirmer chaque étape de livraison.
           </p>
         </header>
+
+        <section className="courier-overview" aria-label="Résumé de votre activité">
+          <article className="courier-overview-card">
+            <span className="courier-overview-icon" aria-hidden="true">↗</span>
+            <div><strong>{activeMissions.length}</strong><span>Mission{activeMissions.length > 1 ? "s" : ""} active{activeMissions.length > 1 ? "s" : ""}</span></div>
+          </article>
+          <article className="courier-overview-card">
+            <span className="courier-overview-icon" aria-hidden="true">✓</span>
+            <div><strong>{deliveredCount}</strong><span>Livraison{deliveredCount > 1 ? "s" : ""} terminée{deliveredCount > 1 ? "s" : ""}</span></div>
+          </article>
+          <article className="courier-overview-card">
+            <span className="courier-overview-icon" aria-hidden="true">◎</span>
+            <div><strong>{application.zones.split(",").filter(Boolean).length || 1}</strong><span>Zone{application.zones.split(",").filter(Boolean).length > 1 ? "s" : ""} desservie{application.zones.split(",").filter(Boolean).length > 1 ? "s" : ""}</span></div>
+          </article>
+        </section>
 
         {actionData && !actionData.ok ? (
           <p className="application-error" role="alert">{actionData.error}</p>
@@ -189,117 +202,27 @@ export default function CourierDashboard() {
         ) : null}
         {error ? <p className="application-error" role="alert">{error}</p> : null}
 
-        <section className="courier-dashboard-section" aria-labelledby="courier-profile-title">
-          <div className="seller-section-head">
-            <div>
-              <p className="eyebrow">Profil</p>
-              <h2 id="courier-profile-title">Mon profil livreur</h2>
-            </div>
-            <span className="order-status-badge">{application.reference}</span>
-          </div>
-          <p className="application-note">
-            Candidature {application.status === "approved" ? "approuvée" : application.status}.
-            Ces informations sont utilisées uniquement pour l'organisation des livraisons.
-          </p>
-          <Form className="application-form courier-profile-form" method="post">
-            <input type="hidden" name="intent" value="profile" />
-            <div className="form-grid">
-              <label>
-                Nom complet *
-                <input
-                  name="fullName"
-                  type="text"
-                  required
-                  maxLength={120}
-                  defaultValue={application.full_name}
-                  autoComplete="name"
-                />
-              </label>
-              <label>
-                Téléphone *
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  maxLength={40}
-                  defaultValue={application.phone}
-                  autoComplete="tel"
-                />
-              </label>
-              <label>
-                E-mail
-                <input
-                  name="email"
-                  type="email"
-                  maxLength={160}
-                  defaultValue={application.email ?? ""}
-                  autoComplete="email"
-                />
-              </label>
-              <label>
-                Moyen de transport *
-                <select name="transport" required defaultValue={application.transport}>
-                  <option value="motorcycle">Moto</option>
-                  <option value="bicycle">Vélo</option>
-                  <option value="car">Voiture</option>
-                  <option value="van">Camionnette</option>
-                  <option value="walking">À pied</option>
-                </select>
-              </label>
-            </div>
-            <label>
-              Zones desservies *
-              <textarea
-                name="zones"
-                required
-                maxLength={500}
-                rows={3}
-                defaultValue={application.zones}
-              />
-            </label>
-            <label>
-              Disponibilités *
-              <textarea
-                name="availability"
-                required
-                maxLength={500}
-                rows={3}
-                defaultValue={application.availability}
-              />
-            </label>
-            <label>
-              Expérience
-              <textarea
-                name="experience"
-                maxLength={1000}
-                rows={3}
-                defaultValue={application.experience ?? ""}
-              />
-            </label>
-            <button className="button button-primary" type="submit">Enregistrer mon profil</button>
-          </Form>
-        </section>
-
         <section className="courier-dashboard-section" aria-labelledby="courier-active-title">
           <div className="seller-section-head">
             <div>
-              <p className="eyebrow">Missions</p>
-              <h2 id="courier-active-title">Missions attribuées</h2>
+              <p className="eyebrow">Votre activité</p>
+              <h2 id="courier-active-title">Missions à effectuer</h2>
             </div>
-            <span className="order-status-badge">{activeMissions.length} en cours</span>
+            <span className="order-status-badge">{activeMissions.length} active{activeMissions.length > 1 ? "s" : ""}</span>
           </div>
           {activeMissions.length === 0 ? (
-            <p className="seller-form-state">
-              Aucune mission active pour le moment. Les nouvelles attributions
-              apparaîtront ici.
-            </p>
+            <div className="seller-form-state">
+              <strong>Aucune mission pour le moment</strong><br />
+              Les nouvelles livraisons attribuées apparaîtront ici. Vous pourrez les accepter
+              et suivre les étapes depuis cet espace.
+            </div>
           ) : (
             <div className="courier-mission-list">
               {activeMissions.map((mission) => (
                 <article className="courier-mission-card" key={mission.mission_id}>
                   <header className="courier-mission-head">
                     <div>
-                      <p className="eyebrow">Commande</p>
+                      <p className="eyebrow">Référence de commande</p>
                       <h3>{mission.order_reference}</h3>
                       <p className="seller-publication-meta">
                         Attribuée le {formatDate(mission.assigned_at ?? mission.mission_created_at)}
@@ -338,16 +261,70 @@ export default function CourierDashboard() {
           )}
         </section>
 
+        <section className="courier-dashboard-section" aria-labelledby="courier-profile-title">
+          <div className="seller-section-head">
+            <div>
+              <p className="eyebrow">Compte professionnel</p>
+              <h2 id="courier-profile-title">Mon profil livreur</h2>
+            </div>
+            <span className="order-status-badge">Réf. {application.reference}</span>
+          </div>
+          <p className="application-note">
+            Candidature {application.status === "approved" ? "approuvée" : application.status}.
+            Vos informations servent à organiser les livraisons et à vous contacter en cas de besoin.
+          </p>
+          <Form className="application-form courier-profile-form" method="post">
+            <input type="hidden" name="intent" value="profile" />
+            <div className="form-grid">
+              <label>
+                Nom complet *
+                <input name="fullName" type="text" required maxLength={120} defaultValue={application.full_name} autoComplete="name" />
+              </label>
+              <label>
+                Téléphone *
+                <input name="phone" type="tel" required maxLength={40} defaultValue={application.phone} autoComplete="tel" />
+              </label>
+              <label>
+                E-mail
+                <input name="email" type="email" maxLength={160} defaultValue={application.email ?? ""} autoComplete="email" />
+              </label>
+              <label>
+                Moyen de transport *
+                <select name="transport" required defaultValue={application.transport}>
+                  <option value="motorcycle">Moto</option>
+                  <option value="bicycle">Vélo</option>
+                  <option value="car">Voiture</option>
+                  <option value="van">Camionnette</option>
+                  <option value="walking">À pied</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Zones desservies *
+              <textarea name="zones" required maxLength={500} rows={3} defaultValue={application.zones} />
+            </label>
+            <label>
+              Disponibilités *
+              <textarea name="availability" required maxLength={500} rows={3} defaultValue={application.availability} />
+            </label>
+            <label>
+              Expérience
+              <textarea name="experience" maxLength={1000} rows={3} defaultValue={application.experience ?? ""} />
+            </label>
+            <button className="button button-primary" type="submit">Enregistrer les modifications</button>
+          </Form>
+        </section>
+
         <section className="courier-dashboard-section" aria-labelledby="courier-history-title">
           <div className="seller-section-head">
             <div>
               <p className="eyebrow">Historique</p>
-              <h2 id="courier-history-title">Historique des missions</h2>
+              <h2 id="courier-history-title">Livraisons précédentes</h2>
             </div>
-            <span className="order-status-badge">{pastMissions.length} terminée{pastMissions.length > 1 ? "s" : ""}</span>
+            <span className="order-status-badge">{pastMissions.length} mission{pastMissions.length > 1 ? "s" : ""}</span>
           </div>
           {pastMissions.length === 0 ? (
-            <p className="seller-form-state">Aucune mission terminée pour le moment.</p>
+            <p className="seller-form-state">Vos missions terminées et incidents apparaîtront ici.</p>
           ) : (
             <div className="courier-mission-list courier-history-list">
               {pastMissions.map((mission) => (
@@ -356,9 +333,7 @@ export default function CourierDashboard() {
                     <div>
                       <p className="eyebrow">Commande</p>
                       <h3>{mission.order_reference}</h3>
-                      <p className="seller-publication-meta">
-                        Terminée le {formatDate(mission.completed_at)}
-                      </p>
+                      <p className="seller-publication-meta">Terminée le {formatDate(mission.completed_at)}</p>
                     </div>
                     <div className="courier-mission-statuses">
                       <span className="order-status-badge">
@@ -370,10 +345,8 @@ export default function CourierDashboard() {
                     </div>
                   </header>
                   <details className="courier-history-details">
-                    <summary>Voir les détails de la mission</summary>
-                    <div className="courier-mission-body">
-                      <MissionDetails mission={mission} />
-                    </div>
+                    <summary>Afficher les détails de cette mission</summary>
+                    <div className="courier-mission-body"><MissionDetails mission={mission} /></div>
                   </details>
                 </article>
               ))}
@@ -381,7 +354,6 @@ export default function CourierDashboard() {
           )}
         </section>
       </main>
-
       <SiteFooter />
     </>
   );
