@@ -71,17 +71,17 @@ jobs:
           const deliveryMigration = readFileSync(resolve(process.cwd(), "../../supabase/migrations/20270101093000_delivery_live_positions.sql"), "utf8");
           const deliveryTests = readFileSync(resolve(process.cwd(), "../../supabase/tests/20270101093000_delivery_live_positions.test.sql"), "utf8");
           const deliveryRequired = [
-            /create table if not exists public\\.delivery_positions/i,
+            /create table if not exists public[.]delivery_positions/i,
             /enable row level security/i,
-            /revoke all privileges on table public\\.delivery_positions[\\s\\S]*?from public, anon, authenticated/i,
+            /revoke all privileges on table public[.]delivery_positions[\\s\\S]*?from public, anon, authenticated/i,
             /security definer[\\s\\S]*?set search_path = ''/i,
-            /auth\\.uid\\(\\)/,
+            /auth[.]uid[(][)]/,
             /courier_application_id is distinct from v_courier_id/i,
-            /m\\.status = 'in_transit'/i,
+            /m[.]status = 'in_transit'/i,
             /delivery_positions_clear_closed/i
           ];
           for (const pattern of deliveryRequired) assert.match(deliveryMigration, pattern, `Missing delivery GPS security invariant: ${pattern}`);
-          assert.match(deliveryTests, /select plan\\(18\\)/i);
+          assert.match(deliveryTests, /select plan[(]18[)]/i);
           for (const functionName of [
             "courier_update_mission_position",
             "customer_get_mission_position",
