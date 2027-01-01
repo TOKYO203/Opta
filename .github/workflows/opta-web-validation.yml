@@ -9,6 +9,7 @@ on:
       - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
+      - ".github/workflows/opta-delivery-migration.yml"
   push:
     branches:
       - main
@@ -19,6 +20,7 @@ on:
       - "docs/LAUNCH_STATUS.md"
       - ".github/workflows/opta-web-validation.yml"
       - ".github/workflows/opta-production-deploy.yml"
+      - ".github/workflows/opta-delivery-migration.yml"
 
 permissions:
   contents: read

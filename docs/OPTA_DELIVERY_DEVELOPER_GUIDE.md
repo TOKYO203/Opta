@@ -535,5 +535,7 @@ Ce guide doit être maintenu à jour au fil du développement.
 - Déploiement Worker autorisé : run `53128640649`, succès.
 - DNS public n’a pas répondu depuis cet environnement local au moment de la vérification directe, mais le workflow de déploiement a réussi ses vérifications internes des routes production.
 - Migration GPS `20270101093000_delivery_live_positions.sql` créée, testée et prête, mais non appliquée en production faute d’une session authentifiée Supabase CLI.
+- Un workflow manuel dédié, `.github/workflows/opta-delivery-migration.yml`, sécurise désormais l’application : cible Supabase OPTA fixée, confirmation manuelle du projet, secrets d’environnement, prévisualisation du ledger et refus si une autre migration est en attente.
+- Le workflow requiert les secrets d’environnement `production` `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD`. Ils ne sont pas accessibles à cette session GitHub; aucun secret ne doit être transmis dans le chat.
 - Realtime hébergé, test Android réel et migration Supabase isolée/hébergée restent à confirmer avec les outils d’accès appropriés.
 - La CI suivante a démarré sur le head final exact et a trouvé uniquement une étape d’audit bloquante sur cinq vulnérabilités high du toolchain Cloudflare/React Router.

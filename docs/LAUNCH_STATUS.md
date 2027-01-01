@@ -60,6 +60,7 @@ Date de mise à jour : 29 décembre 2026
 - Run `main` `53125197967` vert sur ce merge.
 - Déploiement Worker autorisé et réussi dans `53128640649` au commit `ba6f23533e6f2cc9523579eba1306c75217feb89`; les routes production vérifiées par le workflow ont réussi.
 - Migration `20270101093000_delivery_live_positions.sql` n’a pas été appliquée en production : aucune session CLI Supabase n’était disponible dans cette session.
+- Un workflow manuel dédié a été ajouté dans `.github/workflows/opta-delivery-migration.yml`. Il cible uniquement le projet OPTA, exige confirmation du project ref, prévisualise les migrations en attente et refuse toute application si autre chose que la migration GPS est pending. Il nécessite `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD` configurés comme secrets de l’environnement GitHub `production`.
 
 ## Blocages avant lancement
 
